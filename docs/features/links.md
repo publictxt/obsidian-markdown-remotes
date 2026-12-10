@@ -65,20 +65,32 @@ meant. A link that works is never touched.
   says how many were matched, and how many have no note of their name. Fixing matches the broken
   links and converts the rest.
 
-## Every fork or mirror
+## Every fork, mirror or note
 
 **Fix links in all forks (convert and match)** (`fix-fork-links`) fixes, as **Fix links in this
 note** does, every note that is a fork ([fork.md](fork.md)); **Fix links in all mirrors (convert
-and match)** (`fix-mirror-links`) every mirror ([mirror.md](mirror.md)). Neither touches the
-other kind. Each asks first, naming how many (for mirrors, that the next update writes their
-links back as upstream wrote them), then does each note in turn behind a progress notice,
-carrying on past one it can't do. A modal reports it: one line for them all (links fixed, in
-how many notes, how many by matching; broken links left; notes left), then each note with
-something to say, by path, which opens it: links fixed, the broken links no note has the name
-of, as written, or why it was left. Notes with nothing to fix aren't listed. **Open in tab** moves
-the report to a tab of its own (`publictxt-link-report`), kept with the workspace until closed;
-notes opened from it open in a new tab, beside it. Nothing is written to the vault. A fork for review
-has its links in a fence, so none.
+and match)** (`fix-mirror-links`) every mirror ([mirror.md](mirror.md)); **Fix links in all notes
+(convert and match)** (`fix-vault-links`) every note of the vault, forks and mirrors too. The fork
+and mirror commands don't touch the other kind. A fork for review has its links in a fence, so none.
+
+**Preview first.** Each command looks at every note in turn behind a progress notice, writing
+nothing, and opens what it would do in a tab (`publictxt-link-report`): one line for them all (links
+it would fix, in how many notes, how many by matching; broken links left; notes it would leave),
+then each note with something to say, by path, which opens it in a new tab, beside the preview:
+links it would fix, the broken links no note has the name of, as written, or why it would be left.
+Notes with nothing to fix aren't listed. No before and after: the vault's git history shows that.
+
+**Fix links**, under the summary when there are links to fix, fixes the notes the preview listed as
+changing, and only those; the same tab then says what was done, as the preview did. Beside it, when
+any of them is a mirror: its next update writes its links back as upstream wrote them. A note that
+changed since the preview is fixed as it is now, or left if a cached link no longer matches.
+
+The tab is kept with the workspace until closed, one per command: running it again reuses it.
+**Fix links** isn't kept: a preview restored after a restart is only to read, and says to run the
+command again.
+
+**Waiting**: for forks and mirrors, as after a fork, up to 10 s for Obsidian to read each note; for
+every note, not at all, so an unread note doesn't hold up the rest: it is left, and says so.
 
 A note is written once (`vault.process`), only if a link changed, and not at all if a cached link
 position no longer matches the text. The link under the cursor is rewritten in the editor, so it
@@ -90,4 +102,4 @@ don't count as edits ([fork-update.md](fork-update.md)).
 
 Pure: `src/links/links.ts`, `src/copy/link-text.ts`. Vault: `src/links/rewrite-run.ts` (what a link becomes),
 `src/links/run.ts` (the note, after a fork), `src/links/cursor-run.ts` (the link under the cursor).
-Every fork or mirror: `src/links/report.ts` (pure), `src/links/all-run.ts`, `src/ui/link-report.ts`.
+Every fork, mirror or note: `src/links/report.ts` (pure), `src/links/all-run.ts`, `src/ui/link-report.ts`.

@@ -238,6 +238,15 @@
 	color: var(--text-muted);
 }
 
+/* A preview's Fix links, and what to know first. */
+.publictxt-link-report .publictxt-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-3);
+}
+
 /* Above the body: how it is shown, and what is compared. */
 .publictxt-upstream .publictxt-toolbar {
 	display: flex;

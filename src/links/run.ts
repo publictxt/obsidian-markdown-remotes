@@ -123,10 +123,19 @@ function fixText(t: LinkTally): string {
 }
 
 const NOT_READ = 'Obsidian has not read the note yet.';
+const CHANGED = 'The note changed meanwhile.';
+
+/** How `workOn` goes about it. */
+export interface WorkOptions {
+	/** Count what it would do, and write nothing. */
+	dryRun?: boolean;
+	/** How long to wait for Obsidian to read the note; 0: not at all. */
+	waitMs?: number;
+}
 
 /** Does `work` on the links of `file`, in one write. Throws why it couldn't. */
-export async function workOn(app: App, file: TFile, work: LinkWork): Promise<LinkTally> {
-	if (!(await whenCached(app, file, CACHE_WAIT_MS))) throw new Error(NOT_READ);
+export async function workOn(app: App, file: TFile, work: LinkWork, options: WorkOptions = {}): Promise<LinkTally> {
+	if (!(await whenCached(app, file, options.waitMs ?? CACHE_WAIT_MS))) throw new Error(NOT_READ);
 	const refs = refsOf(app.metadataCache.getFileCache(file));
 	const { rewrite: one } = rewriterFor(app, file, work);
 	const tally = { matched: 0, none: 0, left: [] as string[] };
@@ -146,7 +155,12 @@ export async function workOn(app: App, file: TFile, work: LinkWork): Promise<Lin
 	};
 	// Rewritten from the end: the links left, in the note's order.
 	const result = (changed: number): LinkTally => ({ changed, ...tally, left: [...tally.left].reverse() });
-	if (rewrite(await app.vault.cachedRead(file))?.changed === 0) return result(0);
+	const first = rewrite(await app.vault.cachedRead(file));
+	if (first?.changed === 0) return result(0);
+	if (options.dryRun) {
+		if (!first) throw new Error(CHANGED);
+		return result(first.changed);
+	}
 	// `process` reads the file itself: the offsets are checked again against what it reads.
 	let changed: number | null = null;
 	await app.vault.process(file, (text) => {
@@ -154,7 +168,7 @@ export async function workOn(app: App, file: TFile, work: LinkWork): Promise<Lin
 		changed = now?.changed ?? null;
 		return now?.text ?? text;
 	});
-	if (changed === null) throw new Error('The note changed meanwhile.');
+	if (changed === null) throw new Error(CHANGED);
 	return result(changed);
 }
 
