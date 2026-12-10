@@ -80,13 +80,15 @@ then each note with something to say, by path, which opens it in a new tab, besi
 links it would fix, the broken links no note has the name of, as written, or why it would be left.
 Notes with nothing to fix aren't listed. No before and after: the vault's git history shows that.
 
-**Fix links**, under the summary when there are links to fix, fixes the notes the preview listed as
-changing, and only those; the same tab then says what was done, as the preview did. Beside it, when
+Each note it would change has a checkbox, ticked to start with; **Select all** / **Select none**
+ticks or clears them all. **Fix links in N notes**, under the summary when there are links to fix,
+fixes the notes ticked, and only those; the same tab then says what was done, as the preview did,
+the notes not ticked as the preview found them. Beside it, when
 any of them is a mirror: its next update writes its links back as upstream wrote them. A note that
 changed since the preview is fixed as it is now, or left if a cached link no longer matches.
 
 The tab is kept with the workspace until closed, one per command: running it again reuses it.
-**Fix links** isn't kept: a preview restored after a restart is only to read, and says to run the
+**Fix links** and the checkboxes aren't kept: a preview restored after a restart is only to read, and says to run the
 command again.
 
 **Waiting**: for forks and mirrors, as after a fork, up to 10 s for Obsidian to read each note; for

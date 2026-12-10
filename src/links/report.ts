@@ -63,9 +63,14 @@ export function linkReport(results: readonly NoteLinks[], scope: LinkScope, mode
 	return { mode, summary: parts.join(' '), notes };
 }
 
+/** Whether fixing would change `r`'s links. */
+export function canFix(r: NoteLinks): boolean {
+	return r.error === null && r.changed > 0;
+}
+
 /** Whether a preview has links to fix. */
 export function hasFixes(report: LinkReport): boolean {
-	return report.notes.some((r) => r.error === null && r.changed > 0);
+	return report.notes.some(canFix);
 }
 
 /** What came of one note, or would, as a line under its path. */

@@ -26,9 +26,9 @@ export async function fixAllLinks(app: App, scope: LinkScope): Promise<void> {
 	const action: FixAction | null = fixable.length
 		? {
 				warning: hasMirror(app, scope, fixable) ? MIRROR_NOTE : null,
-				run: async () => {
-					// Only the notes the preview said would change; the rest as the preview found them.
-					const fixed = new Map((await pass(app, fixable, scope, false)).map((r) => [r.path, r]));
+				run: async (chosen) => {
+					// Only the notes chosen of those the preview said would change; the rest as the preview found them.
+					const fixed = new Map((await pass(app, chosen, scope, false)).map((r) => [r.path, r]));
 					const done = results.map((r) => fixed.get(r.path) ?? r);
 					return { ...state, report: linkReport(done, scope, 'done') };
 				},

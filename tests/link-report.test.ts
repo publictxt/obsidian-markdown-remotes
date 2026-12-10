@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hasFixes, linkReport, noteLine, readReportState, type NoteLinks } from '../src/links/report.ts';
+import { canFix, hasFixes, linkReport, noteLine, readReportState, type NoteLinks } from '../src/links/report.ts';
 
 const note = (path: string, over: Partial<NoteLinks> = {}): NoteLinks => ({ path, changed: 0, matched: 0, left: [], error: null, ...over });
 
@@ -82,4 +82,10 @@ test('a tab saved before previews is a report of a fix done, of no known scope',
 	const old = { title: 'Fork links', report: { summary: 'S', notes: [] } };
 	assert.deepEqual(readReportState(old), { title: 'Fork links', scope: null, report: { mode: 'done', summary: 'S', notes: [] } });
 	assert.equal(readReportState({ ...old, report: { ...old.report, mode: 'later' } }), null);
+});
+
+test('a note can be fixed when it would change and nothing stops it', () => {
+	assert.equal(canFix(note('a.md', { changed: 1 })), true);
+	assert.equal(canFix(note('a.md', { left: ['[[X]]'] })), false);
+	assert.equal(canFix(note('a.md', { changed: 2, error: 'gone' })), false);
 });
