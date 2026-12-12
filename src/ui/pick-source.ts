@@ -1,5 +1,5 @@
-// The commands that start from a source or the active note: "Fork a file from a source",
-// "Mirror a file from a source", "Preview a file from a source", "Fork this mirror".
+// Picking a source, then one of its files at head: the "Fork a file from a source", "Mirror a file
+// from a source" and "Preview a file from a source" commands; and "Fork this mirror".
 
 import { Notice } from 'obsidian';
 import { isCopyable, type CopySource } from '../core/copy/copy.ts';
@@ -9,7 +9,7 @@ import { errorText, vaultHost } from '../vault/remote/vault-host.ts';
 import { scanFollows } from '../vault/sources/follows.ts';
 import type { Follow } from '../core/sources/follow-note.ts';
 import { openPreview } from '../vault/preview/preview.ts';
-import { PickModal } from '../ui/pick-modal.ts';
+import { PickModal } from './pick-modal.ts';
 import { startFork } from '../vault/fork/fork.ts';
 
 type Verb = 'Fork' | 'Mirror' | 'Preview';
