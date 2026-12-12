@@ -49,5 +49,5 @@ the remote for each missing object, one at a time.
 
 ## Code
 
-Pure: `src/remote/host.ts`, `git.ts`, `cat-file.ts`, `clone-files.ts`, `fetch-from.ts`. Node: `src/remote/git-process.ts`. Wiring:
-`src/remote/vault-host.ts`.
+Pure: `src/core/remote/host.ts`, `git.ts`, `cat-file.ts`, `clone-files.ts`, `fetch-from.ts`. Node: `src/vault/remote/git-process.ts`. Wiring:
+`src/vault/remote/vault-host.ts`.

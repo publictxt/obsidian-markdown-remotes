@@ -136,7 +136,7 @@ function normalizeState(v: unknown): SourceState {
 export function normalizeData(v: unknown): PublicTxtData {
 	const r = isRecord(v) ? v : {};
 
-	// Keys re-canonicalised; pruning to followed sources waits for a check (check/run.ts).
+	// Keys re-canonicalised; pruning to followed sources waits for a check (vault/check/check.ts).
 	const state: Record<string, SourceState> = {};
 	if (isRecord(r.state)) {
 		for (const [k, st] of Object.entries(r.state)) {

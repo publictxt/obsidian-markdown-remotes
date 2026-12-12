@@ -1,5 +1,5 @@
 // Fixing the links of every fork, mirror or note (docs/features/links.md#every-fork-mirror-or-note): what came of
-// each, and the report of it all, before (a preview) and after. Pure: the vault side is all-run.ts.
+// each, and the report of it all, before (a preview) and after. Pure: the vault side is vault/links/all.ts.
 
 import { isRecord } from '../validate.ts';
 

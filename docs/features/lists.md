@@ -33,4 +33,4 @@ settings.
 
 ## Code
 
-Pure: `src/fork/fork-list.ts`. Vault: `src/fork/fork-lists.ts`.
+Pure: `src/core/fork/fork-list.ts`. Vault: `src/vault/fork/fork-lists.ts`.

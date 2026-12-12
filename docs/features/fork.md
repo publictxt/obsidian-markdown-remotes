@@ -99,6 +99,6 @@ user's: Compare, overwrite and write alongside don't touch them, and nothing tra
 
 ## Code
 
-Pure: `src/fork/destination.ts`, `fork.ts`, `src/copy/copy.ts`, `attachments.ts`, `src/sources/fork-meta.ts`,
-`src/check/selection.ts`. Vault: `src/fork/run.ts`, `attachments-run.ts`, `command.ts`, `src/copy/run.ts`,
-`src/sources/forks.ts`. UI: `src/ui/fork-modal.ts`, `fork-preview.ts`, `folder-suggest.ts`.
+Pure: `src/core/fork/destination.ts`, `fork.ts`, `src/core/copy/copy.ts`, `attachments.ts`, `src/core/sources/fork-meta.ts`,
+`src/core/check/selection.ts`. Vault: `src/vault/fork/fork.ts`, `attachments.ts`, `src/vault/copy/copy.ts`,
+`src/vault/sources/forks.ts`. UI: `src/ui/fork-modal.ts`, `fork-preview.ts`, `folder-suggest.ts`, `pick-source.ts` (commands).

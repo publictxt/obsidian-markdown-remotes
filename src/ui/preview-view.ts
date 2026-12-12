@@ -1,5 +1,5 @@
 // The Preview view: an upstream file as it is at a head, read-only, before it is mirrored or
-// forked (docs/features/preview.md). src/preview/run.ts reads it; mirror/ and fork/ copy it.
+// forked (docs/features/preview.md). src/vault/preview/preview.ts reads it; mirror/ and fork/ copy it.
 
 import { isSettled, latestFirst } from '../core/check/check.ts';
 import { copiesOf } from '../core/copy/copy.ts';

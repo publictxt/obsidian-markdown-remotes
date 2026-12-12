@@ -1,6 +1,6 @@
 // The Upstream view: a file as it is upstream now, read-only, beside a note forked from it, or its
-// mirror, and what to do about the difference (docs/features/fork-update.md). src/fork/update-run.ts
-// does it; a mirror's update, src/mirror/update-run.ts.
+// mirror, and what to do about the difference (docs/features/fork-update.md). src/vault/fork/update.ts
+// does it; a mirror's update, src/vault/mirror/update.ts.
 
 import { debounce } from 'obsidian';
 import { changedText, editedText, readCompare, withoutProvenance, type Compare } from '../core/compare/compare.ts';

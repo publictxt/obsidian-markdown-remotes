@@ -13,8 +13,10 @@ Fix dev-tooling findings by normal upgrades, never `overrides` or `npm audit fix
 
 ## Code
 
-- `strict` TypeScript, `async/await`. Keep `main.ts` to lifecycle (load, unload, commands); logic lives in modules.
-- Pure logic (no Obsidian import, tested with `node --test`) in `x.ts`; its vault side in `x-run.ts`/`run.ts`. Node imports only in `src/remote/git-process.ts`.
+- Layout and layers: `~/Projects/obsidian-plugin-standard.md`; this project's code layout table is in `docs/naming.md`.
+- `strict` TypeScript, `async/await`. Keep `main.ts` to lifecycle; commands in `src/commands/index.ts`.
+- Pure logic (tested with `node --test`) in `src/core/<feature>/x.ts`; its vault side in `src/vault/<feature>/x.ts`.
+  Node imports only in `src/vault/remote/git-process.ts`. The vault side asks the user through `Dialogs`, never `ui/`.
 - Split files over ~300 lines. No runtime dependencies; keep the bundle small.
 - Clean up everything with `this.register*` helpers (events, DOM, intervals); keep load/unload idempotent and startup light.
 - Commands: `this.addCommand` with stable ids; settings via `loadData`/`saveData` with defaults and validation.

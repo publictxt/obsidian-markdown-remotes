@@ -1,6 +1,6 @@
 // Comparing a copy with upstream (docs/features/compare.md): the Obsidian side of compare.ts. Opens
 // a fork or a mirror with the Upstream view beside it, and reads what the view shows. What its
-// actions do is the fork's (src/fork/update-run.ts) or the mirror's (src/mirror/update-run.ts).
+// actions do is the fork's (src/vault/fork/update.ts) or the mirror's (src/vault/mirror/update.ts).
 
 import { App, Notice, type TFile, type WorkspaceLeaf } from 'obsidian';
 import type PublicTxtPlugin from '../../main.ts';

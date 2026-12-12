@@ -17,7 +17,7 @@
 | `state` | `{}` | Source key → cache (below) |
 
 `normalizeData()` turns anything loaded into valid data. A folder, here or a follow note's `folder`,
-must be a vault folder (`vaultFolderInput()`, `src/util/validate.ts`): no empty, `.` or `..` part and
+must be a vault folder (`vaultFolderInput()`, `src/core/validate.ts`): no empty, `.` or `..` part and
 no backslash, so nothing goes outside the vault. One that isn't takes the default.
 
 ### State
@@ -92,5 +92,5 @@ lists are one path per line, **Followed tags** one combo per line; **Mirror list
 
 ## Code
 
-Pure: `src/sources/schema.ts`, `repo-url.ts`, `follow-note.ts`, `edit.ts`. Vault:
-`src/sources/follows.ts`, `src/settings.ts`, `src/ui/source-modal.ts`.
+Pure: `src/settings.ts`, `src/core/sources/repo-url.ts`, `follow-note.ts`, `edit.ts`. Vault:
+`src/vault/sources/follows.ts`. UI: `src/ui/settings-tab.ts`, `source-modal.ts`.

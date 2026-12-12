@@ -64,9 +64,9 @@ Over 2,000,000 characters together (`DIFF_LIMIT`) it isn't diffed: **Source** sh
 
 ## Code
 
-Pure: `src/compare/compare.ts` (what a compare is of, the header's sentences), `src/copy/edited.ts`,
-`src/compare/myers.ts`, `diff.ts` (lines, sliding, folding), `words.ts` (words that changed).
-Vault: `src/compare/run.ts` (opening it, reading what it shows). Its entry points: `compareChange()`
-there (check view), `src/fork/compare-run.ts` (command), `src/ui/preview-view.ts`. Its actions: `src/fork/update-run.ts`,
-`src/mirror/update-run.ts`. UI: `src/ui/upstream-view.ts` (its comparisons) on `src/ui/file-view.ts` (shared with
+Pure: `src/core/compare/compare.ts` (what a compare is of, the header's sentences), `src/core/copy/edited.ts`,
+`src/core/compare/myers.ts`, `diff.ts` (lines, sliding, folding), `words.ts` (words that changed).
+Vault: `src/vault/compare/compare.ts` (opening it, reading what it shows). Its entry points: `compareChange()`
+there (check view), `src/vault/fork/compare.ts` (command), `src/ui/preview-view.ts`. Its actions: `src/vault/fork/update.ts`,
+`src/vault/mirror/update.ts`. UI: `src/ui/upstream-view.ts` (its comparisons) on `src/ui/file-view.ts` (shared with
 the Preview view: the switch, drawing changes), `src/ui/diff-view.ts` (a diff's DOM, either layout). `compare/` imports neither `fork/` nor `mirror/`: the view joins them.

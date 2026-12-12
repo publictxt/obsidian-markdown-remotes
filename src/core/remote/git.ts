@@ -1,6 +1,6 @@
 // RemoteHost over the git CLI, one bare partial clone per source
 // (docs/features/git.md). Pure: the process runner is injected, so
-// this module has no Node imports; src/remote/git-process.ts is the real one.
+// this module has no Node imports; src/vault/remote/git-process.ts is the real one.
 
 import { isLocalRepo, localName } from '../sources/repo-url.ts';
 import { isRepoFilePath, isSha } from '../validate.ts';

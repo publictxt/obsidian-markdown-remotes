@@ -52,5 +52,5 @@ left and what failed (sticky if any). The updated notes' links are converted.
 
 ## Code
 
-Pure: `src/fork/update.ts`; `isSettled()`, `latestFirst()` in `src/check/check.ts`; `selectedForks()` in `src/check/selection.ts`. Vault:
-`src/fork/update-run.ts` (the actions), `src/fork/compare-run.ts` (the command); **Compare** from the check view is `compareChange()` in `src/compare/run.ts`.
+Pure: `src/core/fork/update.ts`; `isSettled()`, `latestFirst()` in `src/core/check/check.ts`; `selectedForks()` in `src/core/check/selection.ts`. Vault:
+`src/vault/fork/update.ts` (the actions), `src/vault/fork/compare.ts` (the command); **Compare** from the check view is `compareChange()` in `src/vault/compare/compare.ts`.
