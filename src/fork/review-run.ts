@@ -6,14 +6,14 @@ import { isWrapped, unwrap } from '../copy/review.ts';
 import { riskOf, runs, runsText } from '../copy/risk.ts';
 import { errorText } from '../remote/vault-host.ts';
 import { setReview } from '../sources/fork-meta.ts';
-import { ConfirmModal } from '../ui/confirm-modal.ts';
+import type { Dialogs } from '../vault/dialogs.ts';
 
 /**
  * The "Make this fork for review a note" command: unwraps the active note and removes
  * `fork_review`. When what it holds runs, asks first, saying what. A change, not a creation, so
  * Templater's trigger on new files doesn't fire.
  */
-export async function unwrapActive(app: App): Promise<void> {
+export async function unwrapActive(app: App, dialogs: Dialogs): Promise<void> {
 	const file = app.workspace.getActiveFile();
 	if (!file) {
 		new Notice('Open the fork to make a note first.');
@@ -34,7 +34,7 @@ export async function unwrapActive(app: App): Promise<void> {
 			return;
 		}
 		const message = `${runsText(risk).join(' ')} Once it is a note, plugins can run it.`;
-		new ConfirmModal(app, 'Make it a note?', message, 'Make it a note', () => unwrapNote(app, file)).open();
+		dialogs.confirm('Make it a note?', message, 'Make it a note', () => unwrapNote(app, file));
 	} catch (e) {
 		new Notice(errorText(e));
 	}

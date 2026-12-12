@@ -17,7 +17,6 @@ import { scanForks, scanMirrors } from '../sources/forks.ts';
 import type { RemoteHost, Tree } from '../remote/host.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
 import { readMirrorMeta, setReview, writeForkMeta, type ForkMeta, type Mirror } from '../sources/fork-meta.ts';
-import { ForkModal } from '../ui/fork-modal.ts';
 import { ensureFolder } from '../util/vault.ts';
 import { copyForkAttachments, type ForkedNote } from './attachments-run.ts';
 import { initialDestination, type PlannedFork, type VaultLook } from './destination.ts';
@@ -26,7 +25,7 @@ import { nameOf } from '../links/links.ts';
 import { linkNew, type LinkWork } from '../links/run.ts';
 
 /**
- * Forks `paths` from a source: asks where they go (`ForkModal`), then writes them, with the
+ * Forks `paths` from a source: asks where they go (`Dialogs.forkTo`), then writes them, with the
  * attachments beside each upstream. A file the vault mirrors isn't fetched: its mirror moves
  * there and becomes the fork. One file ends with its note open, and a failure shows in the modal.
  * Several are each tried, and one notice says how it went. Pages read from the source are read
@@ -83,7 +82,7 @@ export async function startFork(plugin: PublicTxtPlugin, from: CopySource, paths
 					return mirrors.has(f.path) || text === undefined ? [] : [{ path: f.path, text }];
 				});
 				const preview = from.head ? (path: string) => ((previewing = true), void openPreview(app, data, from, path)) : undefined;
-				const a = await checkBeforeCopy(app, 'Fork', pages, { checked, preview, review: true });
+				const a = await checkBeforeCopy(plugin.dialogs, 'Fork', pages, { checked, preview, review: true });
 				// Previewing, the modal closes: the user forks from the preview.
 				if (!a) return previewing ? null : 'Nothing was forked.';
 				asked = a;
@@ -121,7 +120,7 @@ export async function startFork(plugin: PublicTxtPlugin, from: CopySource, paths
 			void linkNew(app, written, work);
 			return null;
 		};
-		new ForkModal(app, { from: from.name, paths, initial, earlier, mirrored, vault }, submit).open();
+		plugin.dialogs.forkTo({ from: from.name, paths, initial, earlier, mirrored, vault }, submit);
 	} catch (e) {
 		new Notice(errorText(e));
 	}

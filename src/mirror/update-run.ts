@@ -14,7 +14,6 @@ import type { Head, RemoteHost } from '../remote/host.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
 import { readMirrorMeta, writeMirrorMeta, type Mirror, type MirrorMeta } from '../sources/fork-meta.ts';
 import { scanMirrors } from '../sources/forks.ts';
-import { ConfirmModal } from '../ui/confirm-modal.ts';
 import { copyAttachments } from './attachments-run.ts';
 import { mirrorFolderOf, updatedMirrorMeta } from './mirror.ts';
 import type { MirrorSource } from './run.ts';
@@ -168,7 +167,7 @@ export async function updateMirror(plugin: PublicTxtPlugin, source: MirrorSource
 	let texts: Map<string, string>;
 	try {
 		const text = await vaultHost(app, plugin.data).blob(source.url, change.blob);
-		if (!(await checkBeforeCopy(app, 'Update', [{ path: change.path, text }], { checked }))) return;
+		if (!(await checkBeforeCopy(plugin.dialogs, 'Update', [{ path: change.path, text }], { checked }))) return;
 		texts = new Map([[change.blob, text]]);
 	} catch (e) {
 		new Notice(errorText(e));
@@ -187,7 +186,7 @@ export async function updateMirror(plugin: PublicTxtPlugin, source: MirrorSource
 			const left = leftOf(r);
 			if (!left.length) return;
 			const { title, message } = overwriteQuestion(r);
-			new ConfirmModal(app, title, message, 'Overwrite', () => update(new Set([...agreed, ...left]))).open();
+			plugin.dialogs.confirm(title, message, 'Overwrite', () => update(new Set([...agreed, ...left])));
 		} catch (e) {
 			new Notice(errorText(e));
 		}
@@ -211,7 +210,7 @@ export async function updateMirrors(plugin: PublicTxtPlugin, source: MirrorSourc
 			const text = texts.get(c.blob);
 			return text === undefined ? [] : [{ path: c.path, text }];
 		});
-		const asked = await checkBeforeCopy(plugin.app, 'Update', pages);
+		const asked = await checkBeforeCopy(plugin.dialogs, 'Update', pages);
 		if (!asked) return;
 		const todo = versions.filter((c) => !asked.skip.has(c.path));
 		const results = await updateAll(up, todo, texts, new Set(), written);

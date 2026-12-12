@@ -23,6 +23,8 @@ import { snapshotAndTell } from './snapshot/run.ts';
 import { SourceTags } from './tags/run.ts';
 import type { TagCombo } from './tags/combo.ts';
 import { followMoreTags } from './sources/follows.ts';
+import type { Dialogs } from './vault/dialogs.ts';
+import { modalDialogs } from './ui/dialogs.ts';
 
 export default class PublicTxtPlugin extends Plugin {
 	/** Everything in data.json, always normalized (docs/features/sources.md). */
@@ -35,8 +37,11 @@ export default class PublicTxtPlugin extends Plugin {
 	forkLists!: ForkLists;
 	/** The tags of checked sources, once they are used. */
 	tags!: SourceTags;
+	/** What the vault side asks the user through. */
+	dialogs!: Dialogs;
 
 	async onload() {
+		this.dialogs = modalDialogs(this.app);
 		this.data = normalizeData(await this.loadData());
 		this.tags = new SourceTags(this, () => this.renderViews());
 		const tab = new PublicTxtSettingTab(this.app, this);
@@ -55,13 +60,13 @@ export default class PublicTxtPlugin extends Plugin {
 		this.addCommand({ id: 'fork-file', name: 'Fork a file from a source', callback: () => forkFromSource(this) });
 		this.addCommand({ id: 'preview-file', name: 'Preview a file from a source', callback: () => previewFromSource(this) });
 		this.addCommand({ id: 'compare-fork', name: 'Compare this fork with upstream', callback: () => void compareActiveFork(this.app, this.data) });
-		this.addCommand({ id: 'unwrap-fork', name: 'Make this fork for review a note', callback: () => void unwrapActive(this.app) });
+		this.addCommand({ id: 'unwrap-fork', name: 'Make this fork for review a note', callback: () => void unwrapActive(this.app, this.dialogs) });
 		this.addCommand({ id: 'convert-links', name: "Convert links in this note to the vault's link format", callback: () => void convertActive(this.app) });
 		this.addCommand({ id: 'match-links', name: 'Match links in this note', callback: () => void matchActive(this.app) });
 		this.addCommand({ id: 'fix-links', name: 'Fix links in this note (convert and match)', callback: () => void fixActive(this.app) });
-		this.addCommand({ id: 'fix-fork-links', name: 'Fix links in all forks (convert and match)', callback: () => void fixAllLinks(this.app, 'fork') });
-		this.addCommand({ id: 'fix-mirror-links', name: 'Fix links in all mirrors (convert and match)', callback: () => void fixAllLinks(this.app, 'mirror') });
-		this.addCommand({ id: 'fix-vault-links', name: 'Fix links in all notes (convert and match)', callback: () => void fixAllLinks(this.app, 'note') });
+		this.addCommand({ id: 'fix-fork-links', name: 'Fix links in all forks (convert and match)', callback: () => void fixAllLinks(this.app, this.dialogs, 'fork') });
+		this.addCommand({ id: 'fix-mirror-links', name: 'Fix links in all mirrors (convert and match)', callback: () => void fixAllLinks(this.app, this.dialogs, 'mirror') });
+		this.addCommand({ id: 'fix-vault-links', name: 'Fix links in all notes (convert and match)', callback: () => void fixAllLinks(this.app, this.dialogs, 'note') });
 		const atCursor = (id: string, name: string, work: LinkWork) =>
 			this.addCommand({ id, name, editorCallback: (editor, ctx) => workAtCursor(this.app, editor, ctx.file, work) });
 		atCursor('convert-link-at-cursor', "Convert link under cursor to the vault's link format", { convert: true, match: false });
@@ -217,7 +222,7 @@ export default class PublicTxtPlugin extends Plugin {
 	async snapshot(url: string): Promise<void> {
 		const follow = this.lastRun?.results.find((r) => r.follow.url === url)?.follow;
 		if (!follow) return;
-		await snapshotAndTell(this.app, this.data, follow, () => this.check());
+		await snapshotAndTell(this.app, this.dialogs, this.data, follow, () => this.check());
 	}
 
 	private async showAndCheck(): Promise<void> {

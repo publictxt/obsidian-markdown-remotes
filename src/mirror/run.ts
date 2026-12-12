@@ -14,7 +14,6 @@ import { errorText, vaultHost } from '../remote/vault-host.ts';
 import { readMirrorMeta, writeMirrorMeta, type Mirror, type MirrorMeta } from '../sources/fork-meta.ts';
 import { scanFollows } from '../sources/follows.ts';
 import { scanMirrors } from '../sources/forks.ts';
-import { ConfirmModal } from '../ui/confirm-modal.ts';
 import { attachmentsGoing, copyAttachments } from './attachments-run.ts';
 import { mirroredText, mirrorFolderOf, newMirrorMeta, planMirrors, type PlannedMirror } from './mirror.ts';
 
@@ -62,7 +61,7 @@ export async function mirrorFiles(plugin: PublicTxtPlugin, from: CopySource, pat
 			else if (text === undefined) failed.push(`${p.path}: It can't be read from ${from.name}.`);
 			else fresh.push({ ...p, blob, text });
 		}
-		const asked = await checkBeforeCopy(app, 'Mirror', fresh, { checked, preview: (path) => void openPreview(app, data, from, path) });
+		const asked = await checkBeforeCopy(plugin.dialogs, 'Mirror', fresh, { checked, preview: (path) => void openPreview(app, data, from, path) });
 		if (!asked) return;
 
 		const written = new Map<string, string>();
@@ -123,7 +122,7 @@ export function stopMirroring(plugin: PublicTxtPlugin, remote: MirrorSource, pat
 	const going = attachmentsGoing(app, notes.map((m) => m.path), mirrorFolderOf(data.communityFolder, remote.folder, remote.name));
 	const also = going.length ? ` ${going.length === 1 ? 'So does the attachment' : 'So do the attachments'} only ${notes.length === 1 ? 'it uses' : 'they use'}: ${going.join(', ')}.` : '';
 	const message = `${where} ${notes.length === 1 ? 'moves' : 'move'} to the trash, with any edits made to ${notes.length === 1 ? 'it' : 'them'}.${also} To keep it as your own note, fork it instead.`;
-	new ConfirmModal(app, 'Stop mirroring?', message, 'Move to trash', async () => {
+	plugin.dialogs.confirm('Stop mirroring?', message, 'Move to trash', async () => {
 		try {
 			for (const p of [...notes.map((m) => m.path), ...going]) {
 				const file = app.vault.getFileByPath(p);
@@ -134,7 +133,7 @@ export function stopMirroring(plugin: PublicTxtPlugin, remote: MirrorSource, pat
 		} catch (e) {
 			new Notice(errorText(e));
 		}
-	}).open();
+	});
 }
 
 /** The active note as a mirror and the source it is from, or a notice saying why not. */

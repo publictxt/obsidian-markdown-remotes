@@ -4,7 +4,7 @@
 import { Notice, type App } from 'obsidian';
 import { errorText } from '../remote/vault-host.ts';
 import { scanForks, scanMirrors } from '../sources/forks.ts';
-import { showReport, type FixAction } from '../ui/link-report.ts';
+import type { Dialogs, FixAction } from '../vault/dialogs.ts';
 import { linkReport, type LinkScope, type NoteLinks, type ReportState } from './report.ts';
 import { workOn } from './run.ts';
 
@@ -14,7 +14,7 @@ const MIRROR_NOTE = 'A mirror is upstream’s copy: its next update writes its l
 const TITLES: Record<LinkScope, string> = { fork: 'Fork links', mirror: 'Mirror links', note: 'Vault links' };
 
 /** The "Fix links in all forks", "… all mirrors" and "… all notes" commands: a preview of it first. */
-export async function fixAllLinks(app: App, scope: LinkScope): Promise<void> {
+export async function fixAllLinks(app: App, dialogs: Dialogs, scope: LinkScope): Promise<void> {
 	const paths = pathsOf(app, scope);
 	if (paths.length === 0) {
 		new Notice(`No ${scope}s in the vault.`);
@@ -34,7 +34,7 @@ export async function fixAllLinks(app: App, scope: LinkScope): Promise<void> {
 				},
 			}
 		: null;
-	await showReport(app, state, action);
+	await dialogs.showLinkReport(state, action);
 }
 
 function pathsOf(app: App, scope: LinkScope): string[] {

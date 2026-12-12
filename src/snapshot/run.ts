@@ -11,8 +11,7 @@ import { errorText } from '../remote/vault-host.ts';
 import type { Follow } from '../sources/follow-note.ts';
 import { isLocalRepo } from '../sources/repo-url.ts';
 import type { PublicTxtData, Source } from '../sources/schema.ts';
-import { choose } from '../ui/choice-modal.ts';
-import { ConfirmModal } from '../ui/confirm-modal.ts';
+import type { Dialogs } from '../vault/dialogs.ts';
 import { localIso } from '../util/time.ts';
 
 type Outcome = { kind: 'done'; result: SnapshotResult } | { kind: 'not-repo'; within: boolean; dir: string };
@@ -69,12 +68,12 @@ async function initFolder(app: App, data: PublicTxtData, dir: string, branch: st
  * `onCommitted` runs if anything was committed. A local source's folder that isn't a repo is
  * offered to be made one.
  */
-export async function snapshotAndTell(app: App, data: PublicTxtData, follow: Follow, onCommitted: () => Promise<void>): Promise<void> {
+export async function snapshotAndTell(app: App, dialogs: Dialogs, data: PublicTxtData, follow: Follow, onCommitted: () => Promise<void>): Promise<void> {
 	const name = follow.name;
 	try {
 		const o = await snapshotFollow(data, follow);
 		if (o === null) new Notice(`${name}: a snapshot is already running.`, 10_000);
-		else if (o.kind === 'not-repo') offerInit(app, data, name, o.dir, follow.branch, o.within, onCommitted);
+		else if (o.kind === 'not-repo') offerInit(app, dialogs, data, name, o.dir, follow.branch, o.within, onCommitted);
 		else {
 			new Notice(snapshotText(name, o.result), 10_000);
 			if (o.result.committed) await onCommitted();
@@ -85,8 +84,8 @@ export async function snapshotAndTell(app: App, data: PublicTxtData, follow: Fol
 }
 
 /** Asks, then makes `dir`, the folder of the remote `name`, a repo and snapshots it. */
-function offerInit(app: App, data: PublicTxtData, name: string, dir: string, branch: string | null, within: boolean, onCommitted: () => Promise<void>): void {
-	new ConfirmModal(app, 'Make a git repo', initQuestion(dir, within), 'Make repo', async () => {
+function offerInit(app: App, dialogs: Dialogs, data: PublicTxtData, name: string, dir: string, branch: string | null, within: boolean, onCommitted: () => Promise<void>): void {
+	dialogs.confirm('Make a git repo', initQuestion(dir, within), 'Make repo', async () => {
 		try {
 			const r = await initFolder(app, data, dir, branch);
 			new Notice(r ? snapshotText(name, r) : `${name}: a snapshot is already running.`, 10_000);
@@ -94,7 +93,7 @@ function offerInit(app: App, data: PublicTxtData, name: string, dir: string, bra
 		} catch (e) {
 			new Notice(`${name}: ${errorText(e)}`, 10_000);
 		}
-	}).open();
+	});
 }
 
 /**
@@ -120,12 +119,12 @@ async function prepareFolder(data: PublicTxtData, s: Source, dir: string, decide
  * refuses a folder that can't be one, offers to make a non-repo a repo, and warns when the
  * source won't check yet. Returns the error to show in the form, or `null` to go on.
  */
-export function prepareLocalFolder(app: App, data: PublicTxtData, s: Source, dir: string): Promise<string | null> {
+export function prepareLocalFolder(app: App, dialogs: Dialogs, data: PublicTxtData, s: Source, dir: string): Promise<string | null> {
 	return prepareFolder(data, s, dir, async (_run, local) => {
 		const problem = localProblem(local, dir);
 		if (problem) return problem;
 		if (local.kind !== 'not-repo') return null;
-		const answer = await choose(app, 'Not a git repo', initQuestion(dir, local.within), [
+		const answer = await dialogs.choose('Not a git repo', initQuestion(dir, local.within), [
 			{ id: 'init', text: 'Make repo and add', cta: true },
 			{ id: 'add', text: 'Add without' },
 		]);

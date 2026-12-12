@@ -119,7 +119,7 @@ export async function updateForks(plugin: PublicTxtPlugin, source: Follow, head:
 			const text = texts.get(c.blob);
 			return text === undefined ? [] : [{ path: c.path, text }];
 		});
-		const asked = await checkBeforeCopy(app, 'Update', pages);
+		const asked = await checkBeforeCopy(plugin.dialogs, 'Update', pages);
 		if (!asked) return settled;
 		skipped.push(...asked.skip);
 		for (const change of todo.filter((c) => !asked.skip.has(c.path))) {

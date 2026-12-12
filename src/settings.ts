@@ -120,7 +120,7 @@ export class PublicTxtSettingTab extends PluginSettingTab {
 
 	/** Looks at `dir` before it is saved for `s`: a local source's folder (maybe made a repo), or a hosted source's local copy. */
 	private prepare(s: Source, dir: string): Promise<string | null> {
-		return isLocalRepo(s.url) ? prepareLocalFolder(this.app, this.plugin.data, s, dir) : prepareLocalCopy(this.plugin.data, s, dir);
+		return isLocalRepo(s.url) ? prepareLocalFolder(this.app, this.plugin.dialogs, this.plugin.data, s, dir) : prepareLocalCopy(this.plugin.data, s, dir);
 	}
 
 	/** Adds a source from the form; its folder on this computer, if it has one, is looked at first. */

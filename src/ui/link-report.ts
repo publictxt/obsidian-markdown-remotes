@@ -3,16 +3,9 @@
 
 import { ButtonComponent, ItemView, type App, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { canFix, hasFixes, noteLine, readReportState, type LinkScope, type ReportState } from '../links/report.ts';
+import type { FixAction } from '../vault/dialogs.ts';
 
 export const VIEW_TYPE_LINK_REPORT = 'publictxt-link-report';
-
-/** What a preview's **Fix links** does. Kept in memory only: a tab restored from the workspace has none. */
-export interface FixAction {
-	/** Said beside the button; `null`: nothing. */
-	warning: string | null;
-	/** Fixes the links of the notes at `paths`, and gives the report of what was done. */
-	run: (paths: string[]) => Promise<ReportState>;
-}
 
 /**
  * Shows `state` in the report tab of its scope, opened if there is none, with `action` if it is a
