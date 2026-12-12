@@ -4,7 +4,7 @@
 
 import { App, Modal, Setting, type ButtonComponent, type TextComponent } from 'obsidian';
 import { canMatch, noteName, remoteFolder, resolveForks, type Destination, type Layout, type Resolved } from '../core/fork/destination.ts';
-import type { LinkWork } from '../links/run.ts';
+import type { LinkWork } from '../vault/links/links.ts';
 import type { ForkModalInfo, SubmitForks } from '../vault/dialogs.ts';
 import { suggestFolders } from './folder-suggest.ts';
 import { renderForkPreview } from './fork-preview.ts';

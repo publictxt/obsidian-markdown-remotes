@@ -3,14 +3,14 @@
 
 import { isSettled, latestFirst } from '../core/check/check.ts';
 import { copiesOf } from '../core/copy/copy.ts';
-import { openCompare } from '../compare/run.ts';
-import { startFork } from '../fork/run.ts';
-import { mirrorFiles } from '../mirror/run.ts';
-import { updateMirror } from '../mirror/update-run.ts';
+import { openCompare } from '../vault/compare/compare.ts';
+import { startFork } from '../vault/fork/fork.ts';
+import { mirrorFiles } from '../vault/mirror/mirror.ts';
+import { updateMirror } from '../vault/mirror/update.ts';
 import { headOf, readPreview, type Preview } from '../core/preview/preview.ts';
 import type { Fork, Mirror } from '../core/sources/fork-meta.ts';
-import { loadPreview, VIEW_TYPE_PREVIEW, type PreviewInfo } from '../preview/run.ts';
-import { scanForks, scanMirrors } from '../sources/forks.ts';
+import { loadPreview, VIEW_TYPE_PREVIEW, type PreviewInfo } from '../vault/preview/preview.ts';
+import { scanForks, scanMirrors } from '../vault/sources/forks.ts';
 import { FileView } from './file-view.ts';
 
 export class PreviewView extends FileView<Preview, PreviewInfo> {

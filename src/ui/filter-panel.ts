@@ -6,7 +6,7 @@ import { byCopy, byTag, COPIES, kept, type Copies, type Keep } from '../core/che
 import { comboKey, comboText, parseCombo, type TagCombo } from '../core/tags/combo.ts';
 import { chips, isSet, NO_FILTER, press, sameFilter, shownChips, type Chip, type PageTags, type TagFilter } from '../core/tags/filter.ts';
 import { comboFilter, filterCombos } from '../core/tags/follow.ts';
-import type { TagsState } from '../tags/run.ts';
+import type { TagsState } from '../vault/tags/tags.ts';
 import { actionAttrs, type CheckAction } from './check-actions.ts';
 
 /** What the user set in a source's filter. */

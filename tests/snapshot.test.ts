@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { gitRunner } from '../src/remote/git-process.ts';
+import { gitRunner } from '../src/vault/remote/git-process.ts';
 import { RemoteError } from '../src/core/remote/host.ts';
 import { snapshot } from '../src/core/remote/snapshot.ts';
 

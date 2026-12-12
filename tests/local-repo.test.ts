@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { gitRunner, localFs } from '../src/remote/git-process.ts';
+import { gitRunner, localFs } from '../src/vault/remote/git-process.ts';
 import { copyProblem, hasRemote, initLocal, inspectLocal, localProblem, localWarnings, newRepoGitignore } from '../src/core/remote/local-repo.ts';
 
 const run = gitRunner();

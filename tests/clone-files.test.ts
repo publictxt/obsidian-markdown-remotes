@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { indexFiles } from '../src/core/remote/clone-files.ts';
 import { cachePath } from '../src/core/remote/git.ts';
-import { cloneFs, gitHost } from '../src/remote/git-process.ts';
+import { cloneFs, gitHost } from '../src/vault/remote/git-process.ts';
 import { fileUrl } from '../src/core/sources/repo-url.ts';
 import { TagIndexes } from '../src/core/tags/tag-indexes.ts';
 

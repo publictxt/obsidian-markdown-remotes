@@ -3,7 +3,7 @@
 
 import type { RiskyPage } from '../core/copy/risk.ts';
 import type { Destination, PlannedFork, VaultLook } from '../core/fork/destination.ts';
-import type { LinkWork } from '../links/run.ts';
+import type { LinkWork } from './links/links.ts';
 import type { ReportState } from '../core/links/report.ts';
 
 export interface Choice<T extends string> {

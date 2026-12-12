@@ -4,13 +4,13 @@
 import { Notice } from 'obsidian';
 import { isCopyable, type CopySource } from '../core/copy/copy.ts';
 import type PublicTxtPlugin from '../main.ts';
-import { activeMirror, mirrorFiles } from '../mirror/run.ts';
-import { errorText, vaultHost } from '../remote/vault-host.ts';
-import { scanFollows } from '../sources/follows.ts';
+import { activeMirror, mirrorFiles } from '../vault/mirror/mirror.ts';
+import { errorText, vaultHost } from '../vault/remote/vault-host.ts';
+import { scanFollows } from '../vault/sources/follows.ts';
 import type { Follow } from '../core/sources/follow-note.ts';
-import { openPreview } from '../preview/run.ts';
+import { openPreview } from '../vault/preview/preview.ts';
 import { PickModal } from '../ui/pick-modal.ts';
-import { startFork } from './run.ts';
+import { startFork } from '../vault/fork/fork.ts';
 
 type Verb = 'Fork' | 'Mirror' | 'Preview';
 

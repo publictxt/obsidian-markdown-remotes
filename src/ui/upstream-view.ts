@@ -4,9 +4,9 @@
 
 import { debounce } from 'obsidian';
 import { changedText, editedText, readCompare, withoutProvenance, type Compare } from '../core/compare/compare.ts';
-import { copyEdited, copyOf, loadCompare, VIEW_TYPE_UPSTREAM, type CompareInfo } from '../compare/run.ts';
-import { keepMine, overwrite, writeAlongside } from '../fork/update-run.ts';
-import { updateMirror } from '../mirror/update-run.ts';
+import { copyEdited, copyOf, loadCompare, VIEW_TYPE_UPSTREAM, type CompareInfo } from '../vault/compare/compare.ts';
+import { keepMine, overwrite, writeAlongside } from '../vault/fork/update.ts';
+import { updateMirror } from '../vault/mirror/update.ts';
 import type { Head } from '../core/remote/host.ts';
 import { ConfirmModal } from './confirm-modal.ts';
 import { FileView, type Comparison } from './file-view.ts';

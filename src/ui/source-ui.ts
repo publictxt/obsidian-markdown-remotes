@@ -1,7 +1,7 @@
 // What the user opened, closed and ticked in a source of the check view.
 
 import { hasNews, type SourceCheck } from '../core/check/check.ts';
-import type { SourceResult } from '../check/run.ts';
+import type { SourceResult } from '../vault/check/check.ts';
 import type { FileList } from '../core/check/selection.ts';
 import { newFilterUi, type FilterUi } from './filter-panel.ts';
 

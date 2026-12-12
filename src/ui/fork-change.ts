@@ -4,9 +4,9 @@
 import { Notice } from 'obsidian';
 import type PublicTxtPlugin from '../main.ts';
 import type { ForkChange, SourceCheck } from '../core/check/check.ts';
-import { compareChange } from '../compare/run.ts';
-import { detach, keepGone } from '../fork/update-run.ts';
-import { errorText } from '../remote/vault-host.ts';
+import { compareChange } from '../vault/compare/compare.ts';
+import { detach, keepGone } from '../vault/fork/update.ts';
+import { errorText } from '../vault/remote/vault-host.ts';
 import { ConfirmModal } from './confirm-modal.ts';
 
 /** Compares it with the latest copy; or, gone, detaches or keeps its forks. */
