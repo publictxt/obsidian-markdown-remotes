@@ -4,15 +4,15 @@
 
 import { App, Notice, type TFile, type WorkspaceLeaf } from 'obsidian';
 import type PublicTxtPlugin from '../main.ts';
-import { isFrom } from '../copy/copy.ts';
-import { isEdited, type NoteParts } from '../copy/edited.ts';
+import { isFrom } from '../core/copy/copy.ts';
+import { isEdited, type NoteParts } from '../core/copy/edited.ts';
 import { noteParts as parts } from '../copy/run.ts';
-import type { DiffStat, Head } from '../remote/host.ts';
+import type { DiffStat, Head } from '../core/remote/host.ts';
 import { vaultHost } from '../remote/vault-host.ts';
-import { readForkMeta, readMirrorMeta, type ForkMeta, type MirrorMeta } from '../sources/fork-meta.ts';
-import type { Follow } from '../sources/follow-note.ts';
+import { readForkMeta, readMirrorMeta, type ForkMeta, type MirrorMeta } from '../core/sources/fork-meta.ts';
+import type { Follow } from '../core/sources/follow-note.ts';
 import { scanFollows } from '../sources/follows.ts';
-import type { Compare } from './compare.ts';
+import type { Compare } from '../core/compare/compare.ts';
 
 export const VIEW_TYPE_UPSTREAM = 'publictxt-upstream';
 

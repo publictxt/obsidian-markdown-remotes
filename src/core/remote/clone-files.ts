@@ -1,7 +1,7 @@
 // The plugin's own files in a clone: its tag indexes (docs/features/tags.md). Git leaves a folder
 // it doesn't know alone. Pure: the file system is passed in.
 
-import { isSha } from '../util/validate.ts';
+import { isSha } from '../validate.ts';
 import { cachePath } from './git.ts';
 
 /** The plugin's folder in each clone. */

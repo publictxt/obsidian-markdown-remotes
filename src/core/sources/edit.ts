@@ -1,10 +1,10 @@
 // The source form: text ↔ source, and the checks before a follow note is written
 // (docs/features/sources.md). Pure.
 
-import { normalizeSource, type Source } from './schema.ts';
+import { normalizeSource, type Source } from '../../settings.ts';
 import type { Follow } from './follow-note.ts';
 import { comboText } from '../tags/combo.ts';
-import { vaultFolderInput } from '../util/validate.ts';
+import { vaultFolderInput } from '../validate.ts';
 import { canonicalRepoUrl, defaultRemoteName, isLocalRepo, localPathInput, remoteNameProblem } from './repo-url.ts';
 
 /** What the source form holds: raw text, one path per line for lists. */

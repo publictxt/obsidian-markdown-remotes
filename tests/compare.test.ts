@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { changedText, editedText, readCompare, withoutProvenance, type Compare } from '../src/compare/compare.ts';
+import { changedText, editedText, readCompare, withoutProvenance, type Compare } from '../src/core/compare/compare.ts';
 
 const sha = (c: string) => c.repeat(40);
 

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { forkPath, freePath, newForkMeta } from '../src/fork/fork.ts';
-import { localIso } from '../src/util/time.ts';
-import { readForkMeta, forkMetaProps } from '../src/sources/fork-meta.ts';
+import { forkPath, freePath, newForkMeta } from '../src/core/fork/fork.ts';
+import { localIso } from '../src/core/time.ts';
+import { readForkMeta, forkMetaProps } from '../src/core/sources/fork-meta.ts';
 
 const sha = (c: string) => c.repeat(40);
 const REPO = 'https://github.com/a/b';

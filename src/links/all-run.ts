@@ -5,7 +5,7 @@ import { Notice, type App } from 'obsidian';
 import { errorText } from '../remote/vault-host.ts';
 import { scanForks, scanMirrors } from '../sources/forks.ts';
 import type { Dialogs, FixAction } from '../vault/dialogs.ts';
-import { linkReport, type LinkScope, type NoteLinks, type ReportState } from './report.ts';
+import { linkReport, type LinkScope, type NoteLinks, type ReportState } from '../core/links/report.ts';
 import { workOn } from './run.ts';
 
 /** What fixing a mirror's links comes to: written back at its next update. */

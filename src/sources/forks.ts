@@ -1,7 +1,7 @@
 // Fork and mirror notes in the vault (docs/features/fork.md, mirror.md): the Obsidian side of fork-meta.ts.
 
 import type { App } from 'obsidian';
-import { readForkMeta, readMirrorMeta, type Fork, type Mirror } from './fork-meta.ts';
+import { readForkMeta, readMirrorMeta, type Fork, type Mirror } from '../core/sources/fork-meta.ts';
 
 /** Every fork note in the vault, from the metadata cache. */
 export function scanForks(app: App): Fork[] {

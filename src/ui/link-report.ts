@@ -2,7 +2,7 @@
 // the Link report view, a tab. First a preview, with a button to fix; then, in the same tab, what was done.
 
 import { ButtonComponent, ItemView, type App, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
-import { canFix, hasFixes, noteLine, readReportState, type LinkScope, type ReportState } from '../links/report.ts';
+import { canFix, hasFixes, noteLine, readReportState, type LinkScope, type ReportState } from '../core/links/report.ts';
 import type { FixAction } from '../vault/dialogs.ts';
 
 export const VIEW_TYPE_LINK_REPORT = 'publictxt-link-report';

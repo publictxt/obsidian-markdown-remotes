@@ -3,7 +3,7 @@
 
 import { Notice } from 'obsidian';
 import type PublicTxtPlugin from '../main.ts';
-import type { ForkChange, SourceCheck } from '../check/check.ts';
+import type { ForkChange, SourceCheck } from '../core/check/check.ts';
 import { compareChange } from '../compare/run.ts';
 import { detach, keepGone } from '../fork/update-run.ts';
 import { errorText } from '../remote/vault-host.ts';

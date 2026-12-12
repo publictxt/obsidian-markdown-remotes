@@ -1,6 +1,6 @@
 // A tag index: the tags of a commit's Markdown files, and its file (docs/features/tags.md). Pure.
 
-import { isRecord } from '../util/validate.ts';
+import { isRecord } from '../validate.ts';
 
 /** Covers the file's format and the rules in tags.ts: raise it when either changes. */
 const VERSION = 1;

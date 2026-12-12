@@ -5,7 +5,7 @@ import type { Remote } from '../copy/copy.ts';
 import type { Head } from '../remote/host.ts';
 import type { ForkMeta, MirrorMeta } from '../sources/fork-meta.ts';
 import { isLocalRepo } from '../sources/repo-url.ts';
-import { localIso } from '../util/time.ts';
+import { localIso } from '../time.ts';
 
 /** A source's folder of mirrors: its `folder`, else its name, under the community folder. */
 export function mirrorFolderOf(communityFolder: string, folder: string | null, name: string): string {

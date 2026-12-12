@@ -2,11 +2,11 @@
 // upstream" command.
 
 import { App, Notice } from 'obsidian';
-import { isFrom } from '../copy/copy.ts';
+import { isFrom } from '../core/copy/copy.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
-import { readForkMeta } from '../sources/fork-meta.ts';
+import { readForkMeta } from '../core/sources/fork-meta.ts';
 import { scanFollows } from '../sources/follows.ts';
-import type { PublicTxtData } from '../sources/schema.ts';
+import type { PublicTxtData } from '../settings.ts';
 import { openCompare } from '../compare/run.ts';
 
 /**

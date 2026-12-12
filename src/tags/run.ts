@@ -3,15 +3,15 @@
 
 import { debounce, FileSystemAdapter, parseYaml } from 'obsidian';
 import type PublicTxtPlugin from '../main.ts';
-import type { SourceCheck } from '../check/check.ts';
-import { isCopyable } from '../copy/copy.ts';
+import type { SourceCheck } from '../core/check/check.ts';
+import { isCopyable } from '../core/copy/copy.ts';
 import { cloneIndexFiles } from '../remote/git-process.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
-import type { TagCombo } from './combo.ts';
-import { matchTags, type PageTags } from './filter.ts';
-import { followedChanges, pagesToRead } from './follow.ts';
-import type { TagIndex } from './tag-index.ts';
-import { TagIndexes } from './tag-indexes.ts';
+import type { TagCombo } from '../core/tags/combo.ts';
+import { matchTags, type PageTags } from '../core/tags/filter.ts';
+import { followedChanges, pagesToRead } from '../core/tags/follow.ts';
+import type { TagIndex } from '../core/tags/tag-index.ts';
+import { TagIndexes } from '../core/tags/tag-indexes.ts';
 
 /** How long after indexing the files are written. */
 const SAVE_AFTER_MS = 3000;

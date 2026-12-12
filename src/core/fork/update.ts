@@ -3,7 +3,7 @@
 
 import type { Head } from '../remote/host.ts';
 import type { ForkMeta } from '../sources/fork-meta.ts';
-import { localIso } from '../util/time.ts';
+import { localIso } from '../time.ts';
 
 /**
  * Where upstream is written beside the note at `notePath`: its name with any ` (up-nn)` ending

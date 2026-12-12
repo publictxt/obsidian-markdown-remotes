@@ -2,9 +2,9 @@
 // The Obsidian side of follow-note.ts.
 
 import { App, TFile } from 'obsidian';
-import { addFollowTags, collectFollows, FOLLOWS_FOLDER, followNotePath, isFollowPath, writeFollow, type FollowScan } from './follow-note.ts';
-import type { TagCombo } from '../tags/combo.ts';
-import type { Source } from './schema.ts';
+import { addFollowTags, collectFollows, FOLLOWS_FOLDER, followNotePath, isFollowPath, writeFollow, type FollowScan } from '../core/sources/follow-note.ts';
+import type { TagCombo } from '../core/tags/combo.ts';
+import type { Source } from '../settings.ts';
 import { ensureFolder } from '../util/vault.ts';
 
 /** Every follow note, read from the metadata cache. */

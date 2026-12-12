@@ -1,7 +1,7 @@
 // Where forks go in the vault (docs/features/fork.md): the choice the fork modal offers, and
 // what comes of it. Pure.
 
-import { vaultFolderInput } from '../util/validate.ts';
+import { vaultFolderInput } from '../validate.ts';
 import { forkPath, freePath } from './fork.ts';
 
 /**

@@ -5,23 +5,23 @@
 import { pluginFolders } from '../copy/place-run.ts';
 import { App, Notice, type TFile } from 'obsidian';
 import type PublicTxtPlugin from '../main.ts';
-import { isSettled, type ForkChange } from '../check/check.ts';
-import { copiesOf, copyPaths, isFrom } from '../copy/copy.ts';
-import { isEdited } from '../copy/edited.ts';
-import { isWrapped, wrap } from '../copy/review.ts';
+import { isSettled, type ForkChange } from '../core/check/check.ts';
+import { copiesOf, copyPaths, isFrom } from '../core/copy/copy.ts';
+import { isEdited } from '../core/copy/edited.ts';
+import { isWrapped, wrap } from '../core/copy/review.ts';
 import { checkBeforeCopy } from '../copy/risk-run.ts';
 import { noteParts as parts, overwriteWithProvenance } from '../copy/run.ts';
 import { scanForks } from '../sources/forks.ts';
-import type { Head } from '../remote/host.ts';
+import type { Head } from '../core/remote/host.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
-import { clearForkMeta, readForkMeta, SEEN_GONE, setForkSeen, setReview, writeForkMeta, type ForkMeta } from '../sources/fork-meta.ts';
-import type { Follow } from '../sources/follow-note.ts';
+import { clearForkMeta, readForkMeta, SEEN_GONE, setForkSeen, setReview, writeForkMeta, type ForkMeta } from '../core/sources/fork-meta.ts';
+import type { Follow } from '../core/sources/follow-note.ts';
 import { copyOf, leafShowing, type CompareInfo } from '../compare/run.ts';
-import type { Compare } from '../compare/compare.ts';
-import { newForkMeta } from './fork.ts';
+import type { Compare } from '../core/compare/compare.ts';
+import { newForkMeta } from '../core/fork/fork.ts';
 import { linkNew } from '../links/run.ts';
 import { writeFork } from './run.ts';
-import { alongsidePath, forksSettled, forksUpdatedText, noForksUpdated, updatedMeta, type ForksUpdated } from './update.ts';
+import { alongsidePath, forksSettled, forksUpdatedText, noForksUpdated, updatedMeta, type ForksUpdated } from '../core/fork/update.ts';
 
 /** The fork of `c` and its text. Throws if it is gone or no longer a fork of that file. */
 async function forkOf(app: App, c: Compare): Promise<{ file: TFile; text: string; meta: ForkMeta }> {

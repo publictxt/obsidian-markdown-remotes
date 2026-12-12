@@ -5,8 +5,8 @@
 // is rendered, so nothing in it runs or loads.
 
 import { setIcon } from 'obsidian';
-import { sideBySide, type DiffLine, type TextDiff } from '../compare/diff.ts';
-import type { DiffLayout } from '../sources/schema.ts';
+import { sideBySide, type DiffLine, type TextDiff } from '../core/compare/diff.ts';
+import type { DiffLayout } from '../settings.ts';
 
 /** Draws `diff` into `parent`, laid out as `layout`. */
 export function drawDiff(parent: HTMLElement, diff: TextDiff, layout: DiffLayout): void {

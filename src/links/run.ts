@@ -3,9 +3,9 @@
 
 import { App, getFrontMatterInfo, Notice, parseYaml, type CachedMetadata, type EventRef, type TFile } from 'obsidian';
 import { errorText } from '../remote/vault-host.ts';
-import { readForkMeta } from '../sources/fork-meta.ts';
-import { isRecord } from '../util/validate.ts';
-import { rewriteLinks, type LinkRef } from './links.ts';
+import { readForkMeta } from '../core/sources/fork-meta.ts';
+import { isRecord } from '../core/validate.ts';
+import { rewriteLinks, type LinkRef } from '../core/links/links.ts';
 import { rewriterFor, writesWikilinks, type LinkWork } from './rewrite-run.ts';
 
 export type { LinkWork } from './rewrite-run.ts';

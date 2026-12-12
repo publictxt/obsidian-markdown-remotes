@@ -1,14 +1,14 @@
 // Keeps the mirror and fork lists in each follow note current (docs/features/lists.md): the Obsidian side of fork-list.ts.
 
 import { App, debounce, Notice, TFile, type TAbstractFile } from 'obsidian';
-import { isFrom } from '../copy/copy.ts';
+import { isFrom } from '../core/copy/copy.ts';
 import type PublicTxtPlugin from '../main.ts';
 import { scanForks, scanMirrors } from '../sources/forks.ts';
-import { readForkMeta, readMirrorMeta, type ForkMeta } from '../sources/fork-meta.ts';
-import { isFollowPath, type Follow } from '../sources/follow-note.ts';
+import { readForkMeta, readMirrorMeta, type ForkMeta } from '../core/sources/fork-meta.ts';
+import { isFollowPath, type Follow } from '../core/sources/follow-note.ts';
 import { scanFollows } from '../sources/follows.ts';
 import { errorText } from '../remote/vault-host.ts';
-import { FORK_LIST_HEADING, MIRROR_LIST_HEADING, renderForkList, renderMirrorList, withSections } from './fork-list.ts';
+import { FORK_LIST_HEADING, MIRROR_LIST_HEADING, renderForkList, renderMirrorList, withSections } from '../core/fork/fork-list.ts';
 
 export interface SyncResult {
 	/** Follow notes rewritten. */

@@ -3,7 +3,7 @@
 // name too. It always shows what would be written.
 
 import { App, Modal, Setting, type ButtonComponent, type TextComponent } from 'obsidian';
-import { canMatch, noteName, remoteFolder, resolveForks, type Destination, type Layout, type Resolved } from '../fork/destination.ts';
+import { canMatch, noteName, remoteFolder, resolveForks, type Destination, type Layout, type Resolved } from '../core/fork/destination.ts';
 import type { LinkWork } from '../links/run.ts';
 import type { ForkModalInfo, SubmitForks } from '../vault/dialogs.ts';
 import { suggestFolders } from './folder-suggest.ts';

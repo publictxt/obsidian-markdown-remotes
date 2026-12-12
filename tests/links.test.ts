@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { matchesExceptLinks } from '../src/copy/link-text.ts';
-import { isWikilink, relativePath, nameOf, notePath, reformat, relink, rewriteLinks, type LinkRef } from '../src/links/links.ts';
+import { matchesExceptLinks } from '../src/core/copy/link-text.ts';
+import { isWikilink, relativePath, nameOf, notePath, reformat, relink, rewriteLinks, type LinkRef } from '../src/core/links/links.ts';
 
 test('isWikilink: embedded or not', () => {
 	assert.ok(isWikilink('[[a]]'));

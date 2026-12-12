@@ -2,8 +2,8 @@
 // beside the fork, so its links find them unchanged. Then they are the user's: nothing updates them.
 
 import { App, normalizePath } from 'obsidian';
-import { attachmentsOf, besidePath, isBeside, noAttachments, type AttachmentsCopied } from '../copy/attachments.ts';
-import type { RemoteHost, Tree } from '../remote/host.ts';
+import { attachmentsOf, besidePath, isBeside, noAttachments, type AttachmentsCopied } from '../core/copy/attachments.ts';
+import type { RemoteHost, Tree } from '../core/remote/host.ts';
 import { errorText } from '../remote/vault-host.ts';
 import { needCopyPath, type CopyPlace } from '../copy/place-run.ts';
 import { ensureFolder } from '../util/vault.ts';

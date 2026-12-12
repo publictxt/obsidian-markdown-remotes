@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readTags, tagMatch } from '../src/tags/tags.ts';
+import { readTags, tagMatch } from '../src/core/tags/tags.ts';
 
 /** Enough YAML for these tests: `tags: [a, "b"]` or `tags: a`. */
 function yaml(s: string): unknown {

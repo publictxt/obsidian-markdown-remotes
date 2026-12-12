@@ -1,11 +1,11 @@
 // The plugin's remote host for this vault, and how its errors read to the user.
 
 import { App, FileSystemAdapter } from 'obsidian';
-import type { PublicTxtData } from '../sources/schema.ts';
+import type { PublicTxtData } from '../settings.ts';
 import { gitHost } from './git-process.ts';
 import { scanFollows } from '../sources/follows.ts';
-import { fetchFrom } from './fetch-from.ts';
-import { RemoteError, type RemoteHost } from './host.ts';
+import { fetchFrom } from '../core/remote/fetch-from.ts';
+import { RemoteError, type RemoteHost } from '../core/remote/host.ts';
 
 /**
  * The git host with clones under the vault's `clonesFolder`; a local source, and a hosted one

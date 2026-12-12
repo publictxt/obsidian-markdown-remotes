@@ -2,13 +2,13 @@
 // the Preview view on a file at a head, and reads what it shows: one blob, nothing written.
 
 import { App, Notice, normalizePath } from 'obsidian';
-import type { CopySource } from '../copy/copy.ts';
-import { mirrorFolderOf, mirrorPath } from '../mirror/mirror.ts';
+import type { CopySource } from '../core/copy/copy.ts';
+import { mirrorFolderOf, mirrorPath } from '../core/mirror/mirror.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
-import type { Follow } from '../sources/follow-note.ts';
+import type { Follow } from '../core/sources/follow-note.ts';
 import { scanFollows } from '../sources/follows.ts';
-import type { PublicTxtData } from '../sources/schema.ts';
-import { headOf, type Preview } from './preview.ts';
+import type { PublicTxtData } from '../settings.ts';
+import { headOf, type Preview } from '../core/preview/preview.ts';
 
 export const VIEW_TYPE_PREVIEW = 'publictxt-preview';
 

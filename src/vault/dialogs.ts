@@ -1,10 +1,10 @@
 // What the vault side asks the user, or shows them, without drawing it: the UI makes one of these
 // (ui/dialogs.ts) and the plugin keeps it, so code here never imports ui/.
 
-import type { RiskyPage } from '../copy/risk.ts';
-import type { Destination, PlannedFork, VaultLook } from '../fork/destination.ts';
+import type { RiskyPage } from '../core/copy/risk.ts';
+import type { Destination, PlannedFork, VaultLook } from '../core/fork/destination.ts';
 import type { LinkWork } from '../links/run.ts';
-import type { ReportState } from '../links/report.ts';
+import type { ReportState } from '../core/links/report.ts';
 
 export interface Choice<T extends string> {
 	id: T;

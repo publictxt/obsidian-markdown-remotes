@@ -6,12 +6,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
-import { CACHE_GITIGNORE, GitHost, cachePath, parseLsTree, parseNameStatus, parseNumstat } from '../src/remote/git.ts';
-import { parseBatch } from '../src/remote/cat-file.ts';
+import { CACHE_GITIGNORE, GitHost, cachePath, parseLsTree, parseNameStatus, parseNumstat } from '../src/core/remote/git.ts';
+import { parseBatch } from '../src/core/remote/cat-file.ts';
 import { gitRunner, pathExists, writeIfMissing } from '../src/remote/git-process.ts';
-import { RemoteError } from '../src/remote/host.ts';
-import { fileUrl } from '../src/sources/repo-url.ts';
-import { gitBlobSha } from '../src/copy/attachments.ts';
+import { RemoteError } from '../src/core/remote/host.ts';
+import { fileUrl } from '../src/core/sources/repo-url.ts';
+import { gitBlobSha } from '../src/core/copy/attachments.ts';
 
 const REPO = 'https://example.com/a/b';
 let root = '';

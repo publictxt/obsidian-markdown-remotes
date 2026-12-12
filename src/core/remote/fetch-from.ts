@@ -1,7 +1,7 @@
 // Where git fetches a source from on this computer: its URL, or a folder in `localPaths`
 // (docs/features/local.md). Pure.
 
-import type { CheckFrom, PublicTxtData } from '../sources/schema.ts';
+import type { CheckFrom, PublicTxtData } from '../../settings.ts';
 import { fileUrl, isLocalRepo, localName } from '../sources/repo-url.ts';
 import { RemoteError } from './host.ts';
 

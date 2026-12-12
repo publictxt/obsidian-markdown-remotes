@@ -2,7 +2,7 @@
 // host is passed in, so tests use a fake one.
 
 import { SEEN_GONE, type Fork, type ForkMeta, type Mirror } from '../sources/fork-meta.ts';
-import type { Source, SourceState } from '../sources/schema.ts';
+import type { Source, SourceState } from '../../settings.ts';
 import type { Change, Head, RemoteHost } from '../remote/host.ts';
 import { copiesByPath, inPathOrder, type Remote } from '../copy/copy.ts';
 

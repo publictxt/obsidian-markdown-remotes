@@ -2,12 +2,12 @@
 // copy/attachments.ts. They have no front matter for provenance: their content is it, as a blob.
 
 import { App, normalizePath, type TFile } from 'obsidian';
-import { attachmentState, attachmentsOf, gitBlobSha, noAttachments, unusedAttachments, type AttachmentsCopied } from '../copy/attachments.ts';
-import type { RemoteHost, Tree } from '../remote/host.ts';
+import { attachmentState, attachmentsOf, gitBlobSha, noAttachments, unusedAttachments, type AttachmentsCopied } from '../core/copy/attachments.ts';
+import type { RemoteHost, Tree } from '../core/remote/host.ts';
 import { errorText } from '../remote/vault-host.ts';
 import { needCopyPath, type CopyPlace } from '../copy/place-run.ts';
 import { ensureFolder } from '../util/vault.ts';
-import { mirrorPath } from './mirror.ts';
+import { mirrorPath } from '../core/mirror/mirror.ts';
 
 /** `bytes` as an `ArrayBuffer` of its own, as the vault writes them. */
 function bufferOf(bytes: Uint8Array): ArrayBuffer {

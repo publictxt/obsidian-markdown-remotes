@@ -3,16 +3,16 @@
 
 import { App, Notice } from 'obsidian';
 import { gitRunner, localFs } from '../remote/git-process.ts';
-import { copyProblem, initLocal, initQuestion, newRepoGitignore, inspectLocal, localProblem, localWarnings, type LocalRepo } from '../remote/local-repo.ts';
-import type { RunGit } from '../remote/git.ts';
-import { snapshot, type SnapshotResult } from '../remote/snapshot.ts';
-import { localFolder } from '../remote/fetch-from.ts';
+import { copyProblem, initLocal, initQuestion, newRepoGitignore, inspectLocal, localProblem, localWarnings, type LocalRepo } from '../core/remote/local-repo.ts';
+import type { RunGit } from '../core/remote/git.ts';
+import { snapshot, type SnapshotResult } from '../core/remote/snapshot.ts';
+import { localFolder } from '../core/remote/fetch-from.ts';
 import { errorText } from '../remote/vault-host.ts';
-import type { Follow } from '../sources/follow-note.ts';
-import { isLocalRepo } from '../sources/repo-url.ts';
-import type { PublicTxtData, Source } from '../sources/schema.ts';
+import type { Follow } from '../core/sources/follow-note.ts';
+import { isLocalRepo } from '../core/sources/repo-url.ts';
+import type { PublicTxtData, Source } from '../settings.ts';
 import type { Dialogs } from '../vault/dialogs.ts';
-import { localIso } from '../util/time.ts';
+import { localIso } from '../core/time.ts';
 
 type Outcome = { kind: 'done'; result: SnapshotResult } | { kind: 'not-repo'; within: boolean; dir: string };
 

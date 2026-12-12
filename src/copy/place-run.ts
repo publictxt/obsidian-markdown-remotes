@@ -2,12 +2,12 @@
 // Obsidian side of place.ts.
 
 import type { App } from 'obsidian';
-import { mirrorFolderOf } from '../mirror/mirror.ts';
-import { FOLLOWS_FOLDER } from '../sources/follow-note.ts';
+import { mirrorFolderOf } from '../core/mirror/mirror.ts';
+import { FOLLOWS_FOLDER } from '../core/sources/follow-note.ts';
 import { scanFollows } from '../sources/follows.ts';
-import type { PublicTxtData } from '../sources/schema.ts';
+import type { PublicTxtData } from '../settings.ts';
 import { needVaultPath } from '../util/vault.ts';
-import { placeProblem, type CopyKind, type PluginFolders } from './place.ts';
+import { placeProblem, type CopyKind, type PluginFolders } from '../core/copy/place.ts';
 
 /** The plugin's folders as they are now: each followed source's mirror folder among them. */
 export function pluginFolders(app: App, data: PublicTxtData): PluginFolders {

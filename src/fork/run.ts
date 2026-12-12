@@ -1,27 +1,27 @@
 // Forking source files into the vault (docs/features/fork.md): the Obsidian side of fork.ts.
 
 import { App, normalizePath, Notice, TFile } from 'obsidian';
-import { attachmentsText, noAttachments, troubled, type AttachmentsCopied } from '../copy/attachments.ts';
-import { copiesOf, firstByPath, inPathOrder, isCopyable, type CopySource } from '../copy/copy.ts';
-import { splitLink } from '../copy/link-text.ts';
-import { wrap } from '../copy/review.ts';
-import { webText } from '../copy/risk.ts';
+import { attachmentsText, noAttachments, troubled, type AttachmentsCopied } from '../core/copy/attachments.ts';
+import { copiesOf, firstByPath, inPathOrder, isCopyable, type CopySource } from '../core/copy/copy.ts';
+import { splitLink } from '../core/copy/link-text.ts';
+import { wrap } from '../core/copy/review.ts';
+import { webText } from '../core/copy/risk.ts';
 import { checkBeforeCopy, type CopyPlan } from '../copy/risk-run.ts';
-import { placeProblem } from '../copy/place.ts';
+import { placeProblem } from '../core/copy/place.ts';
 import { needCopyPath, pluginFolders, type CopyPlace } from '../copy/place-run.ts';
 import { noteParts, writeWithProvenance } from '../copy/run.ts';
 import { openPreview } from '../preview/run.ts';
 import type PublicTxtPlugin from '../main.ts';
-import { forkedMeta, mirrorFolderOf } from '../mirror/mirror.ts';
+import { forkedMeta, mirrorFolderOf } from '../core/mirror/mirror.ts';
 import { scanForks, scanMirrors } from '../sources/forks.ts';
-import type { RemoteHost, Tree } from '../remote/host.ts';
+import type { RemoteHost, Tree } from '../core/remote/host.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
-import { readMirrorMeta, setReview, writeForkMeta, type ForkMeta, type Mirror } from '../sources/fork-meta.ts';
+import { readMirrorMeta, setReview, writeForkMeta, type ForkMeta, type Mirror } from '../core/sources/fork-meta.ts';
 import { ensureFolder } from '../util/vault.ts';
 import { copyForkAttachments, type ForkedNote } from './attachments-run.ts';
-import { initialDestination, type PlannedFork, type VaultLook } from './destination.ts';
-import { newForkMeta } from './fork.ts';
-import { nameOf } from '../links/links.ts';
+import { initialDestination, type PlannedFork, type VaultLook } from '../core/fork/destination.ts';
+import { newForkMeta } from '../core/fork/fork.ts';
+import { nameOf } from '../core/links/links.ts';
 import { linkNew, type LinkWork } from '../links/run.ts';
 
 /**

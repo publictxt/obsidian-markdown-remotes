@@ -1,9 +1,9 @@
 // The rows of a check's files in the check view: a folder tree, with what can be done with each
 // file (docs/features/check.md). Draws only.
 
-import { isUpToDate, type SourceCheck } from '../check/check.ts';
-import { fileTree, type TreeFolder } from '../check/file-tree.ts';
-import { canFork, changesIn, forkableByFolder, ticked, type FileList, type Ticked } from '../check/selection.ts';
+import { isUpToDate, type SourceCheck } from '../core/check/check.ts';
+import { fileTree, type TreeFolder } from '../core/check/file-tree.ts';
+import { canFork, changesIn, forkableByFolder, ticked, type FileList, type Ticked } from '../core/check/selection.ts';
 import { actionAttrs, setAction, type CheckAction } from './check-actions.ts';
 import { folderOpen, type SourceUi } from './source-ui.ts';
 import { treeFlair, treeItem, type TreeItem } from './tree.ts';

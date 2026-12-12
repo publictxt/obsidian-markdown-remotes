@@ -1,7 +1,7 @@
 // Small vault helpers shared by the Obsidian-side modules.
 
 import type { App } from 'obsidian';
-import { vaultPathProblem } from './validate.ts';
+import { vaultPathProblem } from '../core/validate.ts';
 
 /** Throws unless a copy may be written at the vault path `path` (`vaultPathProblem`). */
 export function needVaultPath(app: App, path: string): void {

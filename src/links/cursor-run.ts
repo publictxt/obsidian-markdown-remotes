@@ -2,7 +2,7 @@
 // editor, so it can be undone.
 
 import { Notice, type App, type Editor, type TFile } from 'obsidian';
-import { isWikilink, notePath, relink, type LinkRef } from './links.ts';
+import { isWikilink, notePath, relink, type LinkRef } from '../core/links/links.ts';
 import { refsOf } from './run.ts';
 import { rewriterFor, type LinkResult, type LinkWork } from './rewrite-run.ts';
 

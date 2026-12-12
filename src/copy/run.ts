@@ -2,10 +2,10 @@
 // share. The Obsidian side of copy.ts.
 
 import { App, getFrontMatterInfo, parseYaml, type TFile } from 'obsidian';
-import { isRecord } from '../util/validate.ts';
+import { isRecord } from '../core/validate.ts';
 import { ensureFolder } from '../util/vault.ts';
 import { needCopyPath, type CopyPlace } from './place-run.ts';
-import { sameText, type NoteParts } from './edited.ts';
+import { sameText, type NoteParts } from '../core/copy/edited.ts';
 
 /** A note taken apart: its front matter parsed (`null`: none, or not valid YAML) and the text after it. */
 export function noteParts(text: string): NoteParts {

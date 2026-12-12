@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isRepoFilePath, vaultFolderInput, vaultPathProblem } from '../src/util/validate.ts';
+import { isRepoFilePath, vaultFolderInput, vaultPathProblem } from '../src/core/validate.ts';
 
 /** A config folder as `Vault#configDir` gives it: any name the user chose. */
 const CONFIG = '.vault-config';

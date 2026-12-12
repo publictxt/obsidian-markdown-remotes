@@ -4,20 +4,20 @@
 import { pluginFolders, type CopyPlace } from '../copy/place-run.ts';
 import { App, Notice, type TFile } from 'obsidian';
 import type PublicTxtPlugin from '../main.ts';
-import type { MirrorChange } from '../check/check.ts';
-import { attachmentsText, noAttachments, troubled, type AttachmentsCopied } from '../copy/attachments.ts';
-import { copyPaths, isFrom, versionsToRead } from '../copy/copy.ts';
-import type { NoteParts } from '../copy/edited.ts';
+import type { MirrorChange } from '../core/check/check.ts';
+import { attachmentsText, noAttachments, troubled, type AttachmentsCopied } from '../core/copy/attachments.ts';
+import { copyPaths, isFrom, versionsToRead } from '../core/copy/copy.ts';
+import type { NoteParts } from '../core/copy/edited.ts';
 import { checkBeforeCopy } from '../copy/risk-run.ts';
 import { noteParts, overwriteWithProvenance } from '../copy/run.ts';
-import type { Head, RemoteHost } from '../remote/host.ts';
+import type { Head, RemoteHost } from '../core/remote/host.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
-import { readMirrorMeta, writeMirrorMeta, type Mirror, type MirrorMeta } from '../sources/fork-meta.ts';
+import { readMirrorMeta, writeMirrorMeta, type Mirror, type MirrorMeta } from '../core/sources/fork-meta.ts';
 import { scanMirrors } from '../sources/forks.ts';
 import { copyAttachments } from './attachments-run.ts';
-import { mirrorFolderOf, updatedMirrorMeta } from './mirror.ts';
+import { mirrorFolderOf, updatedMirrorMeta } from '../core/mirror/mirror.ts';
 import type { MirrorSource } from './run.ts';
-import { addUpdated, allUpdatedText, leftOf, mirrorState, noneUpdated, oneUpdatedText, overwriteQuestion, updateOutcome, type MirrorsUpdated } from './update.ts';
+import { addUpdated, allUpdatedText, leftOf, mirrorState, noneUpdated, oneUpdatedText, overwriteQuestion, updateOutcome, type MirrorsUpdated } from '../core/mirror/update.ts';
 
 /** What mirrors are updated from: a source at the head its last check saw. */
 interface Upstream {

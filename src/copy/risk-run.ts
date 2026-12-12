@@ -2,7 +2,7 @@
 // the Obsidian side of risk.ts.
 
 import type { CopyVerb, Dialogs } from '../vault/dialogs.ts';
-import { checkPages, type PageText } from './risk.ts';
+import { checkPages, type PageText } from '../core/copy/risk.ts';
 
 /** What to write of a batch, once checked: pages left out, pages to wrap for review, and those that load from the web. */
 export interface CopyPlan {

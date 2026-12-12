@@ -1,14 +1,14 @@
 // The Preview view: an upstream file as it is at a head, read-only, before it is mirrored or
 // forked (docs/features/preview.md). src/preview/run.ts reads it; mirror/ and fork/ copy it.
 
-import { isSettled, latestFirst } from '../check/check.ts';
-import { copiesOf } from '../copy/copy.ts';
+import { isSettled, latestFirst } from '../core/check/check.ts';
+import { copiesOf } from '../core/copy/copy.ts';
 import { openCompare } from '../compare/run.ts';
 import { startFork } from '../fork/run.ts';
 import { mirrorFiles } from '../mirror/run.ts';
 import { updateMirror } from '../mirror/update-run.ts';
-import { headOf, readPreview, type Preview } from '../preview/preview.ts';
-import type { Fork, Mirror } from '../sources/fork-meta.ts';
+import { headOf, readPreview, type Preview } from '../core/preview/preview.ts';
+import type { Fork, Mirror } from '../core/sources/fork-meta.ts';
 import { loadPreview, VIEW_TYPE_PREVIEW, type PreviewInfo } from '../preview/run.ts';
 import { scanForks, scanMirrors } from '../sources/forks.ts';
 import { FileView } from './file-view.ts';

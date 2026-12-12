@@ -1,7 +1,7 @@
 // A fork's or a mirror's provenance in front matter (docs/features/fork.md, mirror.md). Pure.
 
 import { canonicalRepoUrl, remoteNameProblem } from './repo-url.ts';
-import { isSha, repoPath, str } from '../util/validate.ts';
+import { isSha, repoPath, str } from '../validate.ts';
 
 export interface ForkMeta {
 	/** The follow note's remote name (`fork_remote`); `null` in forks made before names. */

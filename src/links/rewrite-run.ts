@@ -2,8 +2,8 @@
 // and the link to it as the vault writes links.
 
 import type { App, TFile } from 'obsidian';
-import { baseName, splitLink } from '../copy/link-text.ts';
-import { isWikilink, notePath, reformat, relativePath, relink, type LinkRef } from './links.ts';
+import { baseName, splitLink } from '../core/copy/link-text.ts';
+import { isWikilink, notePath, reformat, relativePath, relink, type LinkRef } from '../core/links/links.ts';
 
 /** What to do with a note's links. */
 export interface LinkWork {

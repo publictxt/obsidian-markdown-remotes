@@ -2,7 +2,7 @@
 // preview is of. Pure.
 
 import type { Head } from '../remote/host.ts';
-import { isRecord, isSha, repoPath, str } from '../util/validate.ts';
+import { isRecord, isSha, repoPath, str } from '../validate.ts';
 
 /** What the Preview view shows: an upstream file as it is at a head. */
 export interface Preview {

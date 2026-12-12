@@ -1,6 +1,6 @@
 // Reading `git cat-file --batch` output. Pure.
 
-import { isSha } from '../util/validate.ts';
+import { isSha } from '../validate.ts';
 
 /**
  * Parses `git cat-file --batch` output, given as binary text (a character per byte, since its

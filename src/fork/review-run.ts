@@ -2,10 +2,10 @@
 // of copy/review.ts.
 
 import { App, Notice, type TFile } from 'obsidian';
-import { isWrapped, unwrap } from '../copy/review.ts';
-import { riskOf, runs, runsText } from '../copy/risk.ts';
+import { isWrapped, unwrap } from '../core/copy/review.ts';
+import { riskOf, runs, runsText } from '../core/copy/risk.ts';
 import { errorText } from '../remote/vault-host.ts';
-import { setReview } from '../sources/fork-meta.ts';
+import { setReview } from '../core/sources/fork-meta.ts';
 import type { Dialogs } from '../vault/dialogs.ts';
 
 /**

@@ -3,7 +3,7 @@
 // this module has no Node imports; src/remote/git-process.ts is the real one.
 
 import { isLocalRepo, localName } from '../sources/repo-url.ts';
-import { isRepoFilePath, isSha } from '../util/validate.ts';
+import { isRepoFilePath, isSha } from '../validate.ts';
 import { parseBatch } from './cat-file.ts';
 import { RemoteError, type Change, type ChangeStatus, type DiffStat, type Head, type RemoteHost, type Tree } from './host.ts';
 

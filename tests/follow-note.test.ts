@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addFollowTags, collectFollows, followNotePath, isFollowPath, readFollow, remoteName, writeFollow } from '../src/sources/follow-note.ts';
+import { addFollowTags, collectFollows, followNotePath, isFollowPath, readFollow, remoteName, writeFollow } from '../src/core/sources/follow-note.ts';
 
 test('isFollowPath: markdown under follows/, any depth', () => {
 	assert.ok(isFollowPath('follows/a-b.md'));

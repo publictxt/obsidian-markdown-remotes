@@ -1,7 +1,7 @@
 // Follow notes: one per source in follows/ (docs/features/sources.md; publictext spec §3.2).
 // Pure: front matter in, sources out, and back.
 
-import { normalizeSource, type Source } from './schema.ts';
+import { normalizeSource, type Source } from '../../settings.ts';
 import { isLocalRepo } from './repo-url.ts';
 import { addCombos, comboText, readCombos, type TagCombo } from '../tags/combo.ts';
 

@@ -5,11 +5,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { indexFiles } from '../src/remote/clone-files.ts';
-import { cachePath } from '../src/remote/git.ts';
+import { indexFiles } from '../src/core/remote/clone-files.ts';
+import { cachePath } from '../src/core/remote/git.ts';
 import { cloneFs, gitHost } from '../src/remote/git-process.ts';
-import { fileUrl } from '../src/sources/repo-url.ts';
-import { TagIndexes } from '../src/tags/tag-indexes.ts';
+import { fileUrl } from '../src/core/sources/repo-url.ts';
+import { TagIndexes } from '../src/core/tags/tag-indexes.ts';
 
 const REPO = 'https://example.com/a/b';
 const [A, B] = ['a'.repeat(40), 'b'.repeat(40)];

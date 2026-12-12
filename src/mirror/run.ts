@@ -3,19 +3,19 @@
 
 import { App, normalizePath, Notice, type TFile } from 'obsidian';
 import type PublicTxtPlugin from '../main.ts';
-import { attachmentsText, noAttachments, troubled } from '../copy/attachments.ts';
-import { copiesOf, firstByPath, inPathOrder, isCopyable, isFrom, type CopySource, type Remote } from '../copy/copy.ts';
-import { webText } from '../copy/risk.ts';
+import { attachmentsText, noAttachments, troubled } from '../core/copy/attachments.ts';
+import { copiesOf, firstByPath, inPathOrder, isCopyable, isFrom, type CopySource, type Remote } from '../core/copy/copy.ts';
+import { webText } from '../core/copy/risk.ts';
 import { checkBeforeCopy } from '../copy/risk-run.ts';
 import { pluginFolders, type CopyPlace } from '../copy/place-run.ts';
 import { writeWithProvenance } from '../copy/run.ts';
 import { openPreview } from '../preview/run.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
-import { readMirrorMeta, writeMirrorMeta, type Mirror, type MirrorMeta } from '../sources/fork-meta.ts';
+import { readMirrorMeta, writeMirrorMeta, type Mirror, type MirrorMeta } from '../core/sources/fork-meta.ts';
 import { scanFollows } from '../sources/follows.ts';
 import { scanMirrors } from '../sources/forks.ts';
 import { attachmentsGoing, copyAttachments } from './attachments-run.ts';
-import { mirroredText, mirrorFolderOf, newMirrorMeta, planMirrors, type PlannedMirror } from './mirror.ts';
+import { mirroredText, mirrorFolderOf, newMirrorMeta, planMirrors, type PlannedMirror } from '../core/mirror/mirror.ts';
 
 /** A source as mirrors need it: its name, key, and mirror folder (`null`: its name). */
 export type MirrorSource = Remote & { folder: string | null };

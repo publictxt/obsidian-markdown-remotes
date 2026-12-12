@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Change } from '../src/remote/host.ts';
-import { parseCombo, type TagCombo } from '../src/tags/combo.ts';
-import { matchTags, sameFilter, type TagFilter } from '../src/tags/filter.ts';
-import { filterCombos, followedChanges, matchesAny, pagesToRead } from '../src/tags/follow.ts';
-import type { TagIndex } from '../src/tags/tag-index.ts';
+import type { Change } from '../src/core/remote/host.ts';
+import { parseCombo, type TagCombo } from '../src/core/tags/combo.ts';
+import { matchTags, sameFilter, type TagFilter } from '../src/core/tags/filter.ts';
+import { filterCombos, followedChanges, matchesAny, pagesToRead } from '../src/core/tags/follow.ts';
+import type { TagIndex } from '../src/core/tags/tag-index.ts';
 
 const combos = (...lines: string[]): TagCombo[] => lines.map((l) => parseCombo(l)).filter((c): c is TagCombo => c !== null);
 const ch = (path: string, status: Change['status'], from: string | null = null): Change => ({ path, status, from });

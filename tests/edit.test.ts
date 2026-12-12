@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkAdd, checkUpdate, EMPTY_FORM, sourceToForm, type Checked, type SourceForm } from '../src/sources/edit.ts';
-import type { Follow } from '../src/sources/follow-note.ts';
+import { checkAdd, checkUpdate, EMPTY_FORM, sourceToForm, type Checked, type SourceForm } from '../src/core/sources/edit.ts';
+import type { Follow } from '../src/core/sources/follow-note.ts';
 
 const form = (over: Partial<SourceForm> = {}): SourceForm => ({ ...EMPTY_FORM, ...over });
 

@@ -3,11 +3,11 @@
 // does it; a mirror's update, src/mirror/update-run.ts.
 
 import { debounce } from 'obsidian';
-import { changedText, editedText, readCompare, withoutProvenance, type Compare } from '../compare/compare.ts';
+import { changedText, editedText, readCompare, withoutProvenance, type Compare } from '../core/compare/compare.ts';
 import { copyEdited, copyOf, loadCompare, VIEW_TYPE_UPSTREAM, type CompareInfo } from '../compare/run.ts';
 import { keepMine, overwrite, writeAlongside } from '../fork/update-run.ts';
 import { updateMirror } from '../mirror/update-run.ts';
-import type { Head } from '../remote/host.ts';
+import type { Head } from '../core/remote/host.ts';
 import { ConfirmModal } from './confirm-modal.ts';
 import { FileView, type Comparison } from './file-view.ts';
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHIP_LIMIT, NO_FILTER, chips, isSet, matchTags, passes, press, shownChips, type PageTags, type TagFilter } from '../src/tags/filter.ts';
+import { CHIP_LIMIT, NO_FILTER, chips, isSet, matchTags, passes, press, shownChips, type PageTags, type TagFilter } from '../src/core/tags/filter.ts';
 
 const PAGES: PageTags = new Map(
 	Object.entries({ 'a.md': ['dev/app', 'Obsidian'], 'b.md': ['dev'], 'c.md': ['books', 'dev'], 'd.md': ['books/fiction'], 'e.md': [] }).map(([p, t]) => [p, matchTags(t)]),

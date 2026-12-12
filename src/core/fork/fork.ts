@@ -4,7 +4,7 @@ import type { Remote } from '../copy/copy.ts';
 import type { Head } from '../remote/host.ts';
 import type { ForkMeta } from '../sources/fork-meta.ts';
 import { isLocalRepo } from '../sources/repo-url.ts';
-import { localIso } from '../util/time.ts';
+import { localIso } from '../time.ts';
 
 /** The vault path a fork goes to by default: `<folder>/<file name>`; `''` is the vault root. */
 export function forkPath(folder: string, path: string): string {

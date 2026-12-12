@@ -1,7 +1,7 @@
 // The tags of a page, from its text (publictext spec §7; docs/features/tags.md). Pure: the YAML
 // parser is passed in.
 
-import { isRecord } from '../util/validate.ts';
+import { isRecord } from '../validate.ts';
 
 /** YAML text → its value. Throws if it isn't valid. */
 export type ParseYaml = (yaml: string) => unknown;

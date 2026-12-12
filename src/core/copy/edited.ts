@@ -1,7 +1,7 @@
 // Whether a fork or a mirror was edited since it was made (docs/features/fork-update.md, mirror.md). Pure.
 
 import { PROVENANCE_KEYS } from '../sources/fork-meta.ts';
-import { isRecord } from '../util/validate.ts';
+import { isRecord } from '../validate.ts';
 import { matchesExceptLinks } from './link-text.ts';
 import { unwrapBody } from './review.ts';
 

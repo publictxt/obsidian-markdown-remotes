@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkPages, riskOf, runs, runsText, webText } from '../src/copy/risk.ts';
+import { checkPages, riskOf, runs, runsText, webText } from '../src/core/copy/risk.ts';
 
 test('runs: what runs asks; web images alone do not', () => {
 	assert.equal(runs(riskOf('```dataviewjs\nx\n```')), true);

@@ -4,10 +4,10 @@
 import { execFile } from 'child_process';
 import { access, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'fs/promises';
 import { dirname, join } from 'path';
-import { RemoteError } from './host.ts';
-import { GitHost, type GitResult, type RunGit } from './git.ts';
-import { indexFiles, type CloneFs, type IndexFiles } from './clone-files.ts';
-import type { LocalFs } from './local-repo.ts';
+import { RemoteError } from '../core/remote/host.ts';
+import { GitHost, type GitResult, type RunGit } from '../core/remote/git.ts';
+import { indexFiles, type CloneFs, type IndexFiles } from '../core/remote/clone-files.ts';
+import type { LocalFs } from '../core/remote/local-repo.ts';
 
 /** How long one git command may run. A stalled fetch would otherwise hold its clone's queue, and a check, for good. */
 export const GIT_TIMEOUT_MS = 5 * 60_000;

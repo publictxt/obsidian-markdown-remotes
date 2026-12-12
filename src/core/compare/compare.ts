@@ -3,7 +3,7 @@
 
 import type { DiffStat } from '../remote/host.ts';
 import { PROVENANCE_KEYS } from '../sources/fork-meta.ts';
-import { isRecord, isSha, repoPath, str } from '../util/validate.ts';
+import { isRecord, isSha, repoPath, str } from '../validate.ts';
 
 /** What a compare shows: an upstream file as it is at a head, beside one note copied from it: a fork or a mirror. */
 export interface Compare {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REVIEW_COMMENT, isWrapped, unwrap, unwrapBody, wrap, wrapBody } from '../src/copy/review.ts';
-import { defuse } from '../src/copy/safe.ts';
+import { REVIEW_COMMENT, isWrapped, unwrap, unwrapBody, wrap, wrapBody } from '../src/core/copy/review.ts';
+import { defuse } from '../src/core/copy/safe.ts';
 
 const pages = [
 	'',

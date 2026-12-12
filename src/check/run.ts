@@ -3,12 +3,12 @@
 import type { App } from 'obsidian';
 import { scanForks, scanMirrors } from '../sources/forks.ts';
 import { scanFollows } from '../sources/follows.ts';
-import type { Follow } from '../sources/follow-note.ts';
-import type { PublicTxtData } from '../sources/schema.ts';
+import type { Follow } from '../core/sources/follow-note.ts';
+import type { PublicTxtData } from '../settings.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
-import type { RemoteHost } from '../remote/host.ts';
+import type { RemoteHost } from '../core/remote/host.ts';
 import type { SourceTags } from '../tags/run.ts';
-import { checkSource, type SourceCheck } from './check.ts';
+import { checkSource, type SourceCheck } from '../core/check/check.ts';
 
 /** One source's part of a run. Never changed in place: the plugin puts a new one in a new run. */
 export type SourceResult = Readonly<{ follow: Follow; check: SourceCheck; error: null } | { follow: Follow; check: null; error: string }>;

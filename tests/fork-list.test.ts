@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FORK_LIST_HEADING, MIRROR_LIST_HEADING, renderForkList, renderMirrorList, withSection, withSections } from '../src/fork/fork-list.ts';
+import { FORK_LIST_HEADING, MIRROR_LIST_HEADING, renderForkList, renderMirrorList, withSection, withSections } from '../src/core/fork/fork-list.ts';
 
 const withForkList = (text: string, section: string | null) => withSection(text, FORK_LIST_HEADING, section);
 

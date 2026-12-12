@@ -1,7 +1,7 @@
 // Fixing the links of every fork, mirror or note (docs/features/links.md#every-fork-mirror-or-note): what came of
 // each, and the report of it all, before (a preview) and after. Pure: the vault side is all-run.ts.
 
-import { isRecord } from '../util/validate.ts';
+import { isRecord } from '../validate.ts';
 
 /** What came of fixing one note's links, or would. */
 export interface NoteLinks {

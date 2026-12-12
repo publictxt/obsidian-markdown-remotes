@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_DATA, normalizeData, normalizeSource } from '../src/sources/schema.ts';
+import { DEFAULT_DATA, normalizeData, normalizeSource } from '../src/settings.ts';
 
 const B = '0123456789abcdef0123456789abcdef01234567';
 

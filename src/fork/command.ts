@@ -2,12 +2,12 @@
 // "Mirror a file from a source", "Preview a file from a source", "Fork this mirror".
 
 import { Notice } from 'obsidian';
-import { isCopyable, type CopySource } from '../copy/copy.ts';
+import { isCopyable, type CopySource } from '../core/copy/copy.ts';
 import type PublicTxtPlugin from '../main.ts';
 import { activeMirror, mirrorFiles } from '../mirror/run.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
 import { scanFollows } from '../sources/follows.ts';
-import type { Follow } from '../sources/follow-note.ts';
+import type { Follow } from '../core/sources/follow-note.ts';
 import { openPreview } from '../preview/run.ts';
 import { PickModal } from '../ui/pick-modal.ts';
 import { startFork } from './run.ts';
