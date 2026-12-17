@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileTree, type TreeFolder } from '../src/check/file-tree.ts';
+import { fileTree, type TreeFolder } from '../src/core/check/file-tree.ts';
 
 const tree = (...paths: string[]) => fileTree(paths, (p) => p);
 

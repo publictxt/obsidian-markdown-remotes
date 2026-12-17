@@ -1,10 +1,10 @@
 // The check view's filter over a check: what it leaves, and the ticks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { SourceCheck } from '../src/check/check.ts';
-import { forkableByFolder, forkableUnder, selectedPaths } from '../src/check/selection.ts';
-import { matchTags } from '../src/tags/filter.ts';
-import type { TagsState } from '../src/tags/run.ts';
+import type { SourceCheck } from '../src/core/check/check.ts';
+import { forkableByFolder, forkableUnder, selectedPaths } from '../src/core/check/selection.ts';
+import { matchTags } from '../src/core/tags/filter.ts';
+import type { TagsState } from '../src/vault/tags/tags.ts';
 import { folderOpen, newSourceUi } from '../src/ui/source-ui.ts';
 import { answered, filterAction, filtering, narrowed, newFilterUi } from '../src/ui/filter-panel.ts';
 

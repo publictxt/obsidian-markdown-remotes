@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { myers, type Edit } from '../src/compare/myers.ts';
-import { diffTexts, linesOf, sideBySide, type DiffLine } from '../src/compare/diff.ts';
-import { changedWords } from '../src/compare/words.ts';
+import { myers, type Edit } from '../src/core/compare/myers.ts';
+import { diffTexts, linesOf, sideBySide, type DiffLine } from '../src/core/compare/diff.ts';
+import { changedWords } from '../src/core/compare/words.ts';
 
 /** `a` with `edits` applied: must give `b`. */
 function apply(a: number[], b: number[], edits: Edit[]): number[] {

@@ -105,6 +105,6 @@ lists, persist like open folders, and don't count files a later check doesn't li
 
 ## Code
 
-Pure: `src/check/check.ts`, `file-tree.ts`, `selection.ts`, `filter.ts`. Vault: `src/check/run.ts`. UI:
+Pure: `src/core/check/check.ts`, `file-tree.ts`, `selection.ts`, `filter.ts`. Vault: `src/vault/check/check.ts`. UI:
 `src/ui/check-view.ts`, `check-source.ts`, `file-rows.ts`, `source-ui.ts`, `check-actions.ts`,
 `fork-change.ts`, `tree.ts`, `filter-panel.ts`. Preview: [preview.md](preview.md).

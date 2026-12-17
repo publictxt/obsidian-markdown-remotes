@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { acknowledged, checkSource, checked, checkedAll, hasNews, inInclude, isSettled, isUpToDate, latestFirst, withMirrors } from '../src/check/check.ts';
-import type { Fork, Mirror } from '../src/sources/fork-meta.ts';
-import type { Change, Head, RemoteHost } from '../src/remote/host.ts';
-import type { Source, SourceState } from '../src/sources/schema.ts';
-import type { Remote } from '../src/copy/copy.ts';
+import { acknowledged, checkSource, checked, checkedAll, hasNews, inInclude, isSettled, isUpToDate, latestFirst, withMirrors } from '../src/core/check/check.ts';
+import type { Fork, Mirror } from '../src/core/sources/fork-meta.ts';
+import type { Change, Head, RemoteHost } from '../src/core/remote/host.ts';
+import type { Source, SourceState } from '../src/settings.ts';
+import type { Remote } from '../src/core/copy/copy.ts';
 
 const sha = (c: string) => c.repeat(40);
 const URL_ = 'https://github.com/a/b';

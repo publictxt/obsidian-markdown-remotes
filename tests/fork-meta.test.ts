@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clearForkMeta, forkMetaProps, readForkMeta, setForkSeen, writeForkMeta, type ForkMeta } from '../src/sources/fork-meta.ts';
+import { clearForkMeta, forkMetaProps, readForkMeta, setForkSeen, writeForkMeta, type ForkMeta } from '../src/core/sources/fork-meta.ts';
 
 const B = '0123456789abcdef0123456789abcdef01234567';
 const meta: ForkMeta = {

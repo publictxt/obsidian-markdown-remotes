@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeProblem, type PluginFolders } from '../src/copy/place.ts';
+import { placeProblem, type PluginFolders } from '../src/core/copy/place.ts';
 
 const FOLDERS: PluginFolders = { follows: 'follows', clones: 'clones', mirrors: ['community/txt', 'community/notes'] };
 

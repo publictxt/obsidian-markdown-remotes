@@ -102,6 +102,6 @@ don't count as edits ([fork-update.md](fork-update.md)).
 
 ## Code
 
-Pure: `src/links/links.ts`, `src/copy/link-text.ts`. Vault: `src/links/rewrite-run.ts` (what a link becomes),
-`src/links/run.ts` (the note, after a fork), `src/links/cursor-run.ts` (the link under the cursor).
-Every fork, mirror or note: `src/links/report.ts` (pure), `src/links/all-run.ts`, `src/ui/link-report.ts`.
+Pure: `src/core/links/links.ts`, `src/core/copy/link-text.ts`. Vault: `src/vault/links/rewrite.ts` (what a link becomes),
+`src/vault/links/links.ts` (the note, after a fork), `src/vault/links/cursor.ts` (the link under the cursor).
+Every fork, mirror or note: `src/core/links/report.ts` (pure), `src/vault/links/all.ts`, `src/ui/link-report.ts`.

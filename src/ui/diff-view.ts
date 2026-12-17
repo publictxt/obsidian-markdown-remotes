@@ -1,12 +1,12 @@
-// Draws a diff (src/compare/diff.ts) as a git client shows one: removed lines red and added green,
+// Draws a diff (src/core/compare/diff.ts) as a git client shows one: removed lines red and added green,
 // the words that changed in them stronger, unchanged stretches folded until asked for
 // (docs/features/compare.md#changes). Inline: one column, line numbers old and new and a sign.
 // Side by side: old on the left, new on the right, each with its numbers. Text only: nothing in it
 // is rendered, so nothing in it runs or loads.
 
 import { setIcon } from 'obsidian';
-import { sideBySide, type DiffLine, type TextDiff } from '../compare/diff.ts';
-import type { DiffLayout } from '../sources/schema.ts';
+import { sideBySide, type DiffLine, type TextDiff } from '../core/compare/diff.ts';
+import type { DiffLayout } from '../settings.ts';
 
 /** Draws `diff` into `parent`, laid out as `layout`. */
 export function drawDiff(parent: HTMLElement, diff: TextDiff, layout: DiffLayout): void {

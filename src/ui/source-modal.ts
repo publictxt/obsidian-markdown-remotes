@@ -1,7 +1,7 @@
 // The add/edit source form (docs/features/sources.md).
 
 import { App, Modal, Setting } from 'obsidian';
-import { EMPTY_FORM, type SourceForm } from '../sources/edit.ts';
+import { EMPTY_FORM, type SourceForm } from '../core/sources/edit.ts';
 import { suggestFolders } from './folder-suggest.ts';
 
 /** Returns an error to show and keep the modal open, or `null` to close it. */

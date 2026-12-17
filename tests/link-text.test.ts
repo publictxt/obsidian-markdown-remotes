@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { linkShows, matchesExceptLinks, splitLink } from '../src/copy/link-text.ts';
+import { linkShows, matchesExceptLinks, splitLink } from '../src/core/copy/link-text.ts';
 
 test('splitLink: cut at the first #', () => {
 	assert.deepEqual(splitLink('a.md#H#I'), { path: 'a.md', subpath: '#H#I' });

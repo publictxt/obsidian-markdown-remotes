@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { App, TFile } from 'obsidian';
-import { rewriterFor } from '../src/links/rewrite-run.ts';
-import type { LinkRef } from '../src/links/links.ts';
+import { rewriterFor } from '../src/vault/links/rewrite.ts';
+import type { LinkRef } from '../src/core/links/links.ts';
 
 /**
  * A vault of `paths`, finding notes as Obsidian does: by the path from the linking note's folder,

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copiesByPath, copiesOf, copyPaths, firstByPath, inPathOrder, isCopyable, versionsToRead } from '../src/copy/copy.ts';
-import type { Fork } from '../src/sources/fork-meta.ts';
+import { copiesByPath, copiesOf, copyPaths, firstByPath, inPathOrder, isCopyable, versionsToRead } from '../src/core/copy/copy.ts';
+import type { Fork } from '../src/core/sources/fork-meta.ts';
 
 const sha = (c: string) => c.repeat(40);
 const REPO = 'https://github.com/a/b';

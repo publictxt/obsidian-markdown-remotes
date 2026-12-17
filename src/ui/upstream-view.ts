@@ -1,13 +1,13 @@
 // The Upstream view: a file as it is upstream now, read-only, beside a note forked from it, or its
-// mirror, and what to do about the difference (docs/features/fork-update.md). src/fork/update-run.ts
-// does it; a mirror's update, src/mirror/update-run.ts.
+// mirror, and what to do about the difference (docs/features/fork-update.md). src/vault/fork/update.ts
+// does it; a mirror's update, src/vault/mirror/update.ts.
 
 import { debounce } from 'obsidian';
-import { changedText, editedText, readCompare, withoutProvenance, type Compare } from '../compare/compare.ts';
-import { copyEdited, copyOf, loadCompare, VIEW_TYPE_UPSTREAM, type CompareInfo } from '../compare/run.ts';
-import { keepMine, overwrite, writeAlongside } from '../fork/update-run.ts';
-import { updateMirror } from '../mirror/update-run.ts';
-import type { Head } from '../remote/host.ts';
+import { changedText, editedText, readCompare, withoutProvenance, type Compare } from '../core/compare/compare.ts';
+import { copyEdited, copyOf, loadCompare, VIEW_TYPE_UPSTREAM, type CompareInfo } from '../vault/compare/compare.ts';
+import { keepMine, overwrite, writeAlongside } from '../vault/fork/update.ts';
+import { updateMirror } from '../vault/mirror/update.ts';
+import type { Head } from '../core/remote/host.ts';
 import { ConfirmModal } from './confirm-modal.ts';
 import { FileView, type Comparison } from './file-view.ts';
 

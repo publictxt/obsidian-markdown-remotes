@@ -5,8 +5,8 @@ import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { gitRunner, localFs } from '../src/remote/git-process.ts';
-import { copyProblem, hasRemote, initLocal, inspectLocal, localProblem, localWarnings, newRepoGitignore } from '../src/remote/local-repo.ts';
+import { gitRunner, localFs } from '../src/vault/remote/git-process.ts';
+import { copyProblem, hasRemote, initLocal, inspectLocal, localProblem, localWarnings, newRepoGitignore } from '../src/core/remote/local-repo.ts';
 
 const run = gitRunner();
 process.env.GIT_AUTHOR_NAME = process.env.GIT_COMMITTER_NAME = 't';

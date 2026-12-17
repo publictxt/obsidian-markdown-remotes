@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkFromOf, fetchFrom, localFolder } from '../src/remote/fetch-from.ts';
-import { RemoteError } from '../src/remote/host.ts';
-import { DEFAULT_DATA, type CheckFrom, type PublicTxtData } from '../src/sources/schema.ts';
+import { checkFromOf, fetchFrom, localFolder } from '../src/core/remote/fetch-from.ts';
+import { RemoteError } from '../src/core/remote/host.ts';
+import { DEFAULT_DATA, type CheckFrom, type PublicTxtData } from '../src/settings.ts';
 
 const URL = 'https://github.com/ann/notes';
 const data = (localPaths: Record<string, string>, checkFrom: Record<string, CheckFrom> = {}): PublicTxtData => ({ ...DEFAULT_DATA, localPaths, checkFrom });

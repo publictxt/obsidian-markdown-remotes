@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canFix, hasFixes, linkReport, noteLine, readReportState, type NoteLinks } from '../src/links/report.ts';
+import { canFix, hasFixes, linkReport, noteLine, readReportState, type NoteLinks } from '../src/core/links/report.ts';
 
 const note = (path: string, over: Partial<NoteLinks> = {}): NoteLinks => ({ path, changed: 0, matched: 0, left: [], error: null, ...over });
 

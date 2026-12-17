@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isEdited, sameText } from '../src/copy/edited.ts';
-import { wrapBody } from '../src/copy/review.ts';
-import { forkMetaProps, type ForkMeta } from '../src/sources/fork-meta.ts';
+import { isEdited, sameText } from '../src/core/copy/edited.ts';
+import { wrapBody } from '../src/core/copy/review.ts';
+import { forkMetaProps, type ForkMeta } from '../src/core/sources/fork-meta.ts';
 
 const sha = (c: string) => c.repeat(40);
 const META: ForkMeta = { remote: 'a-b', repo: 'https://github.com/a/b', path: 'wiki/a.md', blob: sha('1'), branch: 'main', commit: sha('2'), date: '2026-11-01T10:00:00+02:00', seen: sha('3') };

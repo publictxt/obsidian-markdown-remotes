@@ -4,11 +4,11 @@
 
 import { Component, getFrontMatterInfo, ItemView, MarkdownRenderer, Notice, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import type PublicTxtPlugin from '../main.ts';
-import { alertOf, defuse, defused, RENDER_LIMIT, SCAN_LIMIT, shownText, type Alert } from '../copy/safe.ts';
-import { errorText } from '../remote/vault-host.ts';
-import { diffTexts } from '../compare/diff.ts';
+import { alertOf, defuse, defused, RENDER_LIMIT, SCAN_LIMIT, shownText, type Alert } from '../core/copy/safe.ts';
+import { errorText } from '../vault/remote/vault-host.ts';
+import { diffTexts } from '../core/compare/diff.ts';
 import { drawDiff } from './diff-view.ts';
-import type { DiffLayout } from '../sources/schema.ts';
+import type { DiffLayout } from '../settings.ts';
 
 /** How the file is shown: what changed, rendered, or its text as it is. */
 type Mode = 'changes' | 'rendered' | 'source';

@@ -4,13 +4,13 @@
 // the view's. An element says what a click on it does with `data-open` (a note to open) or
 // `data-action`; the source it belongs to is the nearest `data-source` (the source's key).
 
-import { hasNews, isUpToDate, type NewReason, type SourceCheck } from '../check/check.ts';
-import type { Change } from '../remote/host.ts';
-import type { SourceResult } from '../check/run.ts';
-import { changesIn, selectedForks, selectedPaths } from '../check/selection.ts';
-import { isLocalRepo } from '../sources/repo-url.ts';
-import type { CheckFrom } from '../sources/schema.ts';
-import type { TagsState } from '../tags/run.ts';
+import { hasNews, isUpToDate, type NewReason, type SourceCheck } from '../core/check/check.ts';
+import type { Change } from '../core/remote/host.ts';
+import type { SourceResult } from '../vault/check/check.ts';
+import { changesIn, selectedForks, selectedPaths } from '../core/check/selection.ts';
+import { isLocalRepo } from '../core/sources/repo-url.ts';
+import type { CheckFrom } from '../settings.ts';
+import type { TagsState } from '../vault/tags/tags.ts';
 import { actionAttrs, setAction } from './check-actions.ts';
 import { folderRows, listed, previewLink, rowAction, type Drawing } from './file-rows.ts';
 import { sourceOpen, type SourceUi } from './source-ui.ts';

@@ -92,6 +92,6 @@ listed until removed or forked.
 
 ## Code
 
-Pure: `src/mirror/mirror.ts`, `update.ts`, `src/copy/copy.ts`, `edited.ts`, `attachments.ts`,
-`src/sources/fork-meta.ts`. Vault: `src/mirror/run.ts`, `update-run.ts`, `attachments-run.ts`,
-`src/copy/run.ts`, `src/sources/forks.ts`.
+Pure: `src/core/mirror/mirror.ts`, `update.ts`, `src/core/copy/copy.ts`, `edited.ts`, `attachments.ts`,
+`src/core/sources/fork-meta.ts`. Vault: `src/vault/mirror/mirror.ts`, `update.ts`, `attachments.ts`,
+`src/vault/copy/copy.ts`, `src/vault/sources/forks.ts`.

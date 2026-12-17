@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCombos, comboKey, comboText, parseCombo, readCombos } from '../src/tags/combo.ts';
+import { addCombos, comboKey, comboText, parseCombo, readCombos } from '../src/core/tags/combo.ts';
 
 test('parseCombo: tags and exclusions, # dropped, each once by match', () => {
 	assert.deepEqual(parseCombo('  books   -fiction #Dev dev -#Fiction '), { tags: ['books', 'Dev'], not: ['fiction'] });

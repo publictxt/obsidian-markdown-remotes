@@ -1,12 +1,7 @@
 // A question with a few answers; closing it is no answer.
 
 import { App, Modal, Setting } from 'obsidian';
-
-export interface Choice<T extends string> {
-	id: T;
-	text: string;
-	cta?: boolean;
-}
+import type { Choice } from '../vault/dialogs.ts';
 
 /** Asks `message`; resolves to the chosen `id`, or `null` if the modal is closed without one. */
 export function choose<T extends string>(app: App, title: string, message: string, choices: Choice<T>[]): Promise<T | null> {

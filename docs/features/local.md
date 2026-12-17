@@ -67,4 +67,4 @@ fetches from.
 
 ## Code
 
-Pure: `src/remote/local-repo.ts`, `snapshot.ts`, `fetch-from.ts`. Vault: `src/snapshot/run.ts`.
+Pure: `src/core/remote/local-repo.ts`, `snapshot.ts`, `fetch-from.ts`. Vault: `src/vault/snapshot/snapshot.ts`.

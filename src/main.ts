@@ -1,28 +1,24 @@
 import { debounce, Notice, Plugin, type TAbstractFile } from 'obsidian';
-import { normalizeData, type CheckFrom, type PublicTxtData } from './sources/schema.ts';
-import { isFollowPath } from './sources/follow-note.ts';
-import { acknowledged, checked, checkedAll, withMirrors, type MirrorsNow, type SourceCheck } from './check/check.ts';
-import { checkOne, runCheck, type CheckRun, type SourceResult } from './check/run.ts';
-import { errorText } from './remote/vault-host.ts';
-import { PublicTxtSettingTab } from './settings.ts';
+import { normalizeData, type CheckFrom, type PublicTxtData } from './settings.ts';
+import { isFollowPath } from './core/sources/follow-note.ts';
+import { acknowledged, checked, checkedAll, withMirrors, type MirrorsNow, type SourceCheck } from './core/check/check.ts';
+import { checkOne, runCheck, type CheckRun, type SourceResult } from './vault/check/check.ts';
+import { errorText } from './vault/remote/vault-host.ts';
+import { PublicTxtSettingTab } from './ui/settings-tab.ts';
 import { CheckView, VIEW_TYPE_CHECK } from './ui/check-view.ts';
 import { UpstreamView } from './ui/upstream-view.ts';
 import { PreviewView } from './ui/preview-view.ts';
-import { VIEW_TYPE_PREVIEW } from './preview/run.ts';
-import { forkActiveMirror, forkFromSource, mirrorFromSource, previewFromSource } from './fork/command.ts';
-import { stopMirroringActive } from './mirror/run.ts';
-import { VIEW_TYPE_UPSTREAM } from './compare/run.ts';
-import { compareActiveFork } from './fork/compare-run.ts';
-import { unwrapActive } from './fork/review-run.ts';
-import { convertActive, fixActive, matchActive, type LinkWork } from './links/run.ts';
-import { workAtCursor } from './links/cursor-run.ts';
-import { fixAllLinks } from './links/all-run.ts';
+import { VIEW_TYPE_PREVIEW } from './vault/preview/preview.ts';
+import { VIEW_TYPE_UPSTREAM } from './vault/compare/compare.ts';
 import { LinkReportView, VIEW_TYPE_LINK_REPORT } from './ui/link-report.ts';
-import { ForkLists } from './fork/fork-lists.ts';
-import { snapshotAndTell } from './snapshot/run.ts';
-import { SourceTags } from './tags/run.ts';
-import type { TagCombo } from './tags/combo.ts';
-import { followMoreTags } from './sources/follows.ts';
+import { ForkLists } from './vault/fork/fork-lists.ts';
+import { snapshotAndTell } from './vault/snapshot/snapshot.ts';
+import { SourceTags } from './vault/tags/tags.ts';
+import type { TagCombo } from './core/tags/combo.ts';
+import { followMoreTags } from './vault/sources/follows.ts';
+import type { Dialogs } from './vault/dialogs.ts';
+import { modalDialogs } from './ui/dialogs.ts';
+import { registerCommands } from './commands/index.ts';
 
 export default class PublicTxtPlugin extends Plugin {
 	/** Everything in data.json, always normalized (docs/features/sources.md). */
@@ -35,8 +31,11 @@ export default class PublicTxtPlugin extends Plugin {
 	forkLists!: ForkLists;
 	/** The tags of checked sources, once they are used. */
 	tags!: SourceTags;
+	/** What the vault side asks the user through. */
+	dialogs!: Dialogs;
 
 	async onload() {
+		this.dialogs = modalDialogs(this.app);
 		this.data = normalizeData(await this.loadData());
 		this.tags = new SourceTags(this, () => this.renderViews());
 		const tab = new PublicTxtSettingTab(this.app, this);
@@ -47,27 +46,7 @@ export default class PublicTxtPlugin extends Plugin {
 		this.registerView(VIEW_TYPE_PREVIEW, (leaf) => new PreviewView(leaf, this));
 		this.registerView(VIEW_TYPE_LINK_REPORT, (leaf) => new LinkReportView(leaf));
 		this.addRibbonIcon('git-compare', 'Check sources', () => void this.showAndCheck());
-		this.addCommand({ id: 'check-sources', name: 'Check sources', callback: () => void this.showAndCheck() });
-		this.addCommand({ id: 'open-check-view', name: 'Open check view', callback: () => void this.showCheckView() });
-		this.addCommand({ id: 'mirror-file', name: 'Mirror a file from a source', callback: () => mirrorFromSource(this) });
-		this.addCommand({ id: 'stop-mirroring', name: 'Stop mirroring this note', callback: () => stopMirroringActive(this) });
-		this.addCommand({ id: 'fork-mirror', name: 'Fork this mirror', callback: () => forkActiveMirror(this) });
-		this.addCommand({ id: 'fork-file', name: 'Fork a file from a source', callback: () => forkFromSource(this) });
-		this.addCommand({ id: 'preview-file', name: 'Preview a file from a source', callback: () => previewFromSource(this) });
-		this.addCommand({ id: 'compare-fork', name: 'Compare this fork with upstream', callback: () => void compareActiveFork(this.app, this.data) });
-		this.addCommand({ id: 'unwrap-fork', name: 'Make this fork for review a note', callback: () => void unwrapActive(this.app) });
-		this.addCommand({ id: 'convert-links', name: "Convert links in this note to the vault's link format", callback: () => void convertActive(this.app) });
-		this.addCommand({ id: 'match-links', name: 'Match links in this note', callback: () => void matchActive(this.app) });
-		this.addCommand({ id: 'fix-links', name: 'Fix links in this note (convert and match)', callback: () => void fixActive(this.app) });
-		this.addCommand({ id: 'fix-fork-links', name: 'Fix links in all forks (convert and match)', callback: () => void fixAllLinks(this.app, 'fork') });
-		this.addCommand({ id: 'fix-mirror-links', name: 'Fix links in all mirrors (convert and match)', callback: () => void fixAllLinks(this.app, 'mirror') });
-		this.addCommand({ id: 'fix-vault-links', name: 'Fix links in all notes (convert and match)', callback: () => void fixAllLinks(this.app, 'note') });
-		const atCursor = (id: string, name: string, work: LinkWork) =>
-			this.addCommand({ id, name, editorCallback: (editor, ctx) => workAtCursor(this.app, editor, ctx.file, work) });
-		atCursor('convert-link-at-cursor', "Convert link under cursor to the vault's link format", { convert: true, match: false });
-		atCursor('match-link-at-cursor', 'Match link under cursor', { convert: false, match: true });
-		atCursor('fix-link-at-cursor', 'Fix link under cursor (convert and match)', { convert: true, match: true });
-		this.addCommand({ id: 'update-page-lists', name: 'Update mirror and fork lists in follow notes', callback: () => void this.forkLists.update(true) });
+		registerCommands(this);
 
 		this.forkLists = new ForkLists(this);
 		this.forkLists.register();
@@ -217,15 +196,17 @@ export default class PublicTxtPlugin extends Plugin {
 	async snapshot(url: string): Promise<void> {
 		const follow = this.lastRun?.results.find((r) => r.follow.url === url)?.follow;
 		if (!follow) return;
-		await snapshotAndTell(this.app, this.data, follow, () => this.check());
+		await snapshotAndTell(this.app, this.dialogs, this.data, follow, () => this.check());
 	}
 
-	private async showAndCheck(): Promise<void> {
+	/** Opens the check view, then checks every source. */
+	async showAndCheck(): Promise<void> {
 		await this.showCheckView();
 		await this.check();
 	}
 
-	private async showCheckView(): Promise<void> {
+	/** Opens the check view in the right sidebar, or reveals it. */
+	async showCheckView(): Promise<void> {
 		const { workspace } = this.app;
 		let leaf = workspace.getLeavesOfType(VIEW_TYPE_CHECK)[0] ?? null;
 		if (!leaf) {

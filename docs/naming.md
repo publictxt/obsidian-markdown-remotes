@@ -48,21 +48,31 @@
 
 ## Code layout
 
-Each feature file in [features/](features/) names its modules. Tests are in
+Laid out by `~/Projects/obsidian-plugin-standard.md`: `main.ts → commands/ → ui/ → vault/ →
+core/ + settings.ts`, each importing only from layers below it, enforced by lint. Each feature
+has the same subfolder in `core/` and `vault/`; a file in `vault/` is named after its pair in
+`core/`. Each feature file in [features/](features/) names its modules. Tests are in
 `tests/<module>.test.ts`.
 
-| Folder | Holds |
+| Folder or file | Holds |
 |---|---|
-| `src/sources/` | `data.json` schema, follow notes, canonical URL, provenance keys, scanning notes |
-| `src/remote/` | `RemoteHost`, `GitHost`, local folders, snapshot |
-| `src/check/` | A check and its vault run; file tree; ticks |
-| `src/copy/` | What forks and mirrors share. Imports neither; `fork/` may import `mirror/`, never the reverse |
-| `src/mirror/` | Mirroring, update, stop |
-| `src/preview/` | Previewing an upstream page |
-| `src/compare/` | A copy beside its upstream file: opening a compare, reading what it shows. Imports neither `fork/` nor `mirror/` |
-| `src/fork/` | Fork destination and writing, fork update, lists |
-| `src/links/` | A note's links: convert, match, fix; the note or the link under the cursor |
-| `src/tags/` | Tags from text, the tag filter, the tag index, tag combos |
-| `src/snapshot/` | Snapshot and make-a-repo from the vault |
-| `src/ui/` | Views, modals, tree rows |
-| `src/util/` | Small helpers |
+| `src/main.ts` | Lifecycle: data, views, settings tab, ribbon, events; check state and the check view helpers |
+| `src/settings.ts` | `data.json`: its schema, defaults, `normalizeData()` |
+| `src/commands/index.ts` | `registerCommands()`: every palette command |
+| `src/ui/` | Views, modals, settings tab, the parts they draw; `dialogs.ts` makes the vault side's `Dialogs`; `pick-source.ts`, picking a source and a file for the commands |
+| `src/vault/` | The Obsidian side, drawing nothing. `dialogs.ts`: what it asks the user, through the UI; `folder.ts`: vault paths and folders |
+| `src/vault/remote/` | `git-process.ts`, the only Node imports; `vault-host.ts`, the vault's `RemoteHost` and error text |
+| `src/core/` | Pure logic, unit-tested; `validate.ts`, `time.ts` |
+| `sources/` | Follow notes, canonical URL, provenance keys, scanning notes |
+| `remote/` | `RemoteHost`, `GitHost` (pure: git is injected), local folders, snapshot |
+| `check/` | A check and its vault run; file tree; ticks |
+| `copy/` | What forks and mirrors share. Imports neither; `fork/` may import `mirror/`, never the reverse |
+| `mirror/` | Mirroring, update, stop |
+| `preview/` | Previewing an upstream page |
+| `compare/` | A copy beside its upstream file: what it is of, the diff; opening one. Imports neither `fork/` nor `mirror/` |
+| `fork/` | Fork destination and writing, fork update, review, lists |
+| `links/` | A note's links: convert, match, fix; the note, the link under the cursor, every note |
+| `tags/` | Tags from text, the tag filter, the tag index, tag combos |
+| `snapshot/` | Snapshot and make-a-repo from the vault (`vault/` only) |
+
+The feature rows are subfolders of `src/core/` and `src/vault/`.

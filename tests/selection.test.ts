@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { ForkChange, SourceCheck } from '../src/check/check.ts';
-import { canFork, changesIn, forkableByFolder, forkablePaths, forkableUnder, selectedForks, selectedPaths, ticked, toggleAll } from '../src/check/selection.ts';
-import type { Change } from '../src/remote/host.ts';
+import type { ForkChange, SourceCheck } from '../src/core/check/check.ts';
+import { canFork, changesIn, forkableByFolder, forkablePaths, forkableUnder, selectedForks, selectedPaths, ticked, toggleAll } from '../src/core/check/selection.ts';
+import type { Change } from '../src/core/remote/host.ts';
 
 const change = (path: string, status: Change['status'] = 'modified'): Change => ({ path, status, from: null });
 

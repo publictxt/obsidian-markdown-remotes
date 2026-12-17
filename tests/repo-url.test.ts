@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canonicalRepoUrl, defaultRemoteName, fileUrl, isLocalRepo, localKey, localName, localPathInput, remoteNameProblem, sourceKey } from '../src/sources/repo-url.ts';
+import { canonicalRepoUrl, defaultRemoteName, fileUrl, isLocalRepo, localKey, localName, localPathInput, remoteNameProblem, sourceKey } from '../src/core/sources/repo-url.ts';
 
 test('canonical form: host lower-cased, .git and trailing slash dropped, case kept', () => {
 	for (const input of [

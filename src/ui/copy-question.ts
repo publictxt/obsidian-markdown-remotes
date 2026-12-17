@@ -2,23 +2,7 @@
 // (docs/features/copy-safety.md): once per batch, naming each page and what it holds.
 
 import { App, Modal, Setting } from 'obsidian';
-import type { RiskyPage } from '../copy/risk.ts';
-
-export type CopyVerb = 'Mirror' | 'Fork' | 'Update';
-
-/** What to write: every page, only those not asked about, the risky ones wrapped for review; or preview one, writing nothing. */
-export type CopyAnswer = { to: 'all' | 'others' | 'review' } | { to: 'preview'; path: string };
-
-export interface CopyQuestion {
-	verb: CopyVerb;
-	/** How many pages the batch writes, asked about or not. */
-	total: number;
-	risky: readonly RiskyPage[];
-	/** **Fork for review** is offered. */
-	review: boolean;
-	/** Each page has a **Preview** link. */
-	preview: boolean;
-}
+import type { CopyAnswer, CopyQuestion } from '../vault/dialogs.ts';
 
 /** Asks `q`; resolves to the answer, or `null` if the modal is closed without one: nothing is written. */
 export function askToCopy(app: App, q: CopyQuestion): Promise<CopyAnswer | null> {

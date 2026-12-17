@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addUpdated, allUpdatedText, leftOf, mirrorState, noneUpdated, oneUpdatedText, overwriteQuestion, updateOutcome, type MirrorsUpdated } from '../src/mirror/update.ts';
+import { addUpdated, allUpdatedText, leftOf, mirrorState, noneUpdated, oneUpdatedText, overwriteQuestion, updateOutcome, type MirrorsUpdated } from '../src/core/mirror/update.ts';
 
 const result = (over: Partial<MirrorsUpdated>): MirrorsUpdated => ({ ...noneUpdated(), ...over });
 

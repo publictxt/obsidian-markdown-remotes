@@ -3,27 +3,11 @@
 // name too. It always shows what would be written.
 
 import { App, Modal, Setting, type ButtonComponent, type TextComponent } from 'obsidian';
-import { canMatch, noteName, remoteFolder, resolveForks, type Destination, type Layout, type PlannedFork, type Resolved, type VaultLook } from '../fork/destination.ts';
-import type { LinkWork } from '../links/run.ts';
+import { canMatch, noteName, remoteFolder, resolveForks, type Destination, type Layout, type Resolved } from '../core/fork/destination.ts';
+import type { LinkWork } from '../vault/links/links.ts';
+import type { ForkModalInfo, SubmitForks } from '../vault/dialogs.ts';
 import { suggestFolders } from './folder-suggest.ts';
 import { renderForkPreview } from './fork-preview.ts';
-
-export interface ForkModalInfo {
-	/** The source's remote name. */
-	from: string;
-	/** Repo paths to fork: one shows the name field, several the plan. */
-	paths: readonly string[];
-	/** The destination to open with. */
-	initial: Destination;
-	/** Notes already forked from each path that has any. */
-	earlier: ReadonlyMap<string, readonly string[]>;
-	/** The mirror note of each path that has one: forking moves it. */
-	mirrored: ReadonlyMap<string, string>;
-	vault: VaultLook;
-}
-
-/** Writes the forks and does `work` on their links. Returns an error to show, keeping the modal open, or `null` to close it. */
-export type SubmitForks = (plan: readonly PlannedFork[], work: LinkWork) => Promise<string | null>;
 
 export class ForkModal extends Modal {
 	private readonly info: ForkModalInfo;

@@ -3,19 +3,19 @@
 
 import { ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
 import type PublicTxtPlugin from '../main.ts';
-import type { SourceCheck } from '../check/check.ts';
-import type { SourceResult } from '../check/run.ts';
-import { FOLLOWS_FOLDER } from '../sources/follow-note.ts';
-import { forkableUnder, selectedForks, selectedPaths, toggleAll, type FileList } from '../check/selection.ts';
-import type { CopySource } from '../copy/copy.ts';
-import { startFork } from '../fork/run.ts';
-import { updateForks } from '../fork/update-run.ts';
-import { mirrorFiles, stopMirroring } from '../mirror/run.ts';
-import { openPreview } from '../preview/run.ts';
-import { compareChange } from '../compare/run.ts';
-import { updateMirror, updateMirrors } from '../mirror/update-run.ts';
-import { UNREAD } from '../tags/run.ts';
-import { checkFromOf } from '../remote/fetch-from.ts';
+import type { SourceCheck } from '../core/check/check.ts';
+import type { SourceResult } from '../vault/check/check.ts';
+import { FOLLOWS_FOLDER } from '../core/sources/follow-note.ts';
+import { forkableUnder, selectedForks, selectedPaths, toggleAll, type FileList } from '../core/check/selection.ts';
+import type { CopySource } from '../core/copy/copy.ts';
+import { startFork } from '../vault/fork/fork.ts';
+import { updateForks } from '../vault/fork/update.ts';
+import { mirrorFiles, stopMirroring } from '../vault/mirror/mirror.ts';
+import { openPreview } from '../vault/preview/preview.ts';
+import { compareChange } from '../vault/compare/compare.ts';
+import { updateMirror, updateMirrors } from '../vault/mirror/update.ts';
+import { UNREAD } from '../vault/tags/tags.ts';
+import { checkFromOf } from '../core/remote/fetch-from.ts';
 import { actionAttrs, checkAction, type CheckAction } from './check-actions.ts';
 import { renderSource } from './check-source.ts';
 import { folderList } from './file-rows.ts';
@@ -23,8 +23,8 @@ import { actOnForkChange } from './fork-change.ts';
 import { keepFocus } from './keep-focus.ts';
 import { folderOpen, newSourceUi, sourceOpen, type SourceUi } from './source-ui.ts';
 import { filterAction, narrowed, redrawChips } from './filter-panel.ts';
-import { errorText } from '../remote/vault-host.ts';
-import { filterCombos } from '../tags/follow.ts';
+import { errorText } from '../vault/remote/vault-host.ts';
+import { filterCombos } from '../core/tags/follow.ts';
 
 export const VIEW_TYPE_CHECK = 'publictxt-check';
 

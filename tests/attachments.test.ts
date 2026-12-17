@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { attachmentState, besidePath, isBeside, attachmentsOf, attachmentsText, gitBlobSha, isAttachment, linkRefs, noAttachments, resolveRef, unusedAttachments } from '../src/copy/attachments.ts';
+import { attachmentState, besidePath, isBeside, attachmentsOf, attachmentsText, gitBlobSha, isAttachment, linkRefs, noAttachments, resolveRef, unusedAttachments } from '../src/core/copy/attachments.ts';
 
 test('linkRefs: wikilinks, Markdown links and HTML sources, not in code; web links left out', () => {
 	const text = [

@@ -1,7 +1,7 @@
 // What the fork modal's choices would write: one line for one file, a list for several, or
 // the error that stops it. Draws only.
 
-import { noteName, type PlannedFork, type Resolved } from '../fork/destination.ts';
+import { noteName, type PlannedFork, type Resolved } from '../core/fork/destination.ts';
 
 /** Redraws `el`. `earlier`: notes already forked from each path. `mirrored`: each path's mirror note, which moves. `one`: a single file, with a name field. */
 export function renderForkPreview(el: HTMLElement, resolved: Resolved, earlier: ReadonlyMap<string, readonly string[]>, mirrored: ReadonlyMap<string, string>, one: boolean): void {
