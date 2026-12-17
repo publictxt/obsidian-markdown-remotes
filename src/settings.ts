@@ -31,7 +31,7 @@ export interface SourceState {
 	checkedAt: string | null;
 }
 
-export interface PublicTxtData {
+export interface MarkdownRemotesData {
 	version: number;
 	/** Vault folder holding each source's folder of mirrors; `''`: the vault root (docs/features/mirror.md). */
 	communityFolder: string;
@@ -66,7 +66,7 @@ export type DiffLayout = 'inline' | 'split';
 /** Where a hosted source with a local copy is fetched from: the copy's folder, or its URL. */
 export type CheckFrom = 'local' | 'remote';
 
-export const DEFAULT_DATA: PublicTxtData = {
+export const DEFAULT_DATA: MarkdownRemotesData = {
 	version: DATA_VERSION,
 	communityFolder: 'community',
 	forkFolder: '',
@@ -133,7 +133,7 @@ function normalizeState(v: unknown): SourceState {
 }
 
 /** Anything loaded from data.json → valid data. Never throws. Old `sources` are dropped. */
-export function normalizeData(v: unknown): PublicTxtData {
+export function normalizeData(v: unknown): MarkdownRemotesData {
 	const r = isRecord(v) ? v : {};
 
 	// Keys re-canonicalised; pruning to followed sources waits for a check (vault/check/check.ts).

@@ -48,7 +48,7 @@ export class ForkModal extends Modal {
 		this.setTitle(only ? 'Fork into vault' : `Fork ${info.paths.length} files into vault`);
 		contentEl.createEl('p', { text: only ? `${info.from} · ${only}` : `From ${info.from}.` });
 		const earlier = only ? info.earlier.get(only) : undefined;
-		if (earlier?.length) contentEl.createEl('p', { cls: 'publictxt-warning', text: `Already forked as ${earlier.join(', ')}.` });
+		if (earlier?.length) contentEl.createEl('p', { cls: 'markdown-remotes-warning', text: `Already forked as ${earlier.join(', ')}.` });
 		const mirror = only ? info.mirrored.get(only) : undefined;
 		if (mirror !== undefined) contentEl.createEl('p', { text: `Its mirror, ${mirror}, moves there and becomes your note. Links to it follow.` });
 		else if (!only && info.mirrored.size) contentEl.createEl('p', { text: `${info.mirrored.size} of them ${info.mirrored.size === 1 ? 'is' : 'are'} mirrored: those mirrors move, and become your notes.` });
@@ -57,8 +57,8 @@ export class ForkModal extends Modal {
 		this.folderField();
 		if (only) this.nameField();
 		this.linkFields();
-		this.preview = contentEl.createDiv({ cls: 'publictxt-fork-preview' });
-		this.error = contentEl.createDiv({ cls: 'publictxt-error' });
+		this.preview = contentEl.createDiv({ cls: 'markdown-remotes-fork-preview' });
+		this.error = contentEl.createDiv({ cls: 'markdown-remotes-error' });
 		new Setting(contentEl)
 			.addButton((b) => b.setButtonText('Cancel').onClick(() => this.close()))
 			.addButton((b) => {
@@ -117,7 +117,7 @@ export class ForkModal extends Modal {
 	private folderField(): void {
 		this.folderRow = new Setting(this.contentEl).setName('Folder').addText((t) => {
 			this.folderText = t;
-			t.inputEl.addClass('publictxt-wide');
+			t.inputEl.addClass('markdown-remotes-wide');
 			suggestFolders(this.app, t.inputEl);
 			t.onChange((v) => {
 				this.dest.folder = v;
@@ -130,7 +130,7 @@ export class ForkModal extends Modal {
 	private nameField(): void {
 		new Setting(this.contentEl).setName('Name').addText((t) => {
 			this.nameText = t;
-			t.inputEl.addClass('publictxt-wide');
+			t.inputEl.addClass('markdown-remotes-wide');
 			t.inputEl.insertAdjacentText('afterend', '.md');
 			t.onChange((v) => {
 				this.name = v;

@@ -98,7 +98,7 @@ const COPIES_TEXT: Record<Copies, string> = { all: 'All', mirrored: 'Mirrored', 
 /** Which files to show by the copies the user has: offered when the source has any, or while set. */
 function copiesRow(el: HTMLElement, ui: FilterUi, c: SourceCheck): void {
 	if (ui.copies === 'all' && !c.mirrored.size && !c.forked.size) return;
-	const row = el.createDiv({ cls: 'publictxt-actions', attr: { role: 'group', 'aria-label': 'Show files by your copies' } });
+	const row = el.createDiv({ cls: 'markdown-remotes-actions', attr: { role: 'group', 'aria-label': 'Show files by your copies' } });
 	for (const copies of COPIES) {
 		row.createEl('button', { text: COPIES_TEXT[copies], cls: ui.copies === copies ? 'mod-cta' : '', attr: { ...actionAttrs('filter-copies', copies), 'aria-pressed': String(ui.copies === copies) } });
 	}
@@ -107,27 +107,27 @@ function copiesRow(el: HTMLElement, ui: FilterUi, c: SourceCheck): void {
 /** The filter itself, when shown: copies, then tags; `followed`: the source's followed tags. */
 export function renderFilter(parent: HTMLElement, ui: FilterUi, c: SourceCheck, tags: TagsState, followed: readonly TagCombo[]): void {
 	if (!ui.open) return;
-	const el = parent.createDiv({ cls: 'publictxt-tag-filter' });
+	const el = parent.createDiv({ cls: 'markdown-remotes-tag-filter' });
 	copiesRow(el, ui, c);
-	const row = el.createDiv({ cls: 'publictxt-actions' });
+	const row = el.createDiv({ cls: 'markdown-remotes-actions' });
 	if (tags.state === 'error') {
-		el.createEl('p', { cls: 'publictxt-error', text: tags.message });
+		el.createEl('p', { cls: 'markdown-remotes-error', text: tags.message });
 		retry(el);
 		return;
 	}
 	if (tags.state !== 'ready') {
 		const left = tags.state === 'reading' ? tags.total - tags.done : 0;
-		el.createEl('p', { cls: 'publictxt-quiet', text: left ? `Reading ${pagesText(left)}…` : 'Reading tags…' });
+		el.createEl('p', { cls: 'markdown-remotes-quiet', text: left ? `Reading ${pagesText(left)}…` : 'Reading tags…' });
 		return;
 	}
 	if (tags.unread) {
-		el.createEl('p', { cls: 'publictxt-warning', text: `${pagesText(tags.unread)} couldn't be read.` });
+		el.createEl('p', { cls: 'markdown-remotes-warning', text: `${pagesText(tags.unread)} couldn't be read.` });
 		retry(el);
 	}
 	if (followed.length) followedRow(el, ui.tags, followed);
 	const list = chips(tags.pages, ui.tags);
 	if (!list.length) {
-		el.createEl('p', { cls: 'publictxt-quiet', text: 'No tags in these files.' });
+		el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'No tags in these files.' });
 		return;
 	}
 	row.createEl('input', { type: 'search', placeholder: 'Find a tag', value: ui.typed, attr: { 'data-find': 'tag', 'aria-label': 'Find a tag' } });
@@ -138,13 +138,13 @@ export function renderFilter(parent: HTMLElement, ui: FilterUi, c: SourceCheck, 
 	}
 	if (isSet(ui.tags)) row.createEl('button', { text: 'Clear', attr: actionAttrs('tag-clear') });
 	if (isNew(ui.tags, followed)) row.createEl('button', { text: 'Follow these tags', attr: { ...actionAttrs('tag-follow'), 'aria-label': 'Add them to the follow note: what\'s new then lists the pages with them, the rest folded' } });
-	renderChips(el.createDiv({ cls: 'publictxt-chips' }), ui, list);
+	renderChips(el.createDiv({ cls: 'markdown-remotes-chips' }), ui, list);
 }
 
 /** The followed combos: selecting one sets the filter to it. */
 function followedRow(el: HTMLElement, filter: TagFilter, followed: readonly TagCombo[]): void {
-	const row = el.createDiv({ cls: 'publictxt-actions' });
-	row.createSpan({ cls: 'publictxt-quiet', text: 'Followed:' });
+	const row = el.createDiv({ cls: 'markdown-remotes-actions' });
+	row.createSpan({ cls: 'markdown-remotes-quiet', text: 'Followed:' });
 	for (const c of followed) {
 		const line = comboText(c);
 		row.createEl('button', { text: line, attr: { ...actionAttrs('tag-combo', line), 'aria-pressed': String(sameFilter(filter, comboFilter(c))) } });
@@ -162,7 +162,7 @@ function pagesText(n: number): string {
 }
 
 function retry(el: HTMLElement): void {
-	el.createDiv({ cls: 'publictxt-actions' }).createEl('button', { text: 'Try again', attr: actionAttrs('tag-retry') });
+	el.createDiv({ cls: 'markdown-remotes-actions' }).createEl('button', { text: 'Try again', attr: actionAttrs('tag-retry') });
 }
 
 /** Draws the chips again in `el`, as the user types: the rest, and the field, stay as they are. */
@@ -175,16 +175,16 @@ export function redrawChips(el: HTMLElement, ui: FilterUi, tags: TagsState): voi
 function renderChips(el: HTMLElement, ui: FilterUi, list: readonly Chip[]): void {
 	const { shown, more } = shownChips(list, ui.typed, ui.all);
 	for (const c of shown) chip(el, c);
-	if (!shown.length) el.createSpan({ cls: 'publictxt-quiet', text: 'No such tag.' });
-	if (more) el.createEl('button', { cls: 'publictxt-chip-more', text: `+${more} more`, attr: actionAttrs('tag-more') });
-	else if (ui.all) el.createEl('button', { cls: 'publictxt-chip-more', text: 'Show fewer', attr: actionAttrs('tag-more') });
+	if (!shown.length) el.createSpan({ cls: 'markdown-remotes-quiet', text: 'No such tag.' });
+	if (more) el.createEl('button', { cls: 'markdown-remotes-chip-more', text: `+${more} more`, attr: actionAttrs('tag-more') });
+	else if (ui.all) el.createEl('button', { cls: 'markdown-remotes-chip-more', text: 'Show fewer', attr: actionAttrs('tag-more') });
 }
 
 /** A chip: its tag includes or clears it, its ✕ excludes or clears it. An excluded one has no count: it is always 0. */
 function chip(el: HTMLElement, c: Chip): void {
-	const pill = el.createSpan({ cls: ['publictxt-chip', `is-${c.state}`] });
+	const pill = el.createSpan({ cls: ['markdown-remotes-chip', `is-${c.state}`] });
 	if (c.state === 'off' && c.count === 0) pill.addClass('is-empty');
 	const body = pill.createEl('button', { text: `#${c.tag}`, attr: { ...actionAttrs('tag-include', c.tag), 'aria-pressed': String(c.state === 'include') } });
-	if (c.state !== 'exclude') body.createSpan({ cls: 'publictxt-quiet', text: ` ${c.count}` });
+	if (c.state !== 'exclude') body.createSpan({ cls: 'markdown-remotes-quiet', text: ` ${c.count}` });
 	pill.createEl('button', { text: '✕', attr: { ...actionAttrs('tag-exclude', c.tag), 'aria-label': c.state === 'exclude' ? `Stop leaving out #${c.tag}` : `Leave out #${c.tag}`, 'aria-pressed': String(c.state === 'exclude') } });
 }

@@ -11,7 +11,7 @@ import { placeProblem } from '../../core/copy/place.ts';
 import { needCopyPath, pluginFolders, type CopyPlace } from '../copy/place.ts';
 import { noteParts, writeWithProvenance } from '../copy/copy.ts';
 import { openPreview } from '../preview/preview.ts';
-import type PublicTxtPlugin from '../../main.ts';
+import type MarkdownRemotesPlugin from '../../main.ts';
 import { forkedMeta, mirrorFolderOf } from '../../core/mirror/mirror.ts';
 import { scanForks, scanMirrors } from '../sources/forks.ts';
 import type { RemoteHost, Tree } from '../../core/remote/host.ts';
@@ -32,7 +32,7 @@ import { linkNew, type LinkWork } from '../links/links.ts';
  * once the modal is answered, and checked: if any holds content that runs, the user is asked once
  * (`checkBeforeCopy`). Mirrors forked aren't: they are in the vault already.
  */
-export async function startFork(plugin: PublicTxtPlugin, from: CopySource, paths: readonly string[], { done, chosen, checked }: ForkOptions = {}): Promise<void> {
+export async function startFork(plugin: MarkdownRemotesPlugin, from: CopySource, paths: readonly string[], { done, chosen, checked }: ForkOptions = {}): Promise<void> {
 	const { app, data } = plugin;
 	try {
 		const host = vaultHost(app, data);

@@ -43,17 +43,17 @@ export interface HeaderOffers {
 }
 
 export function renderSource(parent: HTMLElement, r: SourceResult, ui: SourceUi, offers: HeaderOffers, tags: TagsState): void {
-	const source = parent.createDiv({ cls: 'publictxt-source', attr: { 'data-source': r.follow.url } });
+	const source = parent.createDiv({ cls: 'markdown-remotes-source', attr: { 'data-source': r.follow.url } });
 	const el = header(source, r, sourceOpen(r, ui), offers);
 	if (!el) return;
 
 	if (r.error !== null) {
-		el.createEl('p', { cls: 'publictxt-error', text: r.error });
+		el.createEl('p', { cls: 'markdown-remotes-error', text: r.error });
 		return;
 	}
 	const c = r.check;
 	const d: Drawing = { c, ui, unsettled: new Set(c.forks.map((f) => f.path)), reason: reasonText(c.reason, offers.from !== null) };
-	if (!hasNews(c)) el.createEl('p', { cls: 'publictxt-quiet', text: 'Nothing new since you last looked.' });
+	if (!hasNews(c)) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'Nothing new since you last looked.' });
 	const shown = narrowed(c, ui.filter, tags);
 	const found = answered(ui.filter, tags);
 	actions(el, c, ui, shown);
@@ -74,7 +74,7 @@ function actions(el: HTMLElement, c: SourceCheck, ui: SourceUi, shown: SourceChe
 	const forks = selectedForks(c, ui.selected).length;
 	const forksHidden = forks - selectedForks(shown, ui.selected).length;
 	const stale = c.mirrors.filter((m) => m.status === 'modified').length;
-	const row = el.createDiv({ cls: 'publictxt-actions' });
+	const row = el.createDiv({ cls: 'markdown-remotes-actions' });
 	// Seeing acknowledges every change, the hidden ones too: the button says so.
 	const ack = filtering(ui.filter) && c.changes.length ? `Mark all ${c.changes.length} as seen` : 'Mark as seen';
 	if (seeable) row.createEl('button', { text: ack, attr: actionAttrs('ack') });
@@ -90,14 +90,14 @@ function actions(el: HTMLElement, c: SourceCheck, ui: SourceUi, shown: SourceChe
 function header(source: HTMLElement, r: SourceResult, open: boolean, offers: HeaderOffers): HTMLElement | null {
 	const local = isLocalRepo(r.follow.url);
 	const item = treeItem(source, open);
-	item.self.addClass('publictxt-source-head');
+	item.self.addClass('markdown-remotes-source-head');
 	setAction(item.self, 'toggle-source');
 	item.inner.createEl('a', { text: r.follow.name, attr: { 'data-open': r.follow.path, 'aria-label': local ? 'Local source' : r.follow.url } });
-	if (r.check) item.inner.createSpan({ cls: 'publictxt-branch', text: ` · ${r.check.head.branch}` });
+	if (r.check) item.inner.createSpan({ cls: 'markdown-remotes-branch', text: ` · ${r.check.head.branch}` });
 	treeFlair(item, summary(r));
 	if (offers.from !== null) {
 		// Local or remote: chosen here, never for the user. Selecting one checks this source from there.
-		const pick = item.self.createSpan({ cls: 'publictxt-from' });
+		const pick = item.self.createSpan({ cls: 'markdown-remotes-from' });
 		const choice = (from: CheckFrom, text: string, label: string) =>
 			pick.createEl('button', {
 				text,
@@ -153,9 +153,9 @@ function changes(el: HTMLElement, d: Drawing, all: SourceCheck, found: boolean):
 	if (!all.changes.length) return;
 	const [n, total] = [changesIn(c, 'new').length, changesIn(all, 'new').length];
 	el.createEl('h5', { text: `What's new (${counted(n, total, found)}${upToDateText(c, changesIn(c, 'new'))})` });
-	if (d.reason) el.createEl('p', { cls: 'publictxt-quiet', text: d.reason });
-	if (!total) el.createEl('p', { cls: 'publictxt-quiet', text: 'Nothing new with your followed tags.' });
-	else if (found && !n) el.createEl('p', { cls: 'publictxt-quiet', text: 'No pages match.' });
+	if (d.reason) el.createEl('p', { cls: 'markdown-remotes-quiet', text: d.reason });
+	if (!total) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'Nothing new with your followed tags.' });
+	else if (found && !n) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'No pages match.' });
 	folderRows(el, listed(c, 'new').tree, d, 'new');
 	otherChanges(el, d, all, found);
 }
@@ -179,8 +179,8 @@ function allFiles(el: HTMLElement, d: Drawing, total: number, found: boolean): v
 	const { c, ui } = d;
 	if (!ui.browse) return;
 	el.createEl('h5', { text: `All files (${counted(c.files.length, total, found)})` });
-	if (!total) el.createEl('p', { cls: 'publictxt-quiet', text: 'No files at head.' });
-	else if (found && !c.files.length) el.createEl('p', { cls: 'publictxt-quiet', text: 'No pages match.' });
+	if (!total) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'No files at head.' });
+	else if (found && !c.files.length) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'No pages match.' });
 	folderRows(el, listed(c, 'all').tree, d, 'all');
 }
 
@@ -204,7 +204,7 @@ function mirrors(el: HTMLElement, c: SourceCheck): void {
 /** A changed file's row, for its actions: what happened, then its name, which previews it at head while it is upstream. */
 function changedRow(el: HTMLElement, path: string, status: 'modified' | 'removed'): HTMLElement {
 	const { inner } = treeItem(el);
-	inner.createSpan({ cls: `publictxt-status-${status}`, text: status === 'removed' ? 'gone upstream' : 'changed upstream' });
+	inner.createSpan({ cls: `markdown-remotes-status-${status}`, text: status === 'removed' ? 'gone upstream' : 'changed upstream' });
 	inner.appendText(' ');
 	if (status === 'modified') previewLink(inner, path, path);
 	else inner.appendText(path);
@@ -214,7 +214,7 @@ function changedRow(el: HTMLElement, path: string, status: 'modified' | 'removed
 /** A row under a changed file for one of its copies, which opens it. */
 function copyRow(el: HTMLElement, path: string): HTMLElement {
 	const { self, inner } = treeItem(el);
-	self.addClass('publictxt-copy');
+	self.addClass('markdown-remotes-copy');
 	inner.createEl('a', { text: path, attr: { 'data-open': path } });
 	return inner;
 }
@@ -232,7 +232,7 @@ function forks(el: HTMLElement, c: SourceCheck): void {
 		}
 		for (const [i, copy] of f.copies.entries()) {
 			const row = copyRow(el, copy.path);
-			if (i === 0 && f.copies.length > 1) row.createSpan({ cls: 'publictxt-quiet', text: ' · latest' });
+			if (i === 0 && f.copies.length > 1) row.createSpan({ cls: 'markdown-remotes-quiet', text: ' · latest' });
 		}
 	}
 }

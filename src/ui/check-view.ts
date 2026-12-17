@@ -2,7 +2,7 @@
 // clicks; check-source.ts draws each source.
 
 import { ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
-import type PublicTxtPlugin from '../main.ts';
+import type MarkdownRemotesPlugin from '../main.ts';
 import type { SourceCheck } from '../core/check/check.ts';
 import type { SourceResult } from '../vault/check/check.ts';
 import { FOLLOWS_FOLDER } from '../core/sources/follow-note.ts';
@@ -26,14 +26,14 @@ import { filterAction, narrowed, redrawChips } from './filter-panel.ts';
 import { errorText } from '../vault/remote/vault-host.ts';
 import { filterCombos } from '../core/tags/follow.ts';
 
-export const VIEW_TYPE_CHECK = 'publictxt-check';
+export const VIEW_TYPE_CHECK = 'markdown-remotes-check';
 
 export class CheckView extends ItemView {
-	private readonly plugin: PublicTxtPlugin;
+	private readonly plugin: MarkdownRemotesPlugin;
 	/** What the user opened, closed and ticked, per source key. Kept across checks, gone with the view. */
 	private readonly ui = new Map<string, SourceUi>();
 
-	constructor(leaf: WorkspaceLeaf, plugin: PublicTxtPlugin) {
+	constructor(leaf: WorkspaceLeaf, plugin: MarkdownRemotesPlugin) {
 		super(leaf);
 		this.plugin = plugin;
 	}
@@ -51,7 +51,7 @@ export class CheckView extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
-		this.contentEl.addClass('publictxt-check');
+		this.contentEl.addClass('markdown-remotes-check');
 		this.registerDomEvent(this.contentEl, 'click', (e) => this.onClick(e));
 		this.registerDomEvent(this.contentEl, 'input', (e) => this.onInput(e));
 		this.render();
@@ -66,16 +66,16 @@ export class CheckView extends ItemView {
 		el.empty();
 		const { lastRun, checking } = this.plugin;
 
-		const bar = el.createDiv({ cls: 'publictxt-check-bar' });
+		const bar = el.createDiv({ cls: 'markdown-remotes-check-bar' });
 		bar.createEl('button', { text: checking ? 'Checking…' : 'Check now', cls: 'mod-cta', attr: { ...actionAttrs('check'), ...(checking ? { disabled: 'true' } : {}) } });
-		bar.createSpan({ cls: 'publictxt-status', text: checking ?? (lastRun ? `Checked ${new Date(lastRun.at).toLocaleString()}` : 'Not checked yet') });
+		bar.createSpan({ cls: 'markdown-remotes-status', text: checking ?? (lastRun ? `Checked ${new Date(lastRun.at).toLocaleString()}` : 'Not checked yet') });
 
 		if (!lastRun) return;
 		if (lastRun.results.length === 0) {
 			el.createEl('p', { text: `No sources. Add one in settings, or a note in ${FOLLOWS_FOLDER}/.` });
 		}
 		if (lastRun.ignored) {
-			el.createEl('p', { cls: 'publictxt-warning', text: `${lastRun.ignored} follow notes ignored: see settings.` });
+			el.createEl('p', { cls: 'markdown-remotes-warning', text: `${lastRun.ignored} follow notes ignored: see settings.` });
 		}
 		const { data } = this.plugin;
 		for (const r of lastRun.results) {
@@ -116,7 +116,7 @@ export class CheckView extends ItemView {
 		const input = e.target instanceof HTMLInputElement && e.target.dataset.find === 'tag' ? e.target : null;
 		const url = input?.closest<HTMLElement>('[data-source]')?.dataset.source;
 		const c = url === undefined ? null : this.result(url)?.check;
-		const el = input?.closest('.publictxt-tag-filter')?.querySelector<HTMLElement>('.publictxt-chips');
+		const el = input?.closest('.markdown-remotes-tag-filter')?.querySelector<HTMLElement>('.markdown-remotes-chips');
 		if (!input || url === undefined || !c || !el) return;
 		const ui = this.uiOf(url).filter;
 		ui.typed = input.value;

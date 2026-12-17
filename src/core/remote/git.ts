@@ -61,7 +61,7 @@ export interface GitHostOptions {
 }
 
 /** The cache folder's own `.gitignore`: all of it, itself too, so no repo it is in commits the clones. */
-export const CACHE_GITIGNORE = '# Written by PublicTxt Remotes: its clones of your sources, never to be committed.\n*\n';
+export const CACHE_GITIGNORE = '# Written by Markdown Remotes: its clones of your sources, never to be committed.\n*\n';
 
 /** Blobs asked for in one fetch: well under any limit on a command line's length. */
 const PREFETCH_BATCH = 200;

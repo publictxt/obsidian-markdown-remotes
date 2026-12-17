@@ -4,9 +4,9 @@
 
 | Thing | Name |
 |---|---|
-| Repo | `publictxt/obsidian-publictxt-remotes` |
-| Plugin `id` / name | `publictxt-remotes` / PublicTxt Remotes |
-| View types | `publictxt-check`, `publictxt-upstream`, `publictxt-preview`, `publictxt-link-report` |
+| Repo | `publictxt/obsidian-markdown-remotes` |
+| Plugin `id` / name | `markdown-remotes` / Markdown Remotes |
+| View types | `markdown-remotes-check`, `markdown-remotes-upstream`, `markdown-remotes-preview`, `markdown-remotes-link-report` |
 | Command ids | `check-sources`, `open-check-view`, `mirror-file`, `stop-mirroring`, `fork-mirror`, `fork-file`, `preview-file`, `compare-fork`, `unwrap-fork`, `convert-links`, `match-links`, `fix-links`, `fix-fork-links`, `fix-mirror-links`, `fix-vault-links`, `convert-link-at-cursor`, `match-link-at-cursor`, `fix-link-at-cursor`, `update-page-lists` |
 
 ## Vocabulary

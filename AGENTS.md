@@ -1,4 +1,4 @@
-# PublicTxt Remotes: Obsidian plugin
+# Markdown Remotes: Obsidian plugin
 
 TypeScript, bundled by esbuild to `main.js` (entry `src/main.ts`). Desktop only, git CLI. npm only.
 Docs: start at `docs/README.md`; read only the feature file the task touches.
@@ -27,7 +27,7 @@ Fix dev-tooling findings by normal upgrades, never `overrides` or `npm audit fix
 - `manifest.json`: `id` never changes after release; keep `minAppVersion` accurate; SemVer `version`, mirrored in `versions.json`.
 - GitHub release tag equals `version`, no leading `v`; attach `main.js`, `manifest.json`, `styles.css`.
 - Never commit `node_modules/` or `main.js`.
-- Manual test: copy `main.js`, `manifest.json`, `styles.css` to `<Vault>/.obsidian/plugins/publictxt-remotes/`, reload, enable.
+- Manual test: copy `main.js`, `manifest.json`, `styles.css` to `<Vault>/.obsidian/plugins/markdown-remotes/`, reload, enable.
 
 ## Privacy and policy
 

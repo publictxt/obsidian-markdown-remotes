@@ -5,7 +5,7 @@ import { ButtonComponent, ItemView, type App, type ViewStateResult, type Workspa
 import { canFix, hasFixes, noteLine, readReportState, type LinkScope, type ReportState } from '../core/links/report.ts';
 import type { FixAction } from '../vault/dialogs.ts';
 
-export const VIEW_TYPE_LINK_REPORT = 'publictxt-link-report';
+export const VIEW_TYPE_LINK_REPORT = 'markdown-remotes-link-report';
 
 /**
  * Shows `state` in the report tab of its scope, opened if there is none, with `action` if it is a
@@ -74,15 +74,15 @@ export class LinkReportView extends ItemView {
 		el.empty();
 		const state = this.state;
 		if (!state) {
-			el.createEl('p', { text: 'No report.', cls: 'publictxt-quiet' });
+			el.createEl('p', { text: 'No report.', cls: 'markdown-remotes-quiet' });
 			return;
 		}
-		el.addClass('publictxt-link-report');
+		el.addClass('markdown-remotes-link-report');
 		el.createEl('h4', { text: state.title });
 		const { mode, summary, notes } = state.report;
 		el.createEl('p', { text: summary });
 		// Above the list, filled once the list's boxes are made.
-		const bar = mode === 'preview' && hasFixes(state.report) ? el.createDiv({ cls: 'publictxt-toolbar' }) : null;
+		const bar = mode === 'preview' && hasFixes(state.report) ? el.createDiv({ cls: 'markdown-remotes-toolbar' }) : null;
 		const boxes = new Map<string, HTMLInputElement>();
 		let update = () => {};
 		const list = el.createEl('ul');
@@ -105,7 +105,7 @@ export class LinkReportView extends ItemView {
 				e.preventDefault();
 				void this.app.workspace.openLinkText(r.path, '', 'tab');
 			});
-			item.createDiv({ text: noteLine(r, mode), cls: r.error !== null ? 'publictxt-error' : 'publictxt-quiet' });
+			item.createDiv({ text: noteLine(r, mode), cls: r.error !== null ? 'markdown-remotes-error' : 'markdown-remotes-quiet' });
 		}
 		if (bar) update = this.renderFix(bar, state, boxes);
 	}
@@ -114,12 +114,12 @@ export class LinkReportView extends ItemView {
 	private renderFix(bar: HTMLElement, state: ReportState, boxes: ReadonlyMap<string, HTMLInputElement>): () => void {
 		const action = this.action;
 		if (!action) {
-			bar.createSpan({ text: 'Run the command again to fix these links.', cls: 'publictxt-quiet' });
+			bar.createSpan({ text: 'Run the command again to fix these links.', cls: 'markdown-remotes-quiet' });
 			return () => {};
 		}
 		const button = new ButtonComponent(bar).setCta();
 		const all = new ButtonComponent(bar);
-		if (action.warning) bar.createSpan({ text: action.warning, cls: 'publictxt-quiet' });
+		if (action.warning) bar.createSpan({ text: action.warning, cls: 'markdown-remotes-quiet' });
 		const update = () => {
 			const n = this.chosen.size;
 			button.setButtonText(n === 0 ? 'Fix links' : `Fix links in ${n} ${n === 1 ? 'note' : 'notes'}`).setDisabled(n === 0);

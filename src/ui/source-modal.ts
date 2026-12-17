@@ -97,7 +97,7 @@ export class SourceModal extends Modal {
 					.onChange((v) => (this.form.listForks = v === 'on' || v === 'off' ? v : '')),
 			);
 
-		const error = contentEl.createDiv({ cls: 'publictxt-error' });
+		const error = contentEl.createDiv({ cls: 'markdown-remotes-error' });
 		new Setting(contentEl).addButton((b) =>
 			b
 				.setButtonText(this.editing ? 'Save' : 'Add')

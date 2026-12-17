@@ -1,6 +1,6 @@
 // Every palette command (ids in docs/naming.md): each calls an action, or opens a view or a modal.
 
-import type PublicTxtPlugin from '../main.ts';
+import type MarkdownRemotesPlugin from '../main.ts';
 import { forkActiveMirror, forkFromSource, mirrorFromSource, previewFromSource } from '../ui/pick-source.ts';
 import { stopMirroringActive } from '../vault/mirror/mirror.ts';
 import { compareActiveFork } from '../vault/fork/compare.ts';
@@ -9,7 +9,7 @@ import { convertActive, fixActive, matchActive, type LinkWork } from '../vault/l
 import { workAtCursor } from '../vault/links/cursor.ts';
 import { fixAllLinks } from '../vault/links/all.ts';
 
-export function registerCommands(plugin: PublicTxtPlugin): void {
+export function registerCommands(plugin: MarkdownRemotesPlugin): void {
 	const { app } = plugin;
 	plugin.addCommand({ id: 'check-sources', name: 'Check sources', callback: () => void plugin.showAndCheck() });
 	plugin.addCommand({ id: 'open-check-view', name: 'Open check view', callback: () => void plugin.showCheckView() });

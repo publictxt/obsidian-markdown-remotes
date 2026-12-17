@@ -1,12 +1,32 @@
-# PublicTxt Remotes
+# Markdown Remotes
 
-Follow other people's knowledge bases via their git repos, see what changed since you last looked, mirror the
-pages you want at hand, and fork the ones you want to make your own. Each mirror and fork
-records where it came from in its front matter.
+Follow other people's Markdown repos from your Obsidian vault. See what changed since you last
+looked, mirror the pages you want at hand, and fork the ones you want to make your own. Each
+mirror and fork records where it came from in its front matter, so you can tell when its source
+changes.
+
+Any git repo of Markdown works: another person's vault, a team wiki, a docs folder, or a repo on
+your own computer. You need read access through git, nothing more.
+
+![A fork note, the Upstream view comparing a mirror with its new upstream version, and the check view](docs/images/overview-1.png)
+
+## Built for PublicTxt
+
+Markdown Remotes is the aggregation half of [PublicTxt](https://github.com/publictxt/publictext),
+plain-text Markdown in git repos, shared and published for free. It follows the PublicTxt
+conventions, which are also plain Markdown and front matter:
+
+- **Follow notes** in `follows/` use the spec's `url`, `branch` and `include` keys.
+- **Mirrors** go to `community/`, the folder [PublicTxt Pages](https://github.com/publictxt/publictxt-pages)
+  uses for pages from other repos.
+- **Fork provenance** (`fork_*` keys) is proposed for the spec.
+
+None of this needs a PublicTxt repo on the other end. Outside PublicTxt, the follow notes and
+provenance keys are ordinary properties, and the community folder is just a folder you can rename.
 
 ## Requirements
 
-- Obsidian desktop 1.14.4 or later (the plugin uses the git CLI, so no mobile).
+- Obsidian desktop 1.14.4 or later. The plugin uses the git CLI, so it doesn't run on mobile.
 - [git](https://git-scm.com/) installed. If Obsidian can't find it on your `PATH` (common on
   macOS when started from Finder), set **Git executable** in the plugin settings.
 
@@ -32,38 +52,45 @@ records where it came from in its front matter.
 - Optional **Mirrored pages** / **Forked pages** lists in follow notes.
   [Lists](docs/features/lists.md)
 
-Commands are in the command palette; settings are in **Settings → Community plugins**. Clones
-live in the hidden `.clones/` folder, which git ignores.
+Commands are in the command palette, and settings are in **Settings → Markdown Remotes**. Each
+source's clone lives in the hidden `.clones/` folder, which git ignores.
 
 ## Install from git
 
-Source install; needs git and Node.js 22.18+.
+Not in the community plugin list yet. Install from source, which needs git and Node.js 22.18 or later.
 
 ```bash
 cd <vault>/.obsidian/plugins
-git clone https://github.com/publictxt/obsidian-publictxt-remotes.git publictxt-remotes
-cd publictxt-remotes
+git clone https://github.com/publictxt/obsidian-markdown-remotes.git markdown-remotes
+cd markdown-remotes
 npm install
 npm run build
 ```
 
 Then in Obsidian: **Settings → Community plugins**, turn off **Restricted mode**, reload plugins,
-and enable **PublicTxt Remotes**.
+and enable **Markdown Remotes**.
 
 To update later: `git pull`, `npm install`, `npm run build`, then reload Obsidian.
 
-The build writes `main.js` beside `manifest.json` and `styles.css`; that's all Obsidian loads.
-Add `.obsidian/plugins/publictxt-remotes/` to the vault's `.gitignore` if you do not want the clone inside it.
+The build writes `main.js` beside `manifest.json` and `styles.css`, which is all Obsidian loads.
+Add `.obsidian/plugins/markdown-remotes/` to the vault's `.gitignore` if you don't want the plugin's source in your vault's repo.
 
 ## Use it
 
-1. In **Settings → PublicTxt Remotes**, select **Add source**. Enter a repo URL, the local path
+![The check view: three sources, with mirrors and forks that changed upstream](docs/images/check-view-1.png)
+
+1. In **Settings → Markdown Remotes**, select **Add source**. Enter a repo URL, the local path
    of a git repo on your computer, or both if you have a clone of that repo.
 2. Run **Check sources** from the command palette (or the ribbon). The check view opens in the
    right sidebar.
 3. Select a file's name to preview it. Select **Mirror** or **Fork** next to a file, or tick several and use **Mirror selected** /
    **Fork selected**.
 4. Check again later. When a mirror or fork changed upstream, select **Update** or **Compare**.
+   Compare opens the Upstream view: for a fork, choose **Overwrite**, **Write alongside** or
+   **Keep mine**; for a mirror, **Update**.
+
+   ![Comparing a fork with its upstream version, side by side](docs/images/fork-compare-1.png)
+
 5. Select **Mark as seen** to start the next check from here.
 
 ## Privacy

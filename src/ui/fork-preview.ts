@@ -7,7 +7,7 @@ import { noteName, type PlannedFork, type Resolved } from '../core/fork/destinat
 export function renderForkPreview(el: HTMLElement, resolved: Resolved, earlier: ReadonlyMap<string, readonly string[]>, mirrored: ReadonlyMap<string, string>, one: boolean): void {
 	el.empty();
 	if (!resolved.ok) {
-		el.createDiv({ cls: 'publictxt-error', text: resolved.error });
+		el.createDiv({ cls: 'markdown-remotes-error', text: resolved.error });
 		return;
 	}
 	const { plan, newFolders } = resolved;
@@ -21,16 +21,16 @@ export function renderForkPreview(el: HTMLElement, resolved: Resolved, earlier: 
 }
 
 function planList(el: HTMLElement, plan: readonly PlannedFork[], earlier: ReadonlyMap<string, readonly string[]>, mirrored: ReadonlyMap<string, string>): void {
-	const list = el.createDiv({ cls: 'publictxt-fork-plan' });
+	const list = el.createDiv({ cls: 'markdown-remotes-fork-plan' });
 	for (const p of plan) {
 		const row = list.createDiv();
 		row.createSpan({ text: p.path });
-		row.createSpan({ cls: 'publictxt-fork-to', text: ` → ${p.to}` });
+		row.createSpan({ cls: 'markdown-remotes-fork-to', text: ` → ${p.to}` });
 		const notes = [p.numbered ? 'Name taken.' : '', earlier.get(p.path)?.length ? 'Forked before.' : '', mirrored.has(p.path) ? 'Its mirror moves.' : ''].filter(Boolean);
-		if (notes.length) row.createSpan({ cls: 'publictxt-fork-note', text: ` ${notes.join(' ')}` });
+		if (notes.length) row.createSpan({ cls: 'markdown-remotes-fork-note', text: ` ${notes.join(' ')}` });
 	}
 }
 
 function note(el: HTMLElement, text: string): void {
-	el.createDiv({ cls: 'publictxt-fork-note', text });
+	el.createDiv({ cls: 'markdown-remotes-fork-note', text });
 }

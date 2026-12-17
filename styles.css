@@ -1,12 +1,12 @@
-.publictxt-error {
+.markdown-remotes-error {
 	color: var(--text-error);
 }
 
-.publictxt-problem .setting-item-description {
+.markdown-remotes-problem .setting-item-description {
 	color: var(--text-warning);
 }
 
-.publictxt-check .publictxt-check-bar {
+.markdown-remotes-check .markdown-remotes-check-bar {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
@@ -14,146 +14,146 @@
 	margin-bottom: var(--size-4-3);
 }
 
-.publictxt-check .publictxt-status,
-.publictxt-check .publictxt-quiet,
-.publictxt-upstream .publictxt-quiet,
-.publictxt-check .publictxt-branch {
+.markdown-remotes-check .markdown-remotes-status,
+.markdown-remotes-check .markdown-remotes-quiet,
+.markdown-remotes-upstream .markdown-remotes-quiet,
+.markdown-remotes-check .markdown-remotes-branch {
 	color: var(--text-muted);
 }
 
-.publictxt-check .publictxt-source {
+.markdown-remotes-check .markdown-remotes-source {
 	border-top: 1px solid var(--background-modifier-border);
 	padding-top: var(--size-4-2);
 	margin-bottom: var(--size-4-3);
 }
 
-.publictxt-check .publictxt-source-head {
+.markdown-remotes-check .markdown-remotes-source-head {
 	font-weight: var(--font-semibold);
 	align-items: center;
 }
 
-.publictxt-check .publictxt-source-head .publictxt-branch {
+.markdown-remotes-check .markdown-remotes-source-head .markdown-remotes-branch {
 	font-weight: var(--font-normal);
 }
 
-.publictxt-check .publictxt-source-head button {
+.markdown-remotes-check .markdown-remotes-source-head button {
 	margin-left: var(--size-4-2);
 }
 
 /* Local / Remote: one control, its two buttons joined. */
-.publictxt-check .publictxt-source-head .publictxt-from {
+.markdown-remotes-check .markdown-remotes-source-head .markdown-remotes-from {
 	display: inline-flex;
 	margin-left: var(--size-4-2);
 }
 
-.publictxt-check .publictxt-source-head .publictxt-from button {
+.markdown-remotes-check .markdown-remotes-source-head .markdown-remotes-from button {
 	margin-left: 0;
 	border-radius: 0;
 }
 
-.publictxt-check .publictxt-source-head .publictxt-from button:first-child {
+.markdown-remotes-check .markdown-remotes-source-head .markdown-remotes-from button:first-child {
 	border-radius: var(--button-radius) 0 0 var(--button-radius);
 }
 
-.publictxt-check .publictxt-source-head .publictxt-from button:last-child {
+.markdown-remotes-check .markdown-remotes-source-head .markdown-remotes-from button:last-child {
 	border-radius: 0 var(--button-radius) var(--button-radius) 0;
 }
 
-.publictxt-check [class^='publictxt-status-'] {
+.markdown-remotes-check [class^='markdown-remotes-status-'] {
 	font-size: var(--font-ui-smaller);
 	color: var(--text-muted);
 	text-transform: uppercase;
 }
 
-.publictxt-check .publictxt-status-removed {
+.markdown-remotes-check .markdown-remotes-status-removed {
 	color: var(--text-error);
 }
 
-.publictxt-warning {
+.markdown-remotes-warning {
 	color: var(--text-warning);
 }
 
-.publictxt-wide {
+.markdown-remotes-wide {
 	width: 100%;
 }
 
-.publictxt-check .publictxt-fork {
+.markdown-remotes-check .markdown-remotes-fork {
 	cursor: pointer;
 	font-size: var(--font-ui-smaller);
 	margin-left: var(--size-4-1);
 }
 
-.publictxt-fork-plan {
+.markdown-remotes-fork-plan {
 	max-height: 50vh;
 	overflow-y: auto;
 	margin-bottom: var(--size-4-3);
 }
 
-.publictxt-fork-plan .publictxt-fork-to {
+.markdown-remotes-fork-plan .markdown-remotes-fork-to {
 	color: var(--text-muted);
 }
 
-.publictxt-check .publictxt-actions,
-.publictxt-upstream .publictxt-actions {
+.markdown-remotes-check .markdown-remotes-actions,
+.markdown-remotes-upstream .markdown-remotes-actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-4-2);
 	margin: var(--size-4-2) 0;
 }
 
-.publictxt-check .tree-item-self input[type='checkbox'] {
+.markdown-remotes-check .tree-item-self input[type='checkbox'] {
 	flex-shrink: 0;
 	align-self: center;
 }
 
-.publictxt-fork-preview {
+.markdown-remotes-fork-preview {
 	margin: var(--size-4-3) 0;
 }
 
-.publictxt-fork-note {
+.markdown-remotes-fork-note {
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
 }
 
 /* A change already dealt with (a copy at head): still listed until marked as seen, faded. */
-.publictxt-check .tree-item-self.publictxt-up-to-date {
+.markdown-remotes-check .tree-item-self.markdown-remotes-up-to-date {
 	opacity: 0.6;
 }
 
-.publictxt-check .publictxt-copy {
+.markdown-remotes-check .markdown-remotes-copy {
 	padding-left: var(--size-4-6);
 }
 
-.publictxt-upstream .publictxt-upstream-head {
+.markdown-remotes-upstream .markdown-remotes-upstream-head {
 	border-bottom: 1px solid var(--background-modifier-border);
 	margin-bottom: var(--size-4-3);
 	color: var(--text-muted);
 }
 
 /* As the note beside it reads, not the interface's smaller size: the two are compared. */
-.publictxt-upstream .publictxt-upstream-body {
+.markdown-remotes-upstream .markdown-remotes-upstream-body {
 	font-family: var(--font-text);
 	font-size: var(--font-text-size);
 	line-height: var(--line-height-normal);
 }
 
 /* Source as the editor shows it; code blocks in the rendered text keep their own font. */
-.publictxt-upstream .publictxt-upstream-body pre.publictxt-source {
+.markdown-remotes-upstream .markdown-remotes-upstream-body pre.markdown-remotes-source {
 	font: inherit;
 	white-space: pre-wrap;
 	user-select: text;
 }
 
-.publictxt-check .publictxt-tag-filter .publictxt-actions {
+.markdown-remotes-check .markdown-remotes-tag-filter .markdown-remotes-actions {
 	align-items: center;
 }
 
-.publictxt-check .publictxt-tag-filter input[type='search'] {
+.markdown-remotes-check .markdown-remotes-tag-filter input[type='search'] {
 	flex: 1 1 8em;
 	min-width: 0;
 }
 
-.publictxt-check .publictxt-chips {
+.markdown-remotes-check .markdown-remotes-chips {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-4-1);
@@ -161,7 +161,7 @@
 }
 
 /* A chip: one pill around its tag and its ✕. */
-.publictxt-check .publictxt-chip {
+.markdown-remotes-check .markdown-remotes-chip {
 	display: inline-flex;
 	align-items: center;
 	border-radius: var(--tag-radius, var(--radius-l));
@@ -169,8 +169,8 @@
 	font-size: var(--font-ui-smaller);
 }
 
-.publictxt-check .publictxt-chip button,
-.publictxt-check .publictxt-chip-more {
+.markdown-remotes-check .markdown-remotes-chip button,
+.markdown-remotes-check .markdown-remotes-chip-more {
 	height: auto;
 	padding: var(--size-2-1) var(--size-4-2);
 	border-radius: inherit;
@@ -180,35 +180,35 @@
 	font-size: var(--font-ui-smaller);
 }
 
-.publictxt-check .publictxt-chip button + button {
+.markdown-remotes-check .markdown-remotes-chip button + button {
 	padding-left: 0;
 	color: var(--text-faint);
 }
 
-.publictxt-check .publictxt-chip.is-empty {
+.markdown-remotes-check .markdown-remotes-chip.is-empty {
 	opacity: 0.5;
 }
 
-.publictxt-check .publictxt-chip.is-include {
+.markdown-remotes-check .markdown-remotes-chip.is-include {
 	background: var(--interactive-accent);
 	color: var(--text-on-accent);
 }
 
-.publictxt-check .publictxt-chip.is-include button + button,
-.publictxt-check .publictxt-chip.is-include .publictxt-quiet {
+.markdown-remotes-check .markdown-remotes-chip.is-include button + button,
+.markdown-remotes-check .markdown-remotes-chip.is-include .markdown-remotes-quiet {
 	color: inherit;
 }
 
-.publictxt-check .publictxt-chip.is-exclude button:first-child {
+.markdown-remotes-check .markdown-remotes-chip.is-exclude button:first-child {
 	color: var(--text-error);
 	text-decoration: line-through;
 }
 
-.publictxt-check .publictxt-chip-more {
+.markdown-remotes-check .markdown-remotes-chip-more {
 	color: var(--text-muted);
 }
 
-.publictxt-upstream .publictxt-alert {
+.markdown-remotes-upstream .markdown-remotes-alert {
 	border: 1px solid var(--color-orange);
 	border-radius: var(--radius-s);
 	background-color: rgba(var(--color-orange-rgb), 0.1);
@@ -217,35 +217,35 @@
 	margin: var(--size-4-2) 0;
 }
 
-.publictxt-upstream .publictxt-alert-title {
+.markdown-remotes-upstream .markdown-remotes-alert-title {
 	font-weight: var(--font-semibold);
 	color: var(--color-orange);
 }
 
-.publictxt-upstream .publictxt-alert ul {
+.markdown-remotes-upstream .markdown-remotes-alert ul {
 	margin: var(--size-4-1) 0;
 }
 
-.publictxt-link-report ul {
+.markdown-remotes-link-report ul {
 	padding-left: var(--size-4-4);
 }
 
-.publictxt-link-report li {
+.markdown-remotes-link-report li {
 	margin-bottom: var(--size-4-2);
 }
 
-.publictxt-link-report .publictxt-quiet {
+.markdown-remotes-link-report .markdown-remotes-quiet {
 	color: var(--text-muted);
 }
 
 /* A preview's choice of notes to fix. */
-.publictxt-link-report li input[type='checkbox'] {
+.markdown-remotes-link-report li input[type='checkbox'] {
 	margin: 0 var(--size-4-2) 0 0;
 	vertical-align: middle;
 }
 
 /* A preview's Fix links, and what to know first. */
-.publictxt-link-report .publictxt-toolbar {
+.markdown-remotes-link-report .markdown-remotes-toolbar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -254,7 +254,7 @@
 }
 
 /* Above the body: how it is shown, and what is compared. */
-.publictxt-upstream .publictxt-toolbar {
+.markdown-remotes-upstream .markdown-remotes-toolbar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -262,14 +262,14 @@
 	margin-bottom: var(--size-4-3);
 }
 
-.publictxt-upstream .publictxt-segmented {
+.markdown-remotes-upstream .markdown-remotes-segmented {
 	display: inline-flex;
 	border: 1px solid var(--background-modifier-border);
 	border-radius: var(--radius-s);
 	overflow: hidden;
 }
 
-.publictxt-upstream .publictxt-segmented button {
+.markdown-remotes-upstream .markdown-remotes-segmented button {
 	border-radius: 0;
 	box-shadow: none;
 	background: transparent;
@@ -279,16 +279,16 @@
 	padding: var(--size-4-1) var(--size-4-3);
 }
 
-.publictxt-upstream .publictxt-segmented button + button {
+.markdown-remotes-upstream .markdown-remotes-segmented button + button {
 	border-left: 1px solid var(--background-modifier-border);
 }
 
-.publictxt-upstream .publictxt-segmented button[aria-pressed='true'] {
+.markdown-remotes-upstream .markdown-remotes-segmented button[aria-pressed='true'] {
 	background: var(--interactive-accent);
 	color: var(--text-on-accent);
 }
 
-.publictxt-upstream .publictxt-diff-stat {
+.markdown-remotes-upstream .markdown-remotes-diff-stat {
 	display: inline-flex;
 	gap: var(--size-4-2);
 	font-family: var(--font-monospace);
@@ -296,16 +296,16 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.publictxt-upstream .publictxt-diff-added {
+.markdown-remotes-upstream .markdown-remotes-diff-added {
 	color: var(--color-green);
 }
 
-.publictxt-upstream .publictxt-diff-removed {
+.markdown-remotes-upstream .markdown-remotes-diff-removed {
 	color: var(--color-red);
 }
 
 /* A diff. Each line's cells sit in one grid, so numbers align. Inline: old and new line numbers, a sign, the text. */
-.publictxt-upstream .publictxt-diff {
+.markdown-remotes-upstream .markdown-remotes-diff {
 	display: grid;
 	grid-template-columns: max-content max-content 1.5em minmax(0, 1fr);
 	border: 1px solid var(--background-modifier-border);
@@ -314,28 +314,28 @@
 }
 
 /* Side by side: number, sign and text for the old line, then the same for the new. */
-.publictxt-upstream .publictxt-diff.is-split {
+.markdown-remotes-upstream .markdown-remotes-diff.is-split {
 	grid-template-columns: max-content 1.5em minmax(0, 1fr) max-content 1.5em minmax(0, 1fr);
 }
 
-.publictxt-upstream .publictxt-diff.is-split .publictxt-diff-num.is-new {
+.markdown-remotes-upstream .markdown-remotes-diff.is-split .markdown-remotes-diff-num.is-new {
 	border-left: 1px solid var(--background-modifier-border);
 }
 
 /* No line on this side: the other side's lines were added or removed. */
-.publictxt-upstream .publictxt-diff.is-split .is-blank {
+.markdown-remotes-upstream .markdown-remotes-diff.is-split .is-blank {
 	background-color: var(--background-secondary);
 }
 
-.publictxt-upstream .publictxt-diff-line {
+.markdown-remotes-upstream .markdown-remotes-diff-line {
 	display: contents;
 }
 
-.publictxt-upstream .publictxt-diff-line > * {
+.markdown-remotes-upstream .markdown-remotes-diff-line > * {
 	padding: 1px 0;
 }
 
-.publictxt-upstream .publictxt-diff-num {
+.markdown-remotes-upstream .markdown-remotes-diff-num {
 	padding: 1px var(--size-4-2);
 	text-align: right;
 	color: var(--text-faint);
@@ -346,67 +346,67 @@
 	user-select: none;
 }
 
-.publictxt-upstream .publictxt-diff-sign {
+.markdown-remotes-upstream .markdown-remotes-diff-sign {
 	text-align: center;
 	color: var(--text-faint);
 	font-family: var(--font-monospace);
 	user-select: none;
 }
 
-.publictxt-upstream .publictxt-diff-text {
+.markdown-remotes-upstream .markdown-remotes-diff-text {
 	padding-right: var(--size-4-2);
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 	user-select: text;
 }
 
-.publictxt-upstream .publictxt-diff-line.is-added > *,
-.publictxt-upstream .publictxt-diff.is-split .is-added {
+.markdown-remotes-upstream .markdown-remotes-diff-line.is-added > *,
+.markdown-remotes-upstream .markdown-remotes-diff.is-split .is-added {
 	background-color: rgba(var(--color-green-rgb), 0.12);
 }
 
-.publictxt-upstream .publictxt-diff-line.is-added > .publictxt-diff-num,
-.publictxt-upstream .publictxt-diff.is-split .publictxt-diff-num.is-added {
+.markdown-remotes-upstream .markdown-remotes-diff-line.is-added > .markdown-remotes-diff-num,
+.markdown-remotes-upstream .markdown-remotes-diff.is-split .markdown-remotes-diff-num.is-added {
 	background-color: rgba(var(--color-green-rgb), 0.2);
 }
 
-.publictxt-upstream .publictxt-diff-line.is-removed > *,
-.publictxt-upstream .publictxt-diff.is-split .is-removed {
+.markdown-remotes-upstream .markdown-remotes-diff-line.is-removed > *,
+.markdown-remotes-upstream .markdown-remotes-diff.is-split .is-removed {
 	background-color: rgba(var(--color-red-rgb), 0.12);
 }
 
-.publictxt-upstream .publictxt-diff-line.is-removed > .publictxt-diff-num,
-.publictxt-upstream .publictxt-diff.is-split .publictxt-diff-num.is-removed {
+.markdown-remotes-upstream .markdown-remotes-diff-line.is-removed > .markdown-remotes-diff-num,
+.markdown-remotes-upstream .markdown-remotes-diff.is-split .markdown-remotes-diff-num.is-removed {
 	background-color: rgba(var(--color-red-rgb), 0.2);
 }
 
-.publictxt-upstream .publictxt-diff-line.is-added > .publictxt-diff-sign,
-.publictxt-upstream .publictxt-diff-sign.is-added {
+.markdown-remotes-upstream .markdown-remotes-diff-line.is-added > .markdown-remotes-diff-sign,
+.markdown-remotes-upstream .markdown-remotes-diff-sign.is-added {
 	color: var(--color-green);
 }
 
-.publictxt-upstream .publictxt-diff-line.is-removed > .publictxt-diff-sign,
-.publictxt-upstream .publictxt-diff-sign.is-removed {
+.markdown-remotes-upstream .markdown-remotes-diff-line.is-removed > .markdown-remotes-diff-sign,
+.markdown-remotes-upstream .markdown-remotes-diff-sign.is-removed {
 	color: var(--color-red);
 }
 
 /* The words that changed: the line's color, stronger. */
-.publictxt-upstream .publictxt-diff-word {
+.markdown-remotes-upstream .markdown-remotes-diff-word {
 	border-radius: 2px;
 }
 
-.publictxt-upstream .publictxt-diff-line.is-added .publictxt-diff-word,
-.publictxt-upstream .publictxt-diff-text.is-added .publictxt-diff-word {
+.markdown-remotes-upstream .markdown-remotes-diff-line.is-added .markdown-remotes-diff-word,
+.markdown-remotes-upstream .markdown-remotes-diff-text.is-added .markdown-remotes-diff-word {
 	background-color: rgba(var(--color-green-rgb), 0.35);
 }
 
-.publictxt-upstream .publictxt-diff-line.is-removed .publictxt-diff-word,
-.publictxt-upstream .publictxt-diff-text.is-removed .publictxt-diff-word {
+.markdown-remotes-upstream .markdown-remotes-diff-line.is-removed .markdown-remotes-diff-word,
+.markdown-remotes-upstream .markdown-remotes-diff-text.is-removed .markdown-remotes-diff-word {
 	background-color: rgba(var(--color-red-rgb), 0.35);
 }
 
 /* Unchanged lines folded away, across the whole grid. */
-.publictxt-upstream .publictxt-diff-fold {
+.markdown-remotes-upstream .markdown-remotes-diff-fold {
 	grid-column: 1 / -1;
 	display: flex;
 	align-items: center;
@@ -424,12 +424,12 @@
 	border-bottom: 1px solid var(--background-modifier-border);
 }
 
-.publictxt-upstream .publictxt-diff-fold:hover {
+.markdown-remotes-upstream .markdown-remotes-diff-fold:hover {
 	background: var(--background-modifier-hover);
 	color: var(--text-normal);
 }
 
-.publictxt-upstream .publictxt-diff-fold-icon {
+.markdown-remotes-upstream .markdown-remotes-diff-fold-icon {
 	display: inline-flex;
 	--icon-size: var(--icon-xs);
 }

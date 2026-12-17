@@ -1,7 +1,7 @@
 {
-	"name": "obsidian-publictxt-remotes",
+	"name": "obsidian-markdown-remotes",
 	"version": "1.0.0",
-	"description": "Obsidian plugin: follow PublicTxt repos, and mirror or fork their pages into your vault.",
+	"description": "Obsidian plugin: follow Markdown repos over git, and mirror or fork their pages into your vault. Built for PublicTxt.",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {

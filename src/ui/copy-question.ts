@@ -27,7 +27,7 @@ class CopyQuestionModal extends Modal {
 		this.setTitle(one && only ? `${only.path} holds content that runs` : `${q.risky.length} of ${q.total} pages hold content that runs`);
 		for (const page of q.risky) {
 			if (!one) {
-				const name = contentEl.createDiv({ cls: 'publictxt-question-page', text: `${page.path} ` });
+				const name = contentEl.createDiv({ cls: 'markdown-remotes-question-page', text: `${page.path} ` });
 				if (q.preview) this.previewLink(name, page.path);
 			}
 			const list = contentEl.createEl('ul');

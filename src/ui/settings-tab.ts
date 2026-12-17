@@ -1,8 +1,8 @@
 // Settings tab: the top-level fields of data.json and the follow notes (docs/features/sources.md).
 
 import { App, Notice, PluginSettingTab, Setting } from 'obsidian';
-import type PublicTxtPlugin from '../main.ts';
-import { DEFAULT_DATA, type PublicTxtData, type Source } from '../settings.ts';
+import type MarkdownRemotesPlugin from '../main.ts';
+import { DEFAULT_DATA, type MarkdownRemotesData, type Source } from '../settings.ts';
 import { checkAdd, checkUpdate, sourceToForm, type SourceForm } from '../core/sources/edit.ts';
 import { FOLLOWS_FOLDER, type Follow } from '../core/sources/follow-note.ts';
 import { createFollow, scanFollows, trashFollow, updateFollow } from '../vault/sources/follows.ts';
@@ -19,10 +19,10 @@ import { vaultFolderInput } from '../core/validate.ts';
 type TextField = 'communityFolder' | 'forkFolder' | 'clonesFolder' | 'gitPath';
 type ToggleField = 'matchFolders' | 'listMirrors' | 'listForks';
 
-export class PublicTxtSettingTab extends PluginSettingTab {
-	private readonly plugin: PublicTxtPlugin;
+export class MarkdownRemotesSettingTab extends PluginSettingTab {
+	private readonly plugin: MarkdownRemotesPlugin;
 
-	constructor(app: App, plugin: PublicTxtPlugin) {
+	constructor(app: App, plugin: MarkdownRemotesPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
@@ -31,7 +31,7 @@ export class PublicTxtSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		this.text('communityFolder', 'Community folder', 'Mirrors go here: upstream\'s copies of the pages you mirror, each source in a folder named for it unless its mirror folder is set, with the source\'s folders kept. Empty: the vault root. If you publish with publictxt-pages, name the same folder in its settings.', true, '');
+		this.text('communityFolder', 'Community folder', 'Mirrors go here: upstream\'s copies of the pages you mirror, each source in a folder named for it unless its mirror folder is set, with the source\'s folders kept. Empty: the vault root. If you publish with PublicTxt Pages, name the same folder in its settings.', true, '');
 		this.text('forkFolder', 'Fork folder', 'Where your forks go when they don\'t go to the folder they are in in the source. Empty: the vault root. You can change it at each fork.', true, '');
 		this.toggle('matchFolders', 'Match source folders', 'Open the fork dialog on the same folder as in the source, instead of the fork folder. You can change it at each fork.');
 		this.toggle('listMirrors', 'List mirrors in follow notes', 'Keep a list of links to the pages mirrored from each source at the end of its follow note, under Mirrored pages. The plugin rewrites that section; the rest of the note is yours.', (on) => {
@@ -89,7 +89,7 @@ export class PublicTxtSettingTab extends PluginSettingTab {
 					.setTooltip('Remove')
 					.onClick(() => this.remove(f.path, `Unfollow ${f.name} and move ${f.path} to the trash? What you wrote in it goes too. Its mirrors and your forks stay.`, f.name)),
 			);
-		if (local && !folder) row.setClass('publictxt-problem');
+		if (local && !folder) row.setClass('markdown-remotes-problem');
 	}
 
 	/** A note in the follows folder that isn't a source. */
@@ -97,7 +97,7 @@ export class PublicTxtSettingTab extends PluginSettingTab {
 		new Setting(this.containerEl)
 			.setName(path)
 			.setDesc(desc)
-			.setClass('publictxt-problem')
+			.setClass('markdown-remotes-problem')
 			.addExtraButton((b) =>
 				b
 					.setIcon('trash')
@@ -206,10 +206,10 @@ export class PublicTxtSettingTab extends PluginSettingTab {
 					error?.remove();
 					error = null;
 					if (field !== 'gitPath' && vaultFolderInput(value) === null) {
-						error = setting.descEl.createDiv({ cls: 'publictxt-error', text: 'Not saved: enter a vault folder, like notes/forks.' });
+						error = setting.descEl.createDiv({ cls: 'markdown-remotes-error', text: 'Not saved: enter a vault folder, like notes/forks.' });
 						return;
 					}
-					const next: PublicTxtData = { ...this.plugin.data, [field]: value };
+					const next: MarkdownRemotesData = { ...this.plugin.data, [field]: value };
 					this.plugin.saveSoon(next);
 				});
 		});

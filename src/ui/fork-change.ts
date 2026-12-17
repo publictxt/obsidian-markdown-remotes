@@ -2,7 +2,7 @@
 // (docs/features/fork-update.md).
 
 import { Notice } from 'obsidian';
-import type PublicTxtPlugin from '../main.ts';
+import type MarkdownRemotesPlugin from '../main.ts';
 import type { ForkChange, SourceCheck } from '../core/check/check.ts';
 import { compareChange } from '../vault/compare/compare.ts';
 import { detach, keepGone } from '../vault/fork/update.ts';
@@ -10,7 +10,7 @@ import { errorText } from '../vault/remote/vault-host.ts';
 import { ConfirmModal } from './confirm-modal.ts';
 
 /** Compares it with the latest copy; or, gone, detaches or keeps its forks. */
-export function actOnForkChange(plugin: PublicTxtPlugin, action: 'compare' | 'detach' | 'keep-gone', c: SourceCheck, change: ForkChange): void {
+export function actOnForkChange(plugin: MarkdownRemotesPlugin, action: 'compare' | 'detach' | 'keep-gone', c: SourceCheck, change: ForkChange): void {
 	const { app } = plugin;
 	const told = (job: Promise<void>) => job.catch((e: unknown) => void new Notice(errorText(e)));
 	if (action === 'compare') void told(compareChange(app, c.url, c.head, change, change.copies[0]?.path));

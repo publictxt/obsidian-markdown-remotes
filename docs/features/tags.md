@@ -13,7 +13,7 @@ The publictext spec's rules (§7):
   code.
 - **Compared** by `match`: Unicode NFC, then lower case. Kept as written (publictext ADR-0006).
 - **Nested**: `dev` matches `dev` and `dev/app`, included or excluded, as in Obsidian and
-  publictxt-pages. Parents are worked out when filtering, not kept.
+  PublicTxt Pages. Parents are worked out when filtering, not kept.
 
 Obsidian's metadata cache isn't used: it knows only the vault.
 
@@ -22,7 +22,7 @@ Obsidian's metadata cache isn't used: it knows only the vault.
 The tag part of the check view's [filter](check.md#filter), which narrows **What's new** and
 **All files**. Its first use reads the source's tags ("Reading 120 pages…").
 
-- **Chips** as in publictxt-facets: a chip includes or clears its tag, its **✕** excludes or
+- **Chips** as in PublicTxt Facets: a chip includes or clears its tag, its **✕** excludes or
   clears it. **All** / **Any** of the included, once two are; excluded always wins.
 - **Counts** are of pages at head that would pass. Chips are ordered by use, so they stay put;
   the first 20 show, **+n more** the rest, and **Find a tag** narrows them.
