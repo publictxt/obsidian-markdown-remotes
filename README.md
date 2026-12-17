@@ -8,6 +8,8 @@ changes.
 Any git repo of Markdown works: another person's vault, a team wiki, a docs folder, or a repo on
 your own computer. You need read access through git, nothing more.
 
+![A fork note, the Upstream view comparing a mirror with its new upstream version, and the check view](docs/images/overview-1.png)
+
 ## Built for PublicTxt
 
 Markdown Remotes is the aggregation half of [PublicTxt](https://github.com/publictxt/publictext),
@@ -75,6 +77,8 @@ Add `.obsidian/plugins/markdown-remotes/` to the vault's `.gitignore` if you don
 
 ## Use it
 
+![The check view: three sources, with mirrors and forks that changed upstream](docs/images/check-view-1.png)
+
 1. In **Settings → Markdown Remotes**, select **Add source**. Enter a repo URL, the local path
    of a git repo on your computer, or both if you have a clone of that repo.
 2. Run **Check sources** from the command palette (or the ribbon). The check view opens in the
@@ -82,6 +86,11 @@ Add `.obsidian/plugins/markdown-remotes/` to the vault's `.gitignore` if you don
 3. Select a file's name to preview it. Select **Mirror** or **Fork** next to a file, or tick several and use **Mirror selected** /
    **Fork selected**.
 4. Check again later. When a mirror or fork changed upstream, select **Update** or **Compare**.
+   Compare opens the Upstream view: for a fork, choose **Overwrite**, **Write alongside** or
+   **Keep mine**; for a mirror, **Update**.
+
+   ![Comparing a fork with its upstream version, side by side](docs/images/fork-compare-1.png)
+
 5. Select **Mark as seen** to start the next check from here.
 
 ## Privacy

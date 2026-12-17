@@ -13,6 +13,8 @@ where it is open, or in the current pane, and the **Upstream** view (`markdown-r
 read-only, in a group to its right; one Upstream pane is reused. Side by side, never two tabs of
 one group: an Upstream pane among the note's tabs moves to its right.
 
+![A mirror beside its upstream file in the Upstream view: one line changed, with Update](../images/mirror-compare-1.png)
+
 The view's header: source, branch, the note, then
 
 - **What changed**: "12 lines added, 3 removed since you forked." (`diffStat` from `fork_blob`
