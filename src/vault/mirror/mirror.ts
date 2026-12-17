@@ -2,7 +2,7 @@
 // of mirror.ts.
 
 import { App, normalizePath, Notice, type TFile } from 'obsidian';
-import type PublicTxtPlugin from '../../main.ts';
+import type MarkdownRemotesPlugin from '../../main.ts';
 import { attachmentsText, noAttachments, troubled } from '../../core/copy/attachments.ts';
 import { copiesOf, firstByPath, inPathOrder, isCopyable, isFrom, type CopySource, type Remote } from '../../core/copy/copy.ts';
 import { webText } from '../../core/copy/risk.ts';
@@ -35,7 +35,7 @@ export interface MirrorOptions {
  * once (`checkBeforeCopy`). One already mirrored is left alone, but gets any attachments it
  * lacks; one whose place is taken isn't written. A notice says how it went.
  */
-export async function mirrorFiles(plugin: PublicTxtPlugin, from: CopySource, paths: readonly string[], { done, checked }: MirrorOptions = {}): Promise<void> {
+export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySource, paths: readonly string[], { done, checked }: MirrorOptions = {}): Promise<void> {
 	const { app, data } = plugin;
 	const { head } = from;
 	if (!head) return;
@@ -111,7 +111,7 @@ export async function mirrorFiles(plugin: PublicTxtPlugin, from: CopySource, pat
  * Moves the notes mirroring `path` from the source `remote` to the trash, after asking: edits made
  * to them go too, and the attachments in its mirror folder no other note links to.
  */
-export function stopMirroring(plugin: PublicTxtPlugin, remote: MirrorSource, path: string): void {
+export function stopMirroring(plugin: MarkdownRemotesPlugin, remote: MirrorSource, path: string): void {
 	const { app, data } = plugin;
 	const notes: Mirror[] = copiesOf(scanMirrors(app), remote, path);
 	if (notes.length === 0) {
@@ -153,7 +153,7 @@ export function activeMirror(app: App): { file: TFile; meta: MirrorMeta; follow:
 }
 
 /** The "Stop mirroring this note" command. */
-export function stopMirroringActive(plugin: PublicTxtPlugin): void {
+export function stopMirroringActive(plugin: MarkdownRemotesPlugin): void {
 	const active = activeMirror(plugin.app);
 	if (active) stopMirroring(plugin, active.follow, active.meta.path);
 }

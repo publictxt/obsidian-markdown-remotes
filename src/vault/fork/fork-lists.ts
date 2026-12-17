@@ -2,7 +2,7 @@
 
 import { App, debounce, Notice, TFile, type TAbstractFile } from 'obsidian';
 import { isFrom } from '../../core/copy/copy.ts';
-import type PublicTxtPlugin from '../../main.ts';
+import type MarkdownRemotesPlugin from '../../main.ts';
 import { scanForks, scanMirrors } from '../sources/forks.ts';
 import { readForkMeta, readMirrorMeta, type ForkMeta } from '../../core/sources/fork-meta.ts';
 import { isFollowPath, type Follow } from '../../core/sources/follow-note.ts';
@@ -93,14 +93,14 @@ async function writeSections(app: App, note: TFile, sections: readonly (readonly
 
 /** Updates mirror and fork lists after vault changes, for the follow notes that keep one. */
 export class ForkLists {
-	private readonly plugin: PublicTxtPlugin;
+	private readonly plugin: MarkdownRemotesPlugin;
 	/** Each mirror and fork note and what the lists say of it (`listedAs`), kept current: a sync is due only when this changes. */
 	private known = new Map<string, string>();
 	private running = false;
 	private again = false;
 	private readonly soon = debounce(() => void this.update(false), 2000, true);
 
-	constructor(plugin: PublicTxtPlugin) {
+	constructor(plugin: MarkdownRemotesPlugin) {
 		this.plugin = plugin;
 	}
 

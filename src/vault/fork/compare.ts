@@ -6,7 +6,7 @@ import { isFrom } from '../../core/copy/copy.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
 import { readForkMeta } from '../../core/sources/fork-meta.ts';
 import { scanFollows } from '../sources/follows.ts';
-import type { PublicTxtData } from '../../settings.ts';
+import type { MarkdownRemotesData } from '../../settings.ts';
 import { openCompare } from '../compare/compare.ts';
 
 /**
@@ -14,7 +14,7 @@ import { openCompare } from '../compare/compare.ts';
  * compares, unless the note's text already is that version. A version it has only seen is still
  * compared: the user asked.
  */
-export async function compareActiveFork(app: App, data: PublicTxtData): Promise<void> {
+export async function compareActiveFork(app: App, data: MarkdownRemotesData): Promise<void> {
 	const file = app.workspace.getActiveFile();
 	const meta = file ? readForkMeta(app.metadataCache.getFileCache(file)?.frontmatter) : null;
 	if (!file || !meta) {

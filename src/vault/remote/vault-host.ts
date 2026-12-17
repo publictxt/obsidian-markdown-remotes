@@ -1,7 +1,7 @@
 // The plugin's remote host for this vault, and how its errors read to the user.
 
 import { App, FileSystemAdapter } from 'obsidian';
-import type { PublicTxtData } from '../../settings.ts';
+import type { MarkdownRemotesData } from '../../settings.ts';
 import { gitHost } from './git-process.ts';
 import { scanFollows } from '../sources/follows.ts';
 import { fetchFrom } from '../../core/remote/fetch-from.ts';
@@ -11,7 +11,7 @@ import { RemoteError, type RemoteHost } from '../../core/remote/host.ts';
  * The git host with clones under the vault's `clonesFolder`; a local source, and a hosted one
  * with a local copy, fetch from their folder. Desktop only.
  */
-export function vaultHost(app: App, data: PublicTxtData): RemoteHost {
+export function vaultHost(app: App, data: MarkdownRemotesData): RemoteHost {
 	const adapter = app.vault.adapter;
 	if (!(adapter instanceof FileSystemAdapter)) throw new Error('This needs the desktop app.');
 	// Once per host, not per fetch: a host is made for each operation, so the names are current.

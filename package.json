@@ -1,5 +1,5 @@
 {
-	"name": "obsidian-publictxt-remotes",
+	"name": "obsidian-markdown-remotes",
 	"version": "1.0.0",
 	"description": "Obsidian plugin: follow PublicTxt repos, and mirror or fork their pages into your vault.",
 	"main": "main.js",

@@ -1,10 +1,10 @@
 import { debounce, Notice, Plugin, type TAbstractFile } from 'obsidian';
-import { normalizeData, type CheckFrom, type PublicTxtData } from './settings.ts';
+import { normalizeData, type CheckFrom, type MarkdownRemotesData } from './settings.ts';
 import { isFollowPath } from './core/sources/follow-note.ts';
 import { acknowledged, checked, checkedAll, withMirrors, type MirrorsNow, type SourceCheck } from './core/check/check.ts';
 import { checkOne, runCheck, type CheckRun, type SourceResult } from './vault/check/check.ts';
 import { errorText } from './vault/remote/vault-host.ts';
-import { PublicTxtSettingTab } from './ui/settings-tab.ts';
+import { MarkdownRemotesSettingTab } from './ui/settings-tab.ts';
 import { CheckView, VIEW_TYPE_CHECK } from './ui/check-view.ts';
 import { UpstreamView } from './ui/upstream-view.ts';
 import { PreviewView } from './ui/preview-view.ts';
@@ -20,9 +20,9 @@ import type { Dialogs } from './vault/dialogs.ts';
 import { modalDialogs } from './ui/dialogs.ts';
 import { registerCommands } from './commands/index.ts';
 
-export default class PublicTxtPlugin extends Plugin {
+export default class MarkdownRemotesPlugin extends Plugin {
 	/** Everything in data.json, always normalized (docs/features/sources.md). */
-	data!: PublicTxtData;
+	data!: MarkdownRemotesData;
 	/** The last check, in memory only. */
 	lastRun: CheckRun | null = null;
 	/** Progress text while a check runs; `null` otherwise. */
@@ -38,7 +38,7 @@ export default class PublicTxtPlugin extends Plugin {
 		this.dialogs = modalDialogs(this.app);
 		this.data = normalizeData(await this.loadData());
 		this.tags = new SourceTags(this, () => this.renderViews());
-		const tab = new PublicTxtSettingTab(this.app, this);
+		const tab = new MarkdownRemotesSettingTab(this.app, this);
 		this.addSettingTab(tab);
 
 		this.registerView(VIEW_TYPE_CHECK, (leaf) => new CheckView(leaf, this));
@@ -61,7 +61,7 @@ export default class PublicTxtPlugin extends Plugin {
 	}
 
 	/** Normalizes `next`, keeps it, and writes it to data.json. */
-	async save(next: PublicTxtData): Promise<void> {
+	async save(next: MarkdownRemotesData): Promise<void> {
 		this.data = normalizeData(next);
 		await this.saveData(this.data);
 	}
@@ -70,7 +70,7 @@ export default class PublicTxtPlugin extends Plugin {
 	 * Normalizes `next` and keeps it now, and writes data.json once the calls stop: for a field
 	 * being typed in, where `save` would write the file at every key.
 	 */
-	saveSoon(next: PublicTxtData): void {
+	saveSoon(next: MarkdownRemotesData): void {
 		this.data = normalizeData(next);
 		this.writeSoon();
 	}

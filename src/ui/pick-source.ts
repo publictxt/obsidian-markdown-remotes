@@ -3,7 +3,7 @@
 
 import { Notice } from 'obsidian';
 import { isCopyable, type CopySource } from '../core/copy/copy.ts';
-import type PublicTxtPlugin from '../main.ts';
+import type MarkdownRemotesPlugin from '../main.ts';
 import { activeMirror, mirrorFiles } from '../vault/mirror/mirror.ts';
 import { errorText, vaultHost } from '../vault/remote/vault-host.ts';
 import { scanFollows } from '../vault/sources/follows.ts';
@@ -15,22 +15,22 @@ import { startFork } from '../vault/fork/fork.ts';
 type Verb = 'Fork' | 'Mirror' | 'Preview';
 
 /** Picks a source, then one of its files at head, then forks it. */
-export function forkFromSource(plugin: PublicTxtPlugin): void {
+export function forkFromSource(plugin: MarkdownRemotesPlugin): void {
 	pickSource(plugin, 'Fork', (from, path) => void startFork(plugin, from, [path]));
 }
 
 /** Picks a source, then one of its files at head, then mirrors it. */
-export function mirrorFromSource(plugin: PublicTxtPlugin): void {
+export function mirrorFromSource(plugin: MarkdownRemotesPlugin): void {
 	pickSource(plugin, 'Mirror', (from, path) => void mirrorFiles(plugin, from, [path]));
 }
 
 /** Picks a source, then one of its files at head, then previews it. */
-export function previewFromSource(plugin: PublicTxtPlugin): void {
+export function previewFromSource(plugin: MarkdownRemotesPlugin): void {
 	pickSource(plugin, 'Preview', (from, path) => void openPreview(plugin.app, plugin.data, from, path));
 }
 
 /** The "Fork this mirror" command: the active note moves into the user's notes and becomes their fork. */
-export function forkActiveMirror(plugin: PublicTxtPlugin): void {
+export function forkActiveMirror(plugin: MarkdownRemotesPlugin): void {
 	const active = activeMirror(plugin.app);
 	if (!active) return;
 	const { file, follow, meta } = active;
@@ -38,7 +38,7 @@ export function forkActiveMirror(plugin: PublicTxtPlugin): void {
 	void startFork(plugin, { url: follow.url, name: follow.name, head: null, folder: follow.folder }, [meta.path], { chosen: { path: file.path, meta } });
 }
 
-function pickSource(plugin: PublicTxtPlugin, verb: Verb, then: (from: CopySource, path: string) => void): void {
+function pickSource(plugin: MarkdownRemotesPlugin, verb: Verb, then: (from: CopySource, path: string) => void): void {
 	const { follows } = scanFollows(plugin.app);
 	if (follows.length === 0) {
 		new Notice('No sources. Add one in settings first.');
@@ -49,7 +49,7 @@ function pickSource(plugin: PublicTxtPlugin, verb: Verb, then: (from: CopySource
 }
 
 /** Fetches the source's head, then offers its Markdown files. */
-async function pickFile(plugin: PublicTxtPlugin, verb: Verb, follow: Follow, then: (from: CopySource, path: string) => void): Promise<void> {
+async function pickFile(plugin: MarkdownRemotesPlugin, verb: Verb, follow: Follow, then: (from: CopySource, path: string) => void): Promise<void> {
 	const { app, data } = plugin;
 	const fetching = new Notice(`Fetching ${follow.name}…`, 0);
 	try {

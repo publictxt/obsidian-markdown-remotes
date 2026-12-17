@@ -2,7 +2,7 @@
 // tag-indexes.ts. Nothing is read until a source's tags are asked for.
 
 import { debounce, FileSystemAdapter, parseYaml } from 'obsidian';
-import type PublicTxtPlugin from '../../main.ts';
+import type MarkdownRemotesPlugin from '../../main.ts';
 import type { SourceCheck } from '../../core/check/check.ts';
 import { isCopyable } from '../../core/copy/copy.ts';
 import { cloneIndexFiles } from '../remote/git-process.ts';
@@ -33,12 +33,12 @@ export class SourceTags {
 	private readonly indexes: TagIndexes;
 	/** By a check's `files`, which its later versions keep (`withMirrors`, acknowledging). */
 	private readonly states = new WeakMap<readonly string[], TagsState>();
-	private readonly plugin: PublicTxtPlugin;
+	private readonly plugin: MarkdownRemotesPlugin;
 	private readonly changed: () => void;
 	private idle: number | null = null;
 
 	/** `changed` is called when a state has. */
-	constructor(plugin: PublicTxtPlugin, changed: () => void) {
+	constructor(plugin: MarkdownRemotesPlugin, changed: () => void) {
 		this.plugin = plugin;
 		this.changed = changed;
 		this.indexes = new TagIndexes({
@@ -106,7 +106,7 @@ export class SourceTags {
 				() => {
 					this.idle = null;
 					// A cache: not being able to write it is no reason to interrupt anyone.
-					this.indexes.save().catch((e: unknown) => console.error('PublicTxt Remotes: tag index not saved', e));
+					this.indexes.save().catch((e: unknown) => console.error('Markdown Remotes: tag index not saved', e));
 				},
 				{ timeout: IDLE_WITHIN_MS },
 			);

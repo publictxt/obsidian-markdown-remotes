@@ -3,7 +3,7 @@
 
 import { pluginFolders, type CopyPlace } from '../copy/place.ts';
 import { App, Notice, type TFile } from 'obsidian';
-import type PublicTxtPlugin from '../../main.ts';
+import type MarkdownRemotesPlugin from '../../main.ts';
 import type { MirrorChange } from '../../core/check/check.ts';
 import { attachmentsText, noAttachments, troubled, type AttachmentsCopied } from '../../core/copy/attachments.ts';
 import { copyPaths, isFrom, versionsToRead } from '../../core/copy/copy.ts';
@@ -143,13 +143,13 @@ async function updateAll(up: Upstream, changes: readonly NewVersion[], texts: Re
 }
 
 /** What `source`'s mirrors are updated from: its head, as the last check saw it. */
-function upstream(plugin: PublicTxtPlugin, source: MirrorSource, head: Head): Upstream {
+function upstream(plugin: MarkdownRemotesPlugin, source: MirrorSource, head: Head): Upstream {
 	const { app, data } = plugin;
 	return { app, host: vaultHost(app, data), source, head, folder: mirrorFolderOf(data.communityFolder, source.folder, source.name), place: { kind: 'mirror', folders: pluginFolders(app, data) } };
 }
 
 /** Brings the last check in line with what updating each upstream file came to. Gives those not mirrored any more. */
-function settle(plugin: PublicTxtPlugin, source: MirrorSource, results: readonly (readonly [path: string, r: MirrorsUpdated])[]): string[] {
+function settle(plugin: MarkdownRemotesPlugin, source: MirrorSource, results: readonly (readonly [path: string, r: MirrorsUpdated])[]): string[] {
 	const paths = (outcome: ReturnType<typeof updateOutcome>) => results.filter(([, r]) => updateOutcome(r) === outcome).map(([path]) => path);
 	const gone = paths('gone');
 	plugin.mirrorsNow(source.url, { settled: paths('settled'), drop: gone });
@@ -161,7 +161,7 @@ function settle(plugin: PublicTxtPlugin, source: MirrorSource, results: readonly
  * version is checked first, and asked about if it holds content that runs, unless `checked`: its
  * alert was on screen. One that was edited, or may have been, is overwritten only after asking.
  */
-export async function updateMirror(plugin: PublicTxtPlugin, source: MirrorSource, head: Head, change: MirrorChange, checked = false): Promise<void> {
+export async function updateMirror(plugin: MarkdownRemotesPlugin, source: MirrorSource, head: Head, change: MirrorChange, checked = false): Promise<void> {
 	const { app } = plugin;
 	if (!isNewVersion(change)) return;
 	let texts: Map<string, string>;
@@ -199,7 +199,7 @@ export async function updateMirror(plugin: PublicTxtPlugin, source: MirrorSource
  * and asked about once. Those edited, or that may have been, are left, and named; so are those the
  * user left out, which stay listed.
  */
-export async function updateMirrors(plugin: PublicTxtPlugin, source: MirrorSource, head: Head, changes: readonly MirrorChange[]): Promise<void> {
+export async function updateMirrors(plugin: MarkdownRemotesPlugin, source: MirrorSource, head: Head, changes: readonly MirrorChange[]): Promise<void> {
 	try {
 		const up = upstream(plugin, source, head);
 		const written: { path: string; text: string }[] = [];

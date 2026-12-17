@@ -5,12 +5,12 @@ import type { App } from 'obsidian';
 import { mirrorFolderOf } from '../../core/mirror/mirror.ts';
 import { FOLLOWS_FOLDER } from '../../core/sources/follow-note.ts';
 import { scanFollows } from '../sources/follows.ts';
-import type { PublicTxtData } from '../../settings.ts';
+import type { MarkdownRemotesData } from '../../settings.ts';
 import { needVaultPath } from '../folder.ts';
 import { placeProblem, type CopyKind, type PluginFolders } from '../../core/copy/place.ts';
 
 /** The plugin's folders as they are now: each followed source's mirror folder among them. */
-export function pluginFolders(app: App, data: PublicTxtData): PluginFolders {
+export function pluginFolders(app: App, data: MarkdownRemotesData): PluginFolders {
 	const mirrors = scanFollows(app).follows.map((f) => mirrorFolderOf(data.communityFolder, f.folder, f.name));
 	return { follows: FOLLOWS_FOLDER, clones: data.clonesFolder, mirrors };
 }

@@ -81,7 +81,7 @@ export function folderRows(parent: HTMLElement, folder: TreeFolder<RemoteFile>, 
 /** A link at the end of a row that does `action` for the upstream file `path`. */
 export function rowAction(inner: HTMLElement, action: CheckAction, path: string, text: string, label: string): void {
 	inner.appendText(' ');
-	inner.createEl('a', { text, cls: 'publictxt-fork', attr: { ...actionAttrs(action, path), 'aria-label': label } });
+	inner.createEl('a', { text, cls: 'markdown-remotes-fork', attr: { ...actionAttrs(action, path), 'aria-label': label } });
 }
 
 /** A remote file, as a change or a file at head (no status). */
@@ -103,7 +103,7 @@ function fileRow(parent: HTMLElement, label: string, file: RemoteFile, d: Drawin
 	const item = treeItem(parent);
 	const { inner } = item;
 	if (file.status !== null) {
-		inner.createSpan({ cls: `publictxt-status-${file.status}`, text: file.status });
+		inner.createSpan({ cls: `markdown-remotes-status-${file.status}`, text: file.status });
 		inner.appendText(' ');
 	}
 	const copyable = canFork({ path: file.path, status: file.status ?? '' });
@@ -113,8 +113,8 @@ function fileRow(parent: HTMLElement, label: string, file: RemoteFile, d: Drawin
 	if (file.from) inner.appendText(` (from ${file.from})`);
 	// A change you hold a copy of at head: dealt with, though not marked as seen.
 	if (file.status !== null && isUpToDate(c, file)) {
-		item.self.addClass('publictxt-up-to-date');
-		inner.createSpan({ cls: 'publictxt-quiet', text: ' · up to date' });
+		item.self.addClass('markdown-remotes-up-to-date');
+		inner.createSpan({ cls: 'markdown-remotes-quiet', text: ' · up to date' });
 	}
 	if (!copyable) return;
 	tickBox(item, 'select', file.path, ui.selected.has(file.path) ? 'all' : 'none');
@@ -122,12 +122,12 @@ function fileRow(parent: HTMLElement, label: string, file: RemoteFile, d: Drawin
 	if (mirror === undefined) rowAction(inner, 'mirror', file.path, 'Mirror', `Copy ${file.path} into the community folder, as upstream's`);
 	else {
 		inner.appendText(' ');
-		inner.createEl('a', { cls: 'publictxt-quiet', text: MIRRORED, attr: { 'data-open': mirror, 'aria-label': `Open ${mirror}` } });
+		inner.createEl('a', { cls: 'markdown-remotes-quiet', text: MIRRORED, attr: { 'data-open': mirror, 'aria-label': `Open ${mirror}` } });
 		rowAction(inner, 'unmirror', file.path, 'Stop', 'Stop mirroring: the mirror goes to the trash');
 	}
 	// Already forked: say so, and offer the compare when a copy hasn't seen this version.
 	if (d.unsettled.has(file.path)) rowAction(inner, 'compare', file.path, 'Compare', 'Compare your fork with upstream');
-	else if (c.forked.has(file.path)) inner.createSpan({ cls: 'publictxt-quiet', text: ' forked' });
+	else if (c.forked.has(file.path)) inner.createSpan({ cls: 'markdown-remotes-quiet', text: ' forked' });
 	rowAction(inner, 'fork', file.path, 'Fork', mirror === undefined ? `Fork ${file.path} into your notes` : 'Move the mirror into your notes, as your fork');
 }
 

@@ -3,7 +3,7 @@
 // header of actions. Each view says what it shows, how to read it, and what its actions do.
 
 import { Component, getFrontMatterInfo, ItemView, MarkdownRenderer, Notice, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
-import type PublicTxtPlugin from '../main.ts';
+import type MarkdownRemotesPlugin from '../main.ts';
 import { alertOf, defuse, defused, RENDER_LIMIT, SCAN_LIMIT, shownText, type Alert } from '../core/copy/safe.ts';
 import { errorText } from '../vault/remote/vault-host.ts';
 import { diffTexts } from '../core/compare/diff.ts';
@@ -54,7 +54,7 @@ function once(make: () => string): () => string {
 
 /** `S`: what is shown, the view's saved state. `I`: what was read for it. */
 export abstract class FileView<S extends object, I> extends ItemView {
-	protected readonly plugin: PublicTxtPlugin;
+	protected readonly plugin: MarkdownRemotesPlugin;
 	/** What is shown: the view's state, so it comes back after a restart. */
 	protected shown: S | null = null;
 	protected info: I | null = null;
@@ -74,7 +74,7 @@ export abstract class FileView<S extends object, I> extends ItemView {
 	/** Owns the rendered Markdown, to unload it when drawing again. */
 	private rendered: Component | null = null;
 
-	constructor(leaf: WorkspaceLeaf, plugin: PublicTxtPlugin) {
+	constructor(leaf: WorkspaceLeaf, plugin: MarkdownRemotesPlugin) {
 		super(leaf);
 		this.plugin = plugin;
 	}
@@ -99,7 +99,7 @@ export abstract class FileView<S extends object, I> extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
-		this.contentEl.addClass('publictxt-upstream');
+		this.contentEl.addClass('markdown-remotes-upstream');
 		this.registerDomEvent(this.contentEl, 'click', (e) => this.onClick(e));
 		this.render();
 	}
@@ -148,32 +148,32 @@ export abstract class FileView<S extends object, I> extends ItemView {
 		this.rendered = null;
 		const { shown: s, info, page } = this;
 		if (!s) {
-			el.createEl('p', { cls: 'publictxt-quiet', text: this.nothing });
+			el.createEl('p', { cls: 'markdown-remotes-quiet', text: this.nothing });
 			return;
 		}
 		if (this.problem !== null) {
-			el.createEl('p', { cls: 'publictxt-error', text: this.problem });
+			el.createEl('p', { cls: 'markdown-remotes-error', text: this.problem });
 			return;
 		}
 		if (!info || !page) {
-			el.createEl('p', { cls: 'publictxt-quiet', text: 'Loading…' });
+			el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'Loading…' });
 			return;
 		}
-		const head = el.createDiv({ cls: 'publictxt-upstream-head' });
+		const head = el.createDiv({ cls: 'markdown-remotes-upstream-head' });
 		const what = head.createEl('p');
-		const row = head.createDiv({ cls: 'publictxt-actions' });
+		const row = head.createDiv({ cls: 'markdown-remotes-actions' });
 		this.describe(what, row, s, info);
 		const comparisons = this.comparisons(s, info);
 		const comparison = comparisons.find((c) => c.id === this.comparison) ?? comparisons[0];
 		// Too long to render: its source, cut, is all there is to see, beside its changes.
 		if (page.cut && this.mode === 'rendered') this.mode = 'source';
-		if (page.cut && this.mode === 'source') what.createDiv({ cls: 'publictxt-warning', text: `Too long to render: showing the first ${RENDER_LIMIT.toLocaleString()} characters as source.` });
+		if (page.cut && this.mode === 'source') what.createDiv({ cls: 'markdown-remotes-warning', text: `Too long to render: showing the first ${RENDER_LIMIT.toLocaleString()} characters as source.` });
 		if (page.alert) alert(head, page.alert);
 		const modes: [Mode, string][] = [];
 		if (comparison) modes.push(['changes', 'Changes']);
 		if (!page.cut) modes.push(['rendered', 'Rendered']);
 		modes.push(['source', 'Source']);
-		const bar = el.createDiv({ cls: 'publictxt-toolbar' });
+		const bar = el.createDiv({ cls: 'markdown-remotes-toolbar' });
 		if (modes.length > 1) segmented(bar, 'Show', modes.map(([m, label]) => [`mode:${m}`, label, m === this.mode]));
 		if (this.mode === 'changes' && comparisons.length > 1) segmented(bar, 'Compare', comparisons.map((c) => [`compare:${c.id}`, c.label, c === comparison]));
 		if (this.mode === 'changes' && comparison) {
@@ -181,13 +181,13 @@ export abstract class FileView<S extends object, I> extends ItemView {
 			segmented(bar, 'Layout', [['layout:inline', 'Inline', layout === 'inline'], ['layout:split', 'Side by side', layout === 'split']]);
 		}
 
-		const body = el.createDiv({ cls: 'publictxt-upstream-body' });
+		const body = el.createDiv({ cls: 'markdown-remotes-upstream-body' });
 		if (this.mode === 'changes' && comparison) {
-			void this.drawChanges(body, bar.createSpan({ cls: 'publictxt-diff-stat' }), comparison);
+			void this.drawChanges(body, bar.createSpan({ cls: 'markdown-remotes-diff-stat' }), comparison);
 			return;
 		}
 		if (this.mode === 'source' || page.safeBody === null) {
-			body.createEl('pre', { cls: 'publictxt-source', text: page.text });
+			body.createEl('pre', { cls: 'markdown-remotes-source', text: page.text });
 			return;
 		}
 		body.addClass('markdown-rendered');
@@ -221,18 +221,18 @@ export abstract class FileView<S extends object, I> extends ItemView {
 		try {
 			texts = await comparison.texts();
 		} catch (e) {
-			if (turn === this.diffs) body.createEl('p', { cls: 'publictxt-error', text: errorText(e) });
+			if (turn === this.diffs) body.createEl('p', { cls: 'markdown-remotes-error', text: errorText(e) });
 			return;
 		}
 		if (turn !== this.diffs) return;
 		const diff = diffTexts(texts.old, texts.new);
 		if (!diff) {
-			body.createEl('p', { cls: 'publictxt-quiet', text: 'Too long to compare: see it as source.' });
+			body.createEl('p', { cls: 'markdown-remotes-quiet', text: 'Too long to compare: see it as source.' });
 			return;
 		}
 		if (diff.added + diff.removed > 0) {
-			stat.createSpan({ cls: 'publictxt-diff-added', text: `+${diff.added}` });
-			stat.createSpan({ cls: 'publictxt-diff-removed', text: `−${diff.removed}` });
+			stat.createSpan({ cls: 'markdown-remotes-diff-added', text: `+${diff.added}` });
+			stat.createSpan({ cls: 'markdown-remotes-diff-removed', text: `−${diff.removed}` });
 		}
 		drawDiff(body, diff, this.plugin.data.diffLayout);
 		if (this.scrollTo !== null) this.contentEl.scrollTop = this.scrollTo;
@@ -263,7 +263,7 @@ export abstract class FileView<S extends object, I> extends ItemView {
 
 /** A row of buttons, one pressed: `[action, label, pressed]`. */
 function segmented(parent: HTMLElement, label: string, options: [string, string, boolean][]): void {
-	const group = parent.createDiv({ cls: 'publictxt-segmented', attr: { role: 'group', 'aria-label': label } });
+	const group = parent.createDiv({ cls: 'markdown-remotes-segmented', attr: { role: 'group', 'aria-label': label } });
 	for (const [action, text, pressed] of options) {
 		group.createEl('button', { text, attr: { 'data-action': action, 'aria-pressed': String(pressed) } });
 	}
@@ -271,8 +271,8 @@ function segmented(parent: HTMLElement, label: string, options: [string, string,
 
 /** What a page holds that isn't safe: here, none of it runs or loads; in a note made from it, it can. */
 function alert(parent: HTMLElement, { title, lines }: Alert): void {
-	const box = parent.createDiv({ cls: 'publictxt-alert', attr: { role: 'alert' } });
-	box.createDiv({ cls: 'publictxt-alert-title', text: title });
+	const box = parent.createDiv({ cls: 'markdown-remotes-alert', attr: { role: 'alert' } });
+	box.createDiv({ cls: 'markdown-remotes-alert-title', text: title });
 	const list = box.createEl('ul');
 	for (const line of lines) list.createEl('li', { text: line });
 	box.createDiv({ text: 'Here none of it runs or loads, rendered or not. Mirrored or forked, it is an ordinary note, where it can.' });

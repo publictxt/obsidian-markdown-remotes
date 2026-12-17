@@ -74,7 +74,7 @@ and match)** (`fix-mirror-links`) every mirror ([mirror.md](mirror.md)); **Fix l
 and mirror commands don't touch the other kind. A fork for review has its links in a fence, so none.
 
 **Preview first.** Each command looks at every note in turn behind a progress notice, writing
-nothing, and opens what it would do in a tab (`publictxt-link-report`): one line for them all (links
+nothing, and opens what it would do in a tab (`markdown-remotes-link-report`): one line for them all (links
 it would fix, in how many notes, how many by matching; broken links left; notes it would leave),
 then each note with something to say, by path, which opens it in a new tab, beside the preview:
 links it would fix, the broken links no note has the name of, as written, or why it would be left.

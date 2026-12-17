@@ -10,7 +10,7 @@ import { localFolder } from '../../core/remote/fetch-from.ts';
 import { errorText } from '../remote/vault-host.ts';
 import type { Follow } from '../../core/sources/follow-note.ts';
 import { isLocalRepo } from '../../core/sources/repo-url.ts';
-import type { PublicTxtData, Source } from '../../settings.ts';
+import type { MarkdownRemotesData, Source } from '../../settings.ts';
 import type { Dialogs } from '../dialogs.ts';
 import { localIso } from '../../core/time.ts';
 
@@ -41,7 +41,7 @@ export function snapshotText(label: string, r: SnapshotResult): string {
 }
 
 /** Commits everything changed in a source's folder on this computer, if anything; `null` if a job on it is running. Never makes a repo. */
-async function snapshotFollow(data: PublicTxtData, follow: Follow): Promise<Outcome | null> {
+async function snapshotFollow(data: MarkdownRemotesData, follow: Follow): Promise<Outcome | null> {
 	const dir = localFolder(data, follow.name);
 	const run = gitRunner(data.gitPath);
 	return exclusive(dir, async (): Promise<Outcome> => {
@@ -58,7 +58,7 @@ async function snapshotFollow(data: PublicTxtData, follow: Follow): Promise<Outc
 }
 
 /** Makes `dir` a repo on `branch` and snapshots it; `null` if a job on it is running. */
-async function initFolder(app: App, data: PublicTxtData, dir: string, branch: string | null): Promise<SnapshotResult | null> {
+async function initFolder(app: App, data: MarkdownRemotesData, dir: string, branch: string | null): Promise<SnapshotResult | null> {
 	const gitignore = newRepoGitignore(app.vault.configDir);
 	return exclusive(dir, () => initLocal(gitRunner(data.gitPath), localFs, dir, branch, gitignore, message()));
 }
@@ -68,7 +68,7 @@ async function initFolder(app: App, data: PublicTxtData, dir: string, branch: st
  * `onCommitted` runs if anything was committed. A local source's folder that isn't a repo is
  * offered to be made one.
  */
-export async function snapshotAndTell(app: App, dialogs: Dialogs, data: PublicTxtData, follow: Follow, onCommitted: () => Promise<void>): Promise<void> {
+export async function snapshotAndTell(app: App, dialogs: Dialogs, data: MarkdownRemotesData, follow: Follow, onCommitted: () => Promise<void>): Promise<void> {
 	const name = follow.name;
 	try {
 		const o = await snapshotFollow(data, follow);
@@ -84,7 +84,7 @@ export async function snapshotAndTell(app: App, dialogs: Dialogs, data: PublicTx
 }
 
 /** Asks, then makes `dir`, the folder of the remote `name`, a repo and snapshots it. */
-function offerInit(app: App, dialogs: Dialogs, data: PublicTxtData, name: string, dir: string, branch: string | null, within: boolean, onCommitted: () => Promise<void>): void {
+function offerInit(app: App, dialogs: Dialogs, data: MarkdownRemotesData, name: string, dir: string, branch: string | null, within: boolean, onCommitted: () => Promise<void>): void {
 	dialogs.confirm('Make a git repo', initQuestion(dir, within), 'Make repo', async () => {
 		try {
 			const r = await initFolder(app, data, dir, branch);
@@ -101,7 +101,7 @@ function offerInit(app: App, dialogs: Dialogs, data: PublicTxtData, name: string
  * form, or `null` to go on, and then warns when the source won't check yet. Any error is shown
  * in the form too.
  */
-async function prepareFolder(data: PublicTxtData, s: Source, dir: string, decide: (run: RunGit, local: LocalRepo) => Promise<string | null>): Promise<string | null> {
+async function prepareFolder(data: MarkdownRemotesData, s: Source, dir: string, decide: (run: RunGit, local: LocalRepo) => Promise<string | null>): Promise<string | null> {
 	const run = gitRunner(data.gitPath);
 	try {
 		const local = await inspectLocal(run, localFs, dir, s.branch);
@@ -119,7 +119,7 @@ async function prepareFolder(data: PublicTxtData, s: Source, dir: string, decide
  * refuses a folder that can't be one, offers to make a non-repo a repo, and warns when the
  * source won't check yet. Returns the error to show in the form, or `null` to go on.
  */
-export function prepareLocalFolder(app: App, dialogs: Dialogs, data: PublicTxtData, s: Source, dir: string): Promise<string | null> {
+export function prepareLocalFolder(app: App, dialogs: Dialogs, data: MarkdownRemotesData, s: Source, dir: string): Promise<string | null> {
 	return prepareFolder(data, s, dir, async (_run, local) => {
 		const problem = localProblem(local, dir);
 		if (problem) return problem;
@@ -145,6 +145,6 @@ export function prepareLocalFolder(app: App, dialogs: Dialogs, data: PublicTxtDa
  * repo with a remote for the source's URL, and warns when it won't check yet. Returns the error
  * to show in the form, or `null` to go on.
  */
-export function prepareLocalCopy(data: PublicTxtData, s: Source, dir: string): Promise<string | null> {
+export function prepareLocalCopy(data: MarkdownRemotesData, s: Source, dir: string): Promise<string | null> {
 	return prepareFolder(data, s, dir, (run, local) => copyProblem(run, local, dir, s.url));
 }

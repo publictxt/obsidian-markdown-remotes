@@ -3,7 +3,7 @@
 // actions do is the fork's (src/vault/fork/update.ts) or the mirror's (src/vault/mirror/update.ts).
 
 import { App, Notice, type TFile, type WorkspaceLeaf } from 'obsidian';
-import type PublicTxtPlugin from '../../main.ts';
+import type MarkdownRemotesPlugin from '../../main.ts';
 import { isFrom } from '../../core/copy/copy.ts';
 import { isEdited, type NoteParts } from '../../core/copy/edited.ts';
 import { noteParts as parts } from '../copy/copy.ts';
@@ -14,7 +14,7 @@ import type { Follow } from '../../core/sources/follow-note.ts';
 import { scanFollows } from '../sources/follows.ts';
 import type { Compare } from '../../core/compare/compare.ts';
 
-export const VIEW_TYPE_UPSTREAM = 'publictxt-upstream';
+export const VIEW_TYPE_UPSTREAM = 'markdown-remotes-upstream';
 
 /** The pane showing the note at `path`, if one does. By its state, so a tab not yet drawn counts. */
 export function leafShowing(app: App, path: string): WorkspaceLeaf | null {
@@ -88,7 +88,7 @@ export async function copyOf(app: App, c: Compare): Promise<{ file: TFile; text:
 }
 
 /** Reads what a compare shows. Throws, in words for the user, when there is nothing to compare. */
-export async function loadCompare(plugin: PublicTxtPlugin, c: Compare): Promise<CompareInfo> {
+export async function loadCompare(plugin: MarkdownRemotesPlugin, c: Compare): Promise<CompareInfo> {
 	const { app, data } = plugin;
 	const { meta, mirror } = await copyOf(app, c);
 	const follow = scanFollows(app).follows.find((f) => f.url === c.source);

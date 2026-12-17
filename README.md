@@ -1,4 +1,4 @@
-# PublicTxt Remotes
+# Markdown Remotes
 
 Follow other people's knowledge bases via their git repos, see what changed since you last looked, mirror the
 pages you want at hand, and fork the ones you want to make your own. Each mirror and fork
@@ -41,23 +41,23 @@ Source install; needs git and Node.js 22.18+.
 
 ```bash
 cd <vault>/.obsidian/plugins
-git clone https://github.com/publictxt/obsidian-publictxt-remotes.git publictxt-remotes
-cd publictxt-remotes
+git clone https://github.com/publictxt/obsidian-publictxt-remotes.git markdown-remotes
+cd markdown-remotes
 npm install
 npm run build
 ```
 
 Then in Obsidian: **Settings → Community plugins**, turn off **Restricted mode**, reload plugins,
-and enable **PublicTxt Remotes**.
+and enable **Markdown Remotes**.
 
 To update later: `git pull`, `npm install`, `npm run build`, then reload Obsidian.
 
 The build writes `main.js` beside `manifest.json` and `styles.css`; that's all Obsidian loads.
-Add `.obsidian/plugins/publictxt-remotes/` to the vault's `.gitignore` if you do not want the clone inside it.
+Add `.obsidian/plugins/markdown-remotes/` to the vault's `.gitignore` if you do not want the clone inside it.
 
 ## Use it
 
-1. In **Settings → PublicTxt Remotes**, select **Add source**. Enter a repo URL, the local path
+1. In **Settings → Markdown Remotes**, select **Add source**. Enter a repo URL, the local path
    of a git repo on your computer, or both if you have a clone of that repo.
 2. Run **Check sources** from the command palette (or the ribbon). The check view opens in the
    right sidebar.

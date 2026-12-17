@@ -4,7 +4,7 @@ import type { App } from 'obsidian';
 import { scanForks, scanMirrors } from '../sources/forks.ts';
 import { scanFollows } from '../sources/follows.ts';
 import type { Follow } from '../../core/sources/follow-note.ts';
-import type { PublicTxtData } from '../../settings.ts';
+import type { MarkdownRemotesData } from '../../settings.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
 import type { RemoteHost } from '../../core/remote/host.ts';
 import type { SourceTags } from '../tags/tags.ts';
@@ -25,7 +25,7 @@ export interface CheckRun {
  * Checks each source in turn (one git process at a time). The state to save comes after, from
  * the state as it is then (`checkedAll` in check.ts).
  */
-export async function runCheck(app: App, data: PublicTxtData, tags: SourceTags, progress: (done: number, total: number) => void): Promise<CheckRun> {
+export async function runCheck(app: App, data: MarkdownRemotesData, tags: SourceTags, progress: (done: number, total: number) => void): Promise<CheckRun> {
 	const host = vaultHost(app, data);
 	const scan = scanFollows(app);
 	const forks = scanForks(app);
@@ -42,7 +42,7 @@ export async function runCheck(app: App, data: PublicTxtData, tags: SourceTags, 
 }
 
 /** One source's check, an error as its result. With followed tags, it reads the changed pages' tags. */
-async function checkFollow(host: RemoteHost, data: PublicTxtData, tags: SourceTags, follow: Follow, forks: ReturnType<typeof scanForks>, mirrors: ReturnType<typeof scanMirrors>): Promise<SourceResult> {
+async function checkFollow(host: RemoteHost, data: MarkdownRemotesData, tags: SourceTags, follow: Follow, forks: ReturnType<typeof scanForks>, mirrors: ReturnType<typeof scanMirrors>): Promise<SourceResult> {
 	try {
 		const state = data.state[follow.url];
 		const check = await checkSource(host, follow, state, forks, mirrors);
@@ -54,6 +54,6 @@ async function checkFollow(host: RemoteHost, data: PublicTxtData, tags: SourceTa
 }
 
 /** Checks the one source `follow` again, as `runCheck` does each: for a run's result to be replaced with. */
-export function checkOne(app: App, data: PublicTxtData, tags: SourceTags, follow: Follow): Promise<SourceResult> {
+export function checkOne(app: App, data: MarkdownRemotesData, tags: SourceTags, follow: Follow): Promise<SourceResult> {
 	return checkFollow(vaultHost(app, data), data, tags, follow, scanForks(app), scanMirrors(app));
 }

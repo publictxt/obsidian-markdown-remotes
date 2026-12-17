@@ -1,7 +1,7 @@
 // Where git fetches a source from on this computer: its URL, or a folder in `localPaths`
 // (docs/features/local.md). Pure.
 
-import type { CheckFrom, PublicTxtData } from '../../settings.ts';
+import type { CheckFrom, MarkdownRemotesData } from '../../settings.ts';
 import { fileUrl, isLocalRepo, localName } from '../sources/repo-url.ts';
 import { RemoteError } from './host.ts';
 
@@ -9,7 +9,7 @@ import { RemoteError } from './host.ts';
  * The folder on this computer of the source named `name`: a local source's, or a hosted
  * source's local copy. Throws if none is set.
  */
-export function localFolder(data: PublicTxtData, name: string): string {
+export function localFolder(data: MarkdownRemotesData, name: string): string {
 	const path = data.localPaths[name];
 	if (!path) throw new RemoteError('not-found', 'No folder set on this computer: set one with Edit in the source\'s settings.');
 	return path;
@@ -19,7 +19,7 @@ export function localFolder(data: PublicTxtData, name: string): string {
  * Where the hosted source named `name` is checked from, when it has a local copy: as chosen in
  * the check view, the copy until then. `null`: no choice to make (a local source, or no copy).
  */
-export function checkFromOf(data: PublicTxtData, name: string, key: string): CheckFrom | null {
+export function checkFromOf(data: MarkdownRemotesData, name: string, key: string): CheckFrom | null {
 	if (isLocalRepo(key) || !data.localPaths[name]) return null;
 	return data.checkFrom[name] ?? 'local';
 }
@@ -30,7 +30,7 @@ export function checkFromOf(data: PublicTxtData, name: string, key: string): Che
  * that is missing (another computer, an unplugged drive) is git's error to give: the network is
  * never fetched in its place. `nameOf`: the remote name of a hosted key. Pure.
  */
-export function fetchFrom(data: PublicTxtData, key: string, nameOf: (key: string) => string | undefined): string {
+export function fetchFrom(data: MarkdownRemotesData, key: string, nameOf: (key: string) => string | undefined): string {
 	if (isLocalRepo(key)) return fileUrl(localFolder(data, localName(key)));
 	const name = nameOf(key);
 	return name !== undefined && checkFromOf(data, name, key) === 'local' ? fileUrl(localFolder(data, name)) : key;

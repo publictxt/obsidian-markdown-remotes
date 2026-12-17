@@ -4,7 +4,7 @@
 
 import { pluginFolders } from '../copy/place.ts';
 import { App, Notice, type TFile } from 'obsidian';
-import type PublicTxtPlugin from '../../main.ts';
+import type MarkdownRemotesPlugin from '../../main.ts';
 import { isSettled, type ForkChange } from '../../core/check/check.ts';
 import { copiesOf, copyPaths, isFrom } from '../../core/copy/copy.ts';
 import { isEdited } from '../../core/copy/edited.ts';
@@ -31,7 +31,7 @@ async function forkOf(app: App, c: Compare): Promise<{ file: TFile; text: string
 }
 
 /** Replaces the copy's text with upstream's and rewrites its provenance. The caller asks first. */
-export async function overwrite(plugin: PublicTxtPlugin, c: Compare, info: CompareInfo): Promise<void> {
+export async function overwrite(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void> {
 	const { app } = plugin;
 	const { file, text: before, meta } = await forkOf(app, c);
 	// Wrapped for review, it stays wrapped.
@@ -46,7 +46,7 @@ export async function overwrite(plugin: PublicTxtPlugin, c: Compare, info: Compa
 }
 
 /** Writes upstream beside the copy as a new fork, `name (up-nn).md`, and shows it where the copy was. */
-export async function writeAlongside(plugin: PublicTxtPlugin, c: Compare, info: CompareInfo): Promise<void> {
+export async function writeAlongside(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void> {
 	const { app, data } = plugin;
 	const path = alongsidePath(c.note, (p) => app.vault.getAbstractFileByPath(p) !== null);
 	// Beside a copy wrapped for review, wrapped too.
@@ -59,7 +59,7 @@ export async function writeAlongside(plugin: PublicTxtPlugin, c: Compare, info: 
 }
 
 /** Changes no text: the copies have seen this version. */
-export async function keepMine(plugin: PublicTxtPlugin, c: Compare, info: CompareInfo): Promise<void> {
+export async function keepMine(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void> {
 	await settle(plugin, c, info.follow, null);
 }
 
@@ -67,7 +67,7 @@ export async function keepMine(plugin: PublicTxtPlugin, c: Compare, info: Compar
  * Marks each note forked from the compared file as having seen its blob, and drops the file from
  * the last check. `written`: the note that now holds that version, which needs no mark.
  */
-async function settle(plugin: PublicTxtPlugin, c: Compare, follow: Follow, written: string | null): Promise<void> {
+async function settle(plugin: MarkdownRemotesPlugin, c: Compare, follow: Follow, written: string | null): Promise<void> {
 	for (const copy of copiesOf(scanForks(plugin.app), follow, c.path)) {
 		if (copy.path !== written && !isSettled(copy.meta, c.blob)) await setSeen(plugin.app, copy.path, c.blob);
 	}
@@ -80,13 +80,13 @@ async function setSeen(app: App, path: string, seen: string): Promise<void> {
 }
 
 /** Gone upstream: the notes stay forks and stop being listed, until the file is back. */
-export async function keepGone(plugin: PublicTxtPlugin, url: string, change: ForkChange): Promise<void> {
+export async function keepGone(plugin: MarkdownRemotesPlugin, url: string, change: ForkChange): Promise<void> {
 	for (const copy of change.copies) await setSeen(plugin.app, copy.path, SEEN_GONE);
 	plugin.forkSettled(url, change.path);
 }
 
 /** Gone upstream: removes the `fork_*` keys from the notes forked from it. The caller asks first. */
-export async function detach(plugin: PublicTxtPlugin, url: string, change: ForkChange): Promise<void> {
+export async function detach(plugin: MarkdownRemotesPlugin, url: string, change: ForkChange): Promise<void> {
 	const { app } = plugin;
 	for (const copy of change.copies) {
 		const file = app.vault.getFileByPath(copy.path);
@@ -102,7 +102,7 @@ export async function detach(plugin: PublicTxtPlugin, url: string, change: ForkC
  * and asked about once: a file left out stays listed. Settled copies aren't written. A file
  * leaves the last check once all its copies are settled. Gives the files that did.
  */
-export async function updateForks(plugin: PublicTxtPlugin, source: Follow, head: Head, changes: readonly ForkChange[]): Promise<string[]> {
+export async function updateForks(plugin: MarkdownRemotesPlugin, source: Follow, head: Head, changes: readonly ForkChange[]): Promise<string[]> {
 	const { app, data } = plugin;
 	const total = noForksUpdated();
 	const settled: string[] = [];
