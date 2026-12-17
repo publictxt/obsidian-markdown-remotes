@@ -41,7 +41,7 @@ Source install; needs git and Node.js 22.18+.
 
 ```bash
 cd <vault>/.obsidian/plugins
-git clone https://github.com/publictxt/obsidian-publictxt-remotes.git markdown-remotes
+git clone https://github.com/publictxt/obsidian-markdown-remotes.git markdown-remotes
 cd markdown-remotes
 npm install
 npm run build
