@@ -197,7 +197,8 @@ export abstract class FileView<S extends object, I> extends ItemView {
 	}
 
 	private onClick(e: MouseEvent): void {
-		const target = e.target instanceof Element ? e.target : null;
+		const node = e.targetNode;
+		const target = node?.instanceOf(Element) ? node : null;
 		const action = target?.closest<HTMLElement>('[data-action]')?.dataset.action;
 		const { shown: s, info } = this;
 		if (!action || !s || !info || this.busy) return;

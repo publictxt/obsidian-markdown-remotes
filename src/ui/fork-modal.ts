@@ -66,7 +66,8 @@ export class ForkModal extends Modal {
 			});
 		// Enter in a text field forks. An open folder list takes Enter first, to pick from it.
 		this.scope.register([], 'Enter', (e) => {
-			if (!(e.target instanceof HTMLInputElement) || e.target.type !== 'text') return;
+			const input = e.targetNode;
+			if (!input?.instanceOf(HTMLInputElement) || input.type !== 'text') return;
 			void this.fork();
 			return false;
 		});

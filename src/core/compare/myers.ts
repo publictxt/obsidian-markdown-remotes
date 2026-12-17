@@ -20,8 +20,14 @@ export function myers(a: ArrayLike<number>, b: ArrayLike<number>, maxCost = 4000
 	const regions: number[][] = [[0, a.length, 0, b.length]];
 	for (let r = regions.pop(); r; r = regions.pop()) {
 		let [a0, a1, b0, b1] = r as [number, number, number, number];
-		while (a0 < a1 && b0 < b1 && a[a0] === b[b0]) a0++, b0++;
-		while (a0 < a1 && b0 < b1 && a[a1 - 1] === b[b1 - 1]) a1--, b1--;
+		while (a0 < a1 && b0 < b1 && a[a0] === b[b0]) {
+			a0++;
+			b0++;
+		}
+		while (a0 < a1 && b0 < b1 && a[a1 - 1] === b[b1 - 1]) {
+			a1--;
+			b1--;
+		}
 		if (a0 === a1 && b0 === b1) continue;
 		if (a0 === a1 || b0 === b1) {
 			edits.push({ aStart: a0, aEnd: a1, bStart: b0, bEnd: b1 });
@@ -70,7 +76,10 @@ function middleSnake(a: ArrayLike<number>, a0: number, n: number, b: ArrayLike<n
 			let y = x - k;
 			const sx = x;
 			const sy = y;
-			while (x < n && y < m && a[a0 + x] === b[b0 + y]) x++, y++;
+			while (x < n && y < m && a[a0 + x] === b[b0 + y]) {
+				x++;
+				y++;
+			}
 			vf[off + k] = x;
 			const c = delta - k;
 			if (odd && c >= -(d - 1) && c <= d - 1 && x + vb[off + c]! >= n) return [sx, sy, x, y];
@@ -80,7 +89,10 @@ function middleSnake(a: ArrayLike<number>, a0: number, n: number, b: ArrayLike<n
 			let y = x - k;
 			const sx = x;
 			const sy = y;
-			while (x < n && y < m && a[a0 + n - 1 - x] === b[b0 + m - 1 - y]) x++, y++;
+			while (x < n && y < m && a[a0 + n - 1 - x] === b[b0 + m - 1 - y]) {
+				x++;
+				y++;
+			}
 			vb[off + k] = x;
 			const c = delta - k;
 			if (!odd && c >= -d && c <= d && x + vf[off + c]! >= n) return [n - x, m - y, n - sx, m - sy];

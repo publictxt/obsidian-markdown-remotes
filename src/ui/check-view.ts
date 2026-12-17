@@ -92,7 +92,8 @@ export class CheckView extends ItemView {
 	/** The one click handler: `data-open` opens a note, `data-action` runs one. */
 	private onClick(e: MouseEvent): void {
 		// An icon is an SVG element, not an HTML one.
-		const target = e.target instanceof Element ? e.target : null;
+		const node = e.targetNode;
+		const target = node?.instanceOf(Element) ? node : null;
 		const open = target?.closest<HTMLElement>('[data-open]')?.dataset.open;
 		if (open) {
 			void this.app.workspace.openLinkText(open, '', e.ctrlKey || e.metaKey);
@@ -113,7 +114,9 @@ export class CheckView extends ItemView {
 
 	/** Typing in a tag filter: only its chips are drawn again, so the field stays as it is. */
 	private onInput(e: Event): void {
-		const input = e.target instanceof HTMLInputElement && e.target.dataset.find === 'tag' ? e.target : null;
+		// An input event's target is always a node.
+		const node = e.target as Node | null;
+		const input = node?.instanceOf(HTMLInputElement) && node.dataset.find === 'tag' ? node : null;
 		const url = input?.closest<HTMLElement>('[data-source]')?.dataset.source;
 		const c = url === undefined ? null : this.result(url)?.check;
 		const el = input?.closest('.markdown-remotes-tag-filter')?.querySelector<HTMLElement>('.markdown-remotes-chips');

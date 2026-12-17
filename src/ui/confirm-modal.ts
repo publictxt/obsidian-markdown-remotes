@@ -22,7 +22,7 @@ export class ConfirmModal extends Modal {
 			.addButton((b) =>
 				b
 					.setButtonText(this.action)
-					.setWarning()
+					.setDestructive()
 					.onClick(async () => {
 						this.close();
 						await this.onConfirm();
