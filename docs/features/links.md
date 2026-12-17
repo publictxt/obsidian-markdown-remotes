@@ -4,7 +4,7 @@ Links copied from a source were written for upstream, and any note's may not be 
 writes them. Two things can be done about them, apart or together (**Fix**):
 
 - **Converting** writes them as the vault writes links: wikilinks or Markdown links (**Use
-  [[Wikilinks]]**). Markdown links get a relative path to the note, which publictxt-pages needs
+  [[Wikilinks]]**). Markdown links get a relative path to the note, which PublicTxt Pages needs
   for now; wikilinks the shortest.
 - **Matching** points the broken ones at notes of the vault.
 

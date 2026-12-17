@@ -5,7 +5,7 @@
 | Field | Default | Meaning |
 |---|---|---|
 | `version` | `1` | Schema version |
-| `communityFolder` | `community` | Holds each source's mirror folder (`''`: vault root). publictxt-pages names the same folder in its own settings, set by hand |
+| `communityFolder` | `community` | Holds each source's mirror folder (`''`: vault root). PublicTxt Pages names the same folder in its own settings, set by hand |
 | `forkFolder` | `''` | Where forks go when not to their source folder (`''`: vault root) |
 | `matchFolders` | `true` | Fork modal opens on **Same folder as in the source** |
 | `listMirrors` / `listForks` | `false` | Keep a mirror / fork list in each follow note ([lists.md](lists.md)) |

@@ -3,10 +3,15 @@
 ## Why
 
 PublicTxt's v1 aim is to "pull selected pages from other people's PublicTxt repos into a local
-aggregate view" (publictext `README.md`). `obsidian-publictxt-facets` is the browsing half and
-stays offline. This plugin is the pulling half: it talks to remote repos and writes into the
-vault, only when the user asks. Outside the vault it writes only to a local source's folder,
-again only when asked.
+aggregate view" (publictext `README.md`). PublicTxt Facets is the browsing half and stays
+offline. This plugin is the pulling half: it talks to remote repos and writes into the vault,
+only when the user asks. Outside the vault it writes only to a local source's folder, again only
+when asked.
+
+**Built for PublicTxt, not limited to it.** Nothing it does needs a PublicTxt repo upstream: any
+git repo of Markdown can be followed. So it's named for what it does (Markdown Remotes), and the
+PublicTxt conventions it uses (follow notes, `community/`, provenance keys) are plain front matter
+and folders that mean nothing special elsewhere. A PublicTxt-only feature would need a reason.
 
 Use case: follow a few repos; see what changed since I last looked; keep some pages at hand;
 make some my own; see when those change upstream.
@@ -49,11 +54,11 @@ make some my own; see when those change upstream.
 - **Updating a fork is a compare, not a merge.** Overwrite, write alongside as a new copy, or
   keep mine. `fork_seen` records what was dealt with, so `fork_blob` stays the merge base.
 - **A note's links are written as the vault writes links**: Markdown links by a relative path,
-  which publictxt-pages needs for now; wikilinks by the shortest. Which note a link is to is
+  which PublicTxt Pages needs for now; wikilinks by the shortest. Which note a link is to is
   Obsidian's call. Pointing broken ones at notes of the vault is asked for. Neither is an edit. A
   mirror's links change only when asked, and its next update puts back upstream's text.
 - **The community folder is named for readers**: it's a section of the published site, and
-  publictxt-pages uses "community" for where pages came from.
+  PublicTxt Pages uses "community" for where pages came from.
 
 ## Open questions
 

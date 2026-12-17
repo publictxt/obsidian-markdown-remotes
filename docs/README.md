@@ -1,5 +1,6 @@
 # Docs
 
+Design docs for Markdown Remotes: built for PublicTxt, works with any git repo of Markdown.
 Read only what the task needs.
 
 | File | Holds |
