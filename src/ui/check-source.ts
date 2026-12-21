@@ -4,7 +4,7 @@
 // the view's. An element says what a click on it does with `data-open` (a note to open) or
 // `data-action`; the source it belongs to is the nearest `data-source` (the source's key).
 
-import { hasNews, isUpToDate, type NewReason, type SourceCheck } from '../core/check/check.ts';
+import { hasNews, isUpToDate, staleMirrors, type NewReason, type SourceCheck } from '../core/check/check.ts';
 import type { Change } from '../core/remote/host.ts';
 import type { SourceResult } from '../vault/check/check.ts';
 import { changesIn, selectedForks, selectedPaths } from '../core/check/selection.ts';
@@ -54,7 +54,7 @@ export function renderSource(parent: HTMLElement, r: SourceResult, ui: SourceUi,
 	const c = r.check;
 	const d: Drawing = {
 		c, ui,
-		staleMirrors: new Set(c.mirrors.filter((m) => m.status === 'modified').map((m) => m.path)),
+		staleMirrors: new Set(staleMirrors(c)),
 		unsettled: new Set(c.forks.map((f) => f.path)),
 		reason: reasonText(c.reason, offers.from !== null),
 	};
@@ -78,7 +78,7 @@ function actions(el: HTMLElement, c: SourceCheck, ui: SourceUi, shown: SourceChe
 	const count = hidden ? `${selected}, ${hidden} hidden` : String(selected);
 	const forks = selectedForks(c, ui.selected).length;
 	const forksHidden = forks - selectedForks(shown, ui.selected).length;
-	const stale = c.mirrors.filter((m) => m.status === 'modified').length;
+	const stale = staleMirrors(c).length;
 	const row = el.createDiv({ cls: 'markdown-remotes-actions' });
 	// Seeing acknowledges every change, the hidden ones too: the button says so.
 	const ack = filtering(ui.filter) && c.changes.length ? `Mark all ${c.changes.length} as seen` : 'Mark as seen';
@@ -195,9 +195,8 @@ function mirrors(el: HTMLElement, c: SourceCheck): void {
 	el.createEl('h5', { text: `Mirrors changed upstream (${c.mirrors.length})` });
 	for (const m of c.mirrors) {
 		const inner = changedRow(el, m.path, m.status);
-		if (m.status === 'modified') {
-			mirrorActions(inner, m.path);
-		} else {
+		if (m.status === 'modified') mirrorActions(inner, m.path);
+		else {
 			rowAction(inner, 'unmirror', m.path, 'Remove', 'Stop mirroring: the mirror goes to the trash');
 			rowAction(inner, 'fork', m.path, 'Fork', 'Keep it: the mirror moves into your notes, as your fork');
 		}

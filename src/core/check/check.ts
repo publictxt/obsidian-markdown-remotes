@@ -94,6 +94,11 @@ function mirrorChanges(byPath: ReadonlyMap<string, Mirror[]>, files: ReadonlyMap
 	return out;
 }
 
+/** The mirrored files changed upstream, whose mirrors can be compared and updated. */
+export function staleMirrors(c: Pick<SourceCheck, 'mirrors'>): string[] {
+	return c.mirrors.filter((m) => m.status === 'modified').map((m) => m.path);
+}
+
 /** The upstream files that changed under their copies, by path: listed while any copy isn't settled for what is at head. */
 function forkChanges(byPath: ReadonlyMap<string, Fork[]>, files: ReadonlyMap<string, string>): ForkChange[] {
 	const out: ForkChange[] = [];

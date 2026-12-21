@@ -55,6 +55,7 @@ export function folderList(action: ToggleFolder | SelectFolder): FileList {
 export interface Drawing {
 	c: SourceCheck;
 	ui: SourceUi;
+	/** Mirrored files changed upstream: `c.mirrors` modified, by path. */
 	staleMirrors: ReadonlySet<string>;
 	/** Upstream files with forks that aren't settled: `c.forks`, by path. */
 	unsettled: ReadonlySet<string>;
