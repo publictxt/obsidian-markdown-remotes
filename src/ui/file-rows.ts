@@ -95,8 +95,8 @@ export interface RemoteFile {
 }
 
 /** The same actions for a stale mirror in the file trees and the mirror list. */
-export function mirrorActions(inner: HTMLElement, path: string): void {
-	rowAction(inner, 'compare-mirror', path, 'Compare', 'Compare the mirror with upstream');
+export function mirrorActions(inner: HTMLElement, path: string, compareFork = false): void {
+	rowAction(inner, 'compare-mirror', path, compareFork ? 'Compare mirror' : 'Compare', 'Compare the mirror with upstream');
 	rowAction(inner, 'update-mirror', path, 'Update', 'Overwrite the mirror with what is upstream now');
 }
 
@@ -122,15 +122,17 @@ function fileRow(parent: HTMLElement, label: string, file: RemoteFile, d: Drawin
 	if (!copyable) return;
 	tickBox(item, 'select', file.path, ui.selected.has(file.path) ? 'all' : 'none');
 	const mirror = c.mirrored.get(file.path);
+	const compareMirror = mirror !== undefined && d.staleMirrors.has(file.path);
+	const compareFork = d.unsettled.has(file.path);
 	if (mirror === undefined) rowAction(inner, 'mirror', file.path, 'Mirror', `Copy ${file.path} into the community folder, as upstream's`);
 	else {
 		inner.appendText(' ');
 		inner.createEl('a', { cls: 'markdown-remotes-quiet', text: MIRRORED, attr: { 'data-open': mirror, 'aria-label': `Open ${mirror}` } });
-		if (d.staleMirrors.has(file.path)) mirrorActions(inner, file.path);
+		if (compareMirror) mirrorActions(inner, file.path, compareFork);
 		rowAction(inner, 'unmirror', file.path, 'Stop', 'Stop mirroring: the mirror goes to the trash');
 	}
 	// Already forked: say so, and offer the compare when a copy hasn't seen this version.
-	if (d.unsettled.has(file.path)) rowAction(inner, 'compare', file.path, 'Compare', 'Compare your fork with upstream');
+	if (compareFork) rowAction(inner, 'compare', file.path, compareMirror ? 'Compare fork' : 'Compare', 'Compare your fork with upstream');
 	else if (c.forked.has(file.path)) inner.createSpan({ cls: 'markdown-remotes-quiet', text: ' forked' });
 	rowAction(inner, 'fork', file.path, 'Fork', mirror === undefined ? `Fork ${file.path} into your notes` : 'Move the mirror into your notes, as your fork');
 }
