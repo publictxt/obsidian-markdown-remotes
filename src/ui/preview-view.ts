@@ -47,12 +47,16 @@ export class PreviewView extends FileView<Preview, PreviewInfo> {
 
 	protected describe(what: HTMLElement, row: HTMLElement, p: Preview, info: PreviewInfo): void {
 		const { mirror, latest, forks } = this.copies(p, info);
+		const review = latest && !isSettled(latest.meta, p.blob) ? latest : undefined;
 		what.setText([`${info.follow.name} · ${p.branch} · ${p.path}.`, copiesText(p, mirror, latest, forks)].filter(Boolean).join(' '));
+		const stale = mirror !== undefined && mirror.meta.blob !== p.blob;
+		// Both compares on offer: each says which copy it is.
+		const both = stale && review !== undefined;
 		if (!mirror) row.createEl('button', { text: 'Mirror', attr: { 'data-action': 'mirror', 'aria-label': `Copy ${p.path} into the community folder, as upstream's` } });
-		else if (mirror.meta.blob !== p.blob) row.createEl('button', { text: 'Update', attr: { 'data-action': 'update', 'aria-label': `Overwrite the mirror, ${mirror.path}, with this version` } });
+		else if (stale) row.createEl('button', { text: 'Update', attr: { 'data-action': 'update', 'aria-label': `Overwrite the mirror, ${mirror.path}, with this version` } });
 		row.createEl('button', { text: 'Fork', attr: { 'data-action': 'fork', 'aria-label': `Fork ${p.path} into your notes` } });
-		if (mirror && mirror.meta.blob !== p.blob) row.createEl('button', { text: 'Compare mirror', attr: { 'data-action': 'compare-mirror', 'aria-label': `Show this version beside the mirror, ${mirror.path}` } });
-		if (latest && !isSettled(latest.meta, p.blob)) row.createEl('button', { text: mirror ? 'Compare fork' : 'Compare', attr: { 'data-action': 'compare', 'aria-label': `Show this version beside your latest fork, ${latest.path}` } });
+		if (stale) row.createEl('button', { text: both ? 'Compare mirror' : 'Compare', attr: { 'data-action': 'compare-mirror', 'aria-label': `Show this version beside the mirror, ${mirror.path}` } });
+		if (review) row.createEl('button', { text: both ? 'Compare fork' : 'Compare', attr: { 'data-action': 'compare', 'aria-label': `Show this version beside your latest fork, ${review.path}` } });
 	}
 
 	/** The copies of the file already in the vault, from the metadata cache: no git. */

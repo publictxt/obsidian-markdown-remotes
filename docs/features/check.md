@@ -73,16 +73,19 @@ Then lists:
   back after **Mark as seen**. Folders start closed. Browsing changes no state and stays on
   across checks.
 
-**File rows** in What's new and All files. Markdown files not removed have a tick box, a name
+**File rows** in What's new, Other changes and All files. Markdown files not removed have a tick box, a name
 that previews the file ([preview.md](preview.md)), and:
 
 | File | Row has |
 |---|---|
 | Not mirrored | **Mirror**, **Fork** |
 | Mirrored | "mirrored" (opens it), **Stop**, **Fork** (moves the mirror) |
+| Mirror behind | Also **Compare** and **Update**, as in **Mirrors changed upstream** |
 | Forked, unsettled | Also **Compare** |
 | Forked, settled | Also "forked" |
 | Up to date | Faded, "up to date" after the name; the rest as above. The list's heading counts them: "What's new (5, 2 up to date)". A closed source's **New** and **Other** leave them out. |
+
+When both comparisons are available on a row, the links read **Compare mirror** and **Compare fork**.
 
 ## Filter
 
