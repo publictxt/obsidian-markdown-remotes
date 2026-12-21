@@ -6,7 +6,7 @@ changed, whether the copy is edited, and what to do about it.
 ## Open
 
 **Compare** (check view: the latest copy, or the mirror under **Mirrors changed upstream**, at the check's head; Preview view: the latest copy, or
-the mirror with **Compare mirror**, at the preview's head) or **Compare this fork with
+the mirror, at the preview's head) or **Compare this fork with
 upstream** (active note; reads head itself; "Nothing new upstream." only when `fork_blob` is
 head's blob, so a version merely seen is still compared). One layout, whichever way in: the note
 where it is open, or in the current pane, and the **Upstream** view (`markdown-remotes-upstream`),

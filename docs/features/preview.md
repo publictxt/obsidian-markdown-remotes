@@ -36,8 +36,8 @@ metadata cache. Then:
   ([compare.md](compare.md)) of this version with it. As everywhere: the copy
   where it is open, or in this pane, and the Upstream view, showing this same version, in a group
   to its right.
-- **Compare mirror**, when it is mirrored at another version: the same, with the mirror; then the
-  fork's is **Compare fork**.
+- **Compare** for the mirror, when it is mirrored at another version: the same, with the mirror.
+  With both on offer they read **Compare mirror** and **Compare fork**, as on the check view's rows.
 
 None of them asks about content that runs ([copy-safety.md](copy-safety.md)): the alert was on
 screen.
