@@ -55,6 +55,7 @@ export function folderList(action: ToggleFolder | SelectFolder): FileList {
 export interface Drawing {
 	c: SourceCheck;
 	ui: SourceUi;
+	staleMirrors: ReadonlySet<string>;
 	/** Upstream files with forks that aren't settled: `c.forks`, by path. */
 	unsettled: ReadonlySet<string>;
 	/** Why every file is listed, if it is (`reasonText()`). */
@@ -92,12 +93,13 @@ export interface RemoteFile {
 	from?: string | null;
 }
 
-/**
- * A file's row: what happened to it, then `label` (its name), then, if it is Markdown and at
- * head, a tick box and its actions, and its name previews it. "Mirror", or for one already mirrored the word "mirrored"
- * (which opens the mirror) and "stop". Then "fork"; one already forked has "compare" before
- * it while its forks aren't settled, else the word "forked".
- */
+/** The same actions for a stale mirror in the file trees and the mirror list. */
+export function mirrorActions(inner: HTMLElement, path: string): void {
+	rowAction(inner, 'compare-mirror', path, 'Compare', 'Compare the mirror with upstream');
+	rowAction(inner, 'update-mirror', path, 'Update', 'Overwrite the mirror with what is upstream now');
+}
+
+/** A file at head can be previewed and, for Markdown, selected and copied. */
 function fileRow(parent: HTMLElement, label: string, file: RemoteFile, d: Drawing): void {
 	const { c, ui } = d;
 	const item = treeItem(parent);
@@ -123,6 +125,7 @@ function fileRow(parent: HTMLElement, label: string, file: RemoteFile, d: Drawin
 	else {
 		inner.appendText(' ');
 		inner.createEl('a', { cls: 'markdown-remotes-quiet', text: MIRRORED, attr: { 'data-open': mirror, 'aria-label': `Open ${mirror}` } });
+		if (d.staleMirrors.has(file.path)) mirrorActions(inner, file.path);
 		rowAction(inner, 'unmirror', file.path, 'Stop', 'Stop mirroring: the mirror goes to the trash');
 	}
 	// Already forked: say so, and offer the compare when a copy hasn't seen this version.

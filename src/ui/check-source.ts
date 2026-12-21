@@ -12,7 +12,7 @@ import { isLocalRepo } from '../core/sources/repo-url.ts';
 import type { CheckFrom } from '../settings.ts';
 import type { TagsState } from '../vault/tags/tags.ts';
 import { actionAttrs, setAction } from './check-actions.ts';
-import { folderRows, listed, previewLink, rowAction, type Drawing } from './file-rows.ts';
+import { folderRows, listed, mirrorActions, previewLink, rowAction, type Drawing } from './file-rows.ts';
 import { sourceOpen, type SourceUi } from './source-ui.ts';
 import { filterButton, filtering, answered, narrowed, renderFilter } from './filter-panel.ts';
 import { treeFlair, treeItem } from './tree.ts';
@@ -52,7 +52,12 @@ export function renderSource(parent: HTMLElement, r: SourceResult, ui: SourceUi,
 		return;
 	}
 	const c = r.check;
-	const d: Drawing = { c, ui, unsettled: new Set(c.forks.map((f) => f.path)), reason: reasonText(c.reason, offers.from !== null) };
+	const d: Drawing = {
+		c, ui,
+		staleMirrors: new Set(c.mirrors.filter((m) => m.status === 'modified').map((m) => m.path)),
+		unsettled: new Set(c.forks.map((f) => f.path)),
+		reason: reasonText(c.reason, offers.from !== null),
+	};
 	if (!hasNews(c)) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'Nothing new since you last looked.' });
 	const shown = narrowed(c, ui.filter, tags);
 	const found = answered(ui.filter, tags);
@@ -191,8 +196,7 @@ function mirrors(el: HTMLElement, c: SourceCheck): void {
 	for (const m of c.mirrors) {
 		const inner = changedRow(el, m.path, m.status);
 		if (m.status === 'modified') {
-			rowAction(inner, 'compare-mirror', m.path, 'Compare', 'Compare the mirror with upstream');
-			rowAction(inner, 'update-mirror', m.path, 'Update', 'Overwrite the mirror with what is upstream now');
+			mirrorActions(inner, m.path);
 		} else {
 			rowAction(inner, 'unmirror', m.path, 'Remove', 'Stop mirroring: the mirror goes to the trash');
 			rowAction(inner, 'fork', m.path, 'Fork', 'Keep it: the mirror moves into your notes, as your fork');
