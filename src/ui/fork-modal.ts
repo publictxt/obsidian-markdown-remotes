@@ -48,7 +48,7 @@ export class ForkModal extends Modal {
 		this.setTitle(only ? 'Fork into vault' : `Fork ${info.paths.length} files into vault`);
 		contentEl.createEl('p', { text: only ? `${info.from} · ${only}` : `From ${info.from}.` });
 		const earlier = only ? info.earlier.get(only) : undefined;
-		if (earlier?.length) contentEl.createEl('p', { cls: 'markdown-remotes-warning', text: `Already forked as ${earlier.join(', ')}.` });
+		if (earlier?.length) contentEl.createEl('p', { cls: 'markdown-remotes-warning', text: `Already forked as ${earlier.join(', ')}. The new fork replaces it.` });
 		const mirror = only ? info.mirrored.get(only) : undefined;
 		if (mirror !== undefined) contentEl.createEl('p', { text: `Its mirror, ${mirror}, moves there and becomes your note. Links to it follow.` });
 		else if (!only && info.mirrored.size) contentEl.createEl('p', { text: `${info.mirrored.size} of them ${info.mirrored.size === 1 ? 'is' : 'are'} mirrored: those mirrors move, and become your notes.` });

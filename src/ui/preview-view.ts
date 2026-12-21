@@ -1,7 +1,7 @@
 // The Preview view: an upstream file as it is at a head, read-only, before it is mirrored or
 // forked (docs/features/preview.md). src/vault/preview/preview.ts reads it; mirror/ and fork/ copy it.
 
-import { isSettled, latestFirst } from '../core/check/check.ts';
+import { isSettled, theFork } from '../core/check/check.ts';
 import { copiesOf } from '../core/copy/copy.ts';
 import { openCompare } from '../vault/compare/compare.ts';
 import { startFork } from '../vault/fork/fork.ts';
@@ -46,9 +46,9 @@ export class PreviewView extends FileView<Preview, PreviewInfo> {
 	}
 
 	protected describe(what: HTMLElement, row: HTMLElement, p: Preview, info: PreviewInfo): void {
-		const { mirror, latest, forks } = this.copies(p, info);
-		const review = latest && !isSettled(latest.meta, p.blob) ? latest : undefined;
-		what.setText([`${info.follow.name} · ${p.branch} · ${p.path}.`, copiesText(p, mirror, latest, forks)].filter(Boolean).join(' '));
+		const { mirror, fork } = this.copies(p, info);
+		const review = fork && !isSettled(fork.meta, p.blob) ? fork : undefined;
+		what.setText([`${info.follow.name} · ${p.branch} · ${p.path}.`, copiesText(p, mirror, fork)].filter(Boolean).join(' '));
 		const stale = mirror !== undefined && mirror.meta.blob !== p.blob;
 		// Both compares on offer: each says which copy it is.
 		const both = stale && review !== undefined;
@@ -56,32 +56,31 @@ export class PreviewView extends FileView<Preview, PreviewInfo> {
 		else if (stale) row.createEl('button', { text: 'Update', attr: { 'data-action': 'update', 'aria-label': `Overwrite the mirror, ${mirror.path}, with this version` } });
 		row.createEl('button', { text: 'Fork', attr: { 'data-action': 'fork', 'aria-label': `Fork ${p.path} into your notes` } });
 		if (stale) row.createEl('button', { text: both ? 'Compare mirror' : 'Compare', attr: { 'data-action': 'compare-mirror', 'aria-label': `Show this version beside the mirror, ${mirror.path}` } });
-		if (review) row.createEl('button', { text: both ? 'Compare fork' : 'Compare', attr: { 'data-action': 'compare', 'aria-label': `Show this version beside your latest fork, ${review.path}` } });
+		if (review) row.createEl('button', { text: both ? 'Compare fork' : 'Compare', attr: { 'data-action': 'compare', 'aria-label': `Show this version beside your fork, ${review.path}` } });
 	}
 
 	/** The copies of the file already in the vault, from the metadata cache: no git. */
-	private copies(p: Preview, info: PreviewInfo): { mirror: Mirror | undefined; latest: Fork | undefined; forks: number } {
+	private copies(p: Preview, info: PreviewInfo): { mirror: Mirror | undefined; fork: Fork | undefined } {
 		const [mirror] = copiesOf(scanMirrors(this.app), info.follow, p.path);
-		const forks = latestFirst(copiesOf(scanForks(this.app), info.follow, p.path));
-		return { mirror, latest: forks[0], forks: forks.length };
+		return { mirror, fork: theFork(copiesOf(scanForks(this.app), info.follow, p.path)) };
 	}
 
 	protected act(action: string, p: Preview, info: PreviewInfo): void {
-		const { mirror, latest } = this.copies(p, info);
+		const { mirror, fork } = this.copies(p, info);
 		// Its alert was on screen: copied from here, the page counts as checked.
 		if (action === 'mirror') void this.run(() => mirrorFiles(this.plugin, info.from, [p.path], { checked: true }));
 		else if (action === 'update' && mirror) void this.run(() => updateMirror(this.plugin, info.follow, headOf(p), { path: p.path, status: 'modified', blob: p.blob, notes: [mirror] }, true));
 		// The fork modal decides: the pane closes once a fork is written, not when it is cancelled.
 		else if (action === 'fork') void startFork(this.plugin, info.from, [p.path], { done: () => this.leaf.detach(), checked: true });
 		// The compare shows this same version, beside the copy: the copy may open in this pane.
-		const note = action === 'compare' ? latest?.path : action === 'compare-mirror' ? mirror?.path : undefined;
+		const note = action === 'compare' ? fork?.path : action === 'compare-mirror' ? mirror?.path : undefined;
 		if (note) void openCompare(this.app, { source: p.source, path: p.path, blob: p.blob, branch: p.branch, commit: p.commit, note });
 	}
 }
 
 /** Whether there is a copy of the file already, and whether it is this version. */
-function copiesText(p: Preview, mirror: Mirror | undefined, latest: Fork | undefined, forks: number): string {
+function copiesText(p: Preview, mirror: Mirror | undefined, fork: Fork | undefined): string {
 	const mirrored = mirror ? `Mirrored at ${mirror.path}${mirror.meta.blob === p.blob ? ', this version' : ''}.` : '';
-	const forked = forks ? `Forked ${forks === 1 ? 'once' : `${forks} times`}${latest?.meta.blob === p.blob ? ', the latest from this version' : ''}.` : '';
+	const forked = fork ? `Forked as ${fork.path}${fork.meta.blob === p.blob ? ', from this version' : ''}.` : '';
 	return [mirrored, forked].filter(Boolean).join(' ');
 }

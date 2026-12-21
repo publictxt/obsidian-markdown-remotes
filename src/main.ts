@@ -148,7 +148,7 @@ export default class MarkdownRemotesPlugin extends Plugin {
 		if (c) this.replaceCheck(c, withMirrors(c, now));
 	}
 
-	/** Drops an upstream file from the last check's forks: every note forked from it is settled. */
+	/** Drops an upstream file from the last check's forks: its fork is settled. */
 	forkSettled(url: string, path: string): void {
 		const c = this.checkOf(url);
 		if (c) this.replaceCheck(c, { ...c, forks: c.forks.filter((f) => f.path !== path) });

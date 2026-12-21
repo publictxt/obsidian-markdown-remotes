@@ -13,7 +13,7 @@ import { noteParts, writeWithProvenance } from '../copy/copy.ts';
 import { openPreview } from '../preview/preview.ts';
 import type MarkdownRemotesPlugin from '../../main.ts';
 import { forkedMeta, mirrorFolderOf } from '../../core/mirror/mirror.ts';
-import { scanForks, scanMirrors } from '../sources/forks.ts';
+import { markReplaced, scanForks, scanMirrors } from '../sources/forks.ts';
 import type { RemoteHost, Tree } from '../../core/remote/host.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
 import { readMirrorMeta, setReview, writeForkMeta, type ForkMeta, type Mirror } from '../../core/sources/fork-meta.ts';
@@ -72,6 +72,22 @@ export async function startFork(plugin: MarkdownRemotesPlugin, from: CopySource,
 			forked.push({ path: fork.path, text, to: file.path, mirrored: mirror !== undefined });
 			return file;
 		};
+		// The new fork takes the earlier ones' place: they are marked replaced, and the file is settled.
+		const replaceEarlier = async (done: readonly ForkedNote[]): Promise<string | null> => {
+			const failed: string[] = [];
+			for (const f of done) {
+				const old = earlier.get(f.path) ?? [];
+				const file = app.vault.getFileByPath(f.to);
+				if (!old.length || !file) continue;
+				try {
+					await markReplaced(app, old, file);
+					plugin.forkSettled(from.url, f.path);
+				} catch (e) {
+					failed.push(`${old.join(', ')}: ${errorText(e)}`);
+				}
+			}
+			return failed.length ? `Not marked as replaced: ${failed.join('; ')}.` : null;
+		};
 		const submit = async (chosenPlan: readonly PlannedFork[], work: LinkWork): Promise<string | null> => {
 			let asked: CopyPlan;
 			let previewing = false;
@@ -108,13 +124,14 @@ export async function startFork(plugin: MarkdownRemotesPlugin, from: CopySource,
 			}
 			// The mirrors forked are mirrors no more, and the files are forked: the last check in line.
 			plugin.mirrorsNow(from.url, { drop: moved, forked: forked.map((f) => f.path) });
+			const notReplaced = await replaceEarlier(forked);
 			done?.();
 			const att = await forkAttachments(app, host, from, files, mirrorFolderOf(data.communityFolder, from.folder, from.name), forked, place);
 			const skipped = asked.skip.size ? `Not forked, as you chose: ${[...asked.skip].join(', ')}.` : null;
 			const web = webText(asked.web.filter((p) => forked.some((f) => f.path === p)));
 			const wrapped = forked.filter((f) => review.has(f.path)).map((f) => f.to);
 			const forReview = wrapped.length ? `Wrapped for review, as plain text: ${wrapped.join(', ')}. To make one a note, use Make this fork for review a note.` : null;
-			new Notice([told.text, forReview, skipped, web, ...attachmentsText(att)].filter((l) => l !== null).join('\n'), told.sticky || troubled(att) ? 0 : undefined);
+			new Notice([told.text, forReview, skipped, web, notReplaced, ...attachmentsText(att)].filter((l) => l !== null).join('\n'), told.sticky || notReplaced !== null || troubled(att) ? 0 : undefined);
 			// Opened once its attachments are there, so they show.
 			if (plan.length === 1 && written[0]) await app.workspace.getLeaf(false).openFile(written[0]);
 			void linkNew(app, written, work);

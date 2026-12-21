@@ -23,7 +23,7 @@ that aren't in the vault don't show, and web images are links ([Safety](#safety)
 ## View
 
 Header: remote name · branch · path, and whether it is mirrored already ("Mirrored at …", ", this
-version" when it is) or forked ("Forked n times", ", the latest from this version"), from the
+version" when it is) or forked ("Forked as …", ", from this version"), from the
 metadata cache. Then:
 
 - **Mirror**, when it isn't mirrored: as **Mirror** in the check view ([mirror.md](mirror.md)), at
@@ -32,7 +32,7 @@ metadata cache. Then:
   version.
 - **Fork**: the fork modal ([fork.md](fork.md)). A mirrored file's mirror moves, as in the check
   view.
-- **Compare**, when the latest fork isn't settled for this version: the compare
+- **Compare**, when the fork isn't settled for this version: the compare
   ([compare.md](compare.md)) of this version with it. As everywhere: the copy
   where it is open, or in this pane, and the Upstream view, showing this same version, in a group
   to its right.

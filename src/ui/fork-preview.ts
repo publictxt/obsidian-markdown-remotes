@@ -26,7 +26,7 @@ function planList(el: HTMLElement, plan: readonly PlannedFork[], earlier: Readon
 		const row = list.createDiv();
 		row.createSpan({ text: p.path });
 		row.createSpan({ cls: 'markdown-remotes-fork-to', text: ` → ${p.to}` });
-		const notes = [p.numbered ? 'Name taken.' : '', earlier.get(p.path)?.length ? 'Forked before.' : '', mirrored.has(p.path) ? 'Its mirror moves.' : ''].filter(Boolean);
+		const notes = [p.numbered ? 'Name taken.' : '', earlier.get(p.path)?.length ? 'Replaces an earlier fork.' : '', mirrored.has(p.path) ? 'Its mirror moves.' : ''].filter(Boolean);
 		if (notes.length) row.createSpan({ cls: 'markdown-remotes-fork-note', text: ` ${notes.join(' ')}` });
 	}
 }

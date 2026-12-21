@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clearForkMeta, forkMetaProps, readForkMeta, setForkSeen, writeForkMeta, type ForkMeta } from '../src/core/sources/fork-meta.ts';
+import { clearForkMeta, forkMetaProps, readForkMeta, readMirrorMeta, setForkSeen, setReplaced, writeForkMeta, type ForkMeta } from '../src/core/sources/fork-meta.ts';
 
 const B = '0123456789abcdef0123456789abcdef01234567';
 const meta: ForkMeta = {
@@ -72,6 +72,21 @@ test('setForkSeen sets the one key; writing the provenance again clears it; clea
 	writeForkMeta(front, meta);
 	assert.ok(!('fork_seen' in front));
 	setForkSeen(front, 'gone');
+	clearForkMeta(front);
+	assert.deepEqual(front, { title: 'T' });
+});
+
+test('fork_replaced: a replaced note is no fork, nor a mirror; writing or clearing the provenance drops the key', () => {
+	const front: Record<string, unknown> = { title: 'T', ...forkMetaProps(meta) };
+	setReplaced(front, '[[x (up-01)]]');
+	assert.equal(readForkMeta(front), null);
+	assert.equal(readMirrorMeta(front), null);
+	// Its other keys stay, as a record; an empty value doesn't count.
+	assert.equal(front.fork_blob, B);
+	assert.deepEqual(readForkMeta({ ...front, fork_replaced: '' }), meta);
+	writeForkMeta(front, meta);
+	assert.deepEqual(readForkMeta(front), meta);
+	setReplaced(front, '[[x (up-01)]]');
 	clearForkMeta(front);
 	assert.deepEqual(front, { title: 'T' });
 });

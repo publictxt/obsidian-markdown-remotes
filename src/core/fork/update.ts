@@ -39,7 +39,7 @@ export function noForksUpdated(): ForksUpdated {
 	return { updated: [], edited: [], unknown: [], failed: [] };
 }
 
-/** Whether a file's copies are all dealt with after an update: nothing left, nothing failed. */
+/** Whether a file's fork is dealt with after an update: nothing left, nothing failed. */
 export function forksSettled(r: ForksUpdated): boolean {
 	return !r.edited.length && !r.unknown.length && !r.failed.length;
 }

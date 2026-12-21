@@ -20,15 +20,15 @@ export interface MirrorChange {
 	notes: Mirror[];
 }
 
-/** An upstream file that changed under the notes forked from it. */
+/** An upstream file that changed under its fork. */
 export interface ForkChange {
 	/** The upstream file (`fork_path`). */
 	path: string;
 	status: 'modified' | 'removed';
 	/** Blob of `path` at head; `null` when removed. */
 	blob: string | null;
-	/** The notes forked from it, latest first. */
-	copies: Fork[];
+	/** Its fork: the latest, should copies made by hand share its keys (`theFork()`). */
+	fork: Fork;
 }
 
 /** What one check of a source found. Never changed in place. */
@@ -99,16 +99,24 @@ export function staleMirrors(c: Pick<SourceCheck, 'mirrors'>): string[] {
 	return c.mirrors.filter((m) => m.status === 'modified').map((m) => m.path);
 }
 
-/** The upstream files that changed under their copies, by path: listed while any copy isn't settled for what is at head. */
+/** The upstream files that changed under their forks, by path: listed while the fork isn't settled for what is at head. */
 function forkChanges(byPath: ReadonlyMap<string, Fork[]>, files: ReadonlyMap<string, string>): ForkChange[] {
 	const out: ForkChange[] = [];
 	for (const path of [...byPath.keys()].sort()) {
-		const copies = byPath.get(path) ?? [];
+		const fork = theFork(byPath.get(path) ?? []);
 		const blob = files.get(path) ?? null;
-		if (copies.every((f) => isSettled(f.meta, blob))) continue;
-		out.push({ path, status: blob ? 'modified' : 'removed', blob, copies: latestFirst(copies) });
+		if (!fork || isSettled(fork.meta, blob)) continue;
+		out.push({ path, status: blob ? 'modified' : 'removed', blob, fork });
 	}
 	return out;
+}
+
+/**
+ * The fork among notes with one file's `fork_*` keys. The plugin keeps one (a newer one replaces
+ * the rest: `fork_replaced`); copies made by hand share the keys, and the latest counts.
+ */
+export function theFork<T extends { path: string; meta: { date: string | null } }>(forks: readonly T[]): T | undefined {
+	return latestFirst(forks)[0];
 }
 
 /**
