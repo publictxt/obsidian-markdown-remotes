@@ -73,8 +73,15 @@ export const MIRROR_KEYS = [
  */
 export const REVIEW_KEY = 'fork_review';
 
+/**
+ * `fork_replaced: "[[newer]]"`: a newer fork of the same file took this note's place (**Write
+ * alongside**, or forking it again). Present and not empty, the note is no longer a fork; it keeps
+ * its other `fork_*` keys as a record. Deleting it makes the note a fork again.
+ */
+export const REPLACED_KEY = 'fork_replaced';
+
 /** Every key the plugin writes into a fork or a mirror: none of them is the note's own text. */
-export const PROVENANCE_KEYS: readonly string[] = [...FORK_KEYS, REVIEW_KEY, ...MIRROR_KEYS];
+export const PROVENANCE_KEYS: readonly string[] = [...FORK_KEYS, REVIEW_KEY, REPLACED_KEY, ...MIRROR_KEYS];
 
 /** The provenance under `fork_*` or `mirror_*`, or `null` if it isn't valid: a remote or a repo, a path and a blob. */
 function readProvenance(fm: Record<string, unknown>, kind: 'fork' | 'mirror'): MirrorMeta | null {
@@ -95,9 +102,15 @@ function readProvenance(fm: Record<string, unknown>, kind: 'fork' | 'mirror'): M
 	};
 }
 
-/** A note's provenance, or `null` if it isn't a valid fork: a remote or a repo, a path and a blob. */
+/** Whether a newer fork replaced the note (`fork_replaced`). */
+export function isReplaced(fm: Record<string, unknown>): boolean {
+	const v = fm[REPLACED_KEY];
+	return v !== undefined && v !== null && v !== '' && v !== false;
+}
+
+/** A note's provenance, or `null` if it isn't a valid fork, or was replaced: a remote or a repo, a path and a blob. */
 export function readForkMeta(fm: Record<string, unknown> | null | undefined): ForkMeta | null {
-	const meta = fm ? readProvenance(fm, 'fork') : null;
+	const meta = fm && !isReplaced(fm) ? readProvenance(fm, 'fork') : null;
 	if (!fm || !meta) return null;
 	return { ...meta, seen: isSha(fm.fork_seen) || fm.fork_seen === SEEN_GONE ? fm.fork_seen : null };
 }
@@ -168,6 +181,12 @@ export function setForkSeen(front: Record<string, unknown>, seen: string): void 
 export function clearForkMeta(front: Record<string, unknown>): void {
 	for (const key of FORK_KEYS) delete front[key];
 	delete front[REVIEW_KEY];
+	delete front[REPLACED_KEY];
+}
+
+/** Sets `fork_replaced` in `front` in place: `link`, to the newer fork, took its place. */
+export function setReplaced(front: Record<string, unknown>, link: string): void {
+	front[REPLACED_KEY] = link;
 }
 
 /** Sets `fork_review` in `front` in place, or removes it: whether the text is wrapped for review. */

@@ -1,17 +1,17 @@
 // Updating forks from upstream (docs/features/fork-update.md): the Obsidian side of update.ts.
 // What a compare's fork actions and the check view's write. Each action ends with
-// every note forked from the file settled, and the file off the last check's list.
+// the file's fork settled, and the file off the last check's list.
 
 import { pluginFolders } from '../copy/place.ts';
 import { App, Notice, type TFile } from 'obsidian';
 import type MarkdownRemotesPlugin from '../../main.ts';
-import { isSettled, type ForkChange } from '../../core/check/check.ts';
-import { copiesOf, copyPaths, isFrom } from '../../core/copy/copy.ts';
+import { isSettled, theFork, type ForkChange } from '../../core/check/check.ts';
+import { copiesOf, isFrom } from '../../core/copy/copy.ts';
 import { isEdited } from '../../core/copy/edited.ts';
 import { isWrapped, wrap } from '../../core/copy/review.ts';
 import { checkBeforeCopy } from '../copy/risk.ts';
 import { noteParts as parts, overwriteWithProvenance } from '../copy/copy.ts';
-import { scanForks } from '../sources/forks.ts';
+import { markReplaced, scanForks } from '../sources/forks.ts';
 import type { Head } from '../../core/remote/host.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
 import { clearForkMeta, readForkMeta, SEEN_GONE, setForkSeen, setReview, writeForkMeta, type ForkMeta } from '../../core/sources/fork-meta.ts';
@@ -40,37 +40,29 @@ export async function overwrite(plugin: MarkdownRemotesPlugin, c: Compare, info:
 		writeForkMeta(front, updatedMeta(meta, c, c.blob, new Date()));
 		setReview(front, wrapped);
 	});
-	await settle(plugin, c, info.follow, c.note);
+	plugin.forkSettled(c.source, c.path);
 	new Notice(`Updated ${c.note} from ${info.follow.name}.`);
 	void linkNew(app, [file], { convert: true, match: false });
 }
 
-/** Writes upstream beside the copy as a new fork, `name (up-nn).md`, and shows it where the copy was. */
+/** Writes upstream beside the copy as a new fork, `name (up-nn).md`, which replaces it, and shows it where the copy was. */
 export async function writeAlongside(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void> {
 	const { app, data } = plugin;
 	const path = alongsidePath(c.note, (p) => app.vault.getAbstractFileByPath(p) !== null);
 	// Beside a copy wrapped for review, wrapped too.
 	const wrapped = isWrapped((await forkOf(app, c)).text);
 	const file = await writeFork(app, { kind: 'fork', folders: pluginFolders(app, data) }, path, info.text, newForkMeta(info.follow, c.path, c, c.blob, new Date()), wrapped);
-	await settle(plugin, c, info.follow, file.path);
+	await markReplaced(app, [c.note], file);
+	plugin.forkSettled(c.source, c.path);
 	new Notice(`Wrote upstream to ${file.path}.`);
 	void linkNew(app, [file], { convert: true, match: false });
 	await (leafShowing(app, c.note) ?? app.workspace.getLeaf('tab')).openFile(file);
 }
 
-/** Changes no text: the copies have seen this version. */
-export async function keepMine(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void> {
-	await settle(plugin, c, info.follow, null);
-}
-
-/**
- * Marks each note forked from the compared file as having seen its blob, and drops the file from
- * the last check. `written`: the note that now holds that version, which needs no mark.
- */
-async function settle(plugin: MarkdownRemotesPlugin, c: Compare, follow: Follow, written: string | null): Promise<void> {
-	for (const copy of copiesOf(scanForks(plugin.app), follow, c.path)) {
-		if (copy.path !== written && !isSettled(copy.meta, c.blob)) await setSeen(plugin.app, copy.path, c.blob);
-	}
+/** Changes no text: the fork has seen this version. */
+export async function keepMine(plugin: MarkdownRemotesPlugin, c: Compare): Promise<void> {
+	const { meta } = await forkOf(plugin.app, c);
+	if (!isSettled(meta, c.blob)) await setSeen(plugin.app, c.note, c.blob);
 	plugin.forkSettled(c.source, c.path);
 }
 
@@ -79,28 +71,25 @@ async function setSeen(app: App, path: string, seen: string): Promise<void> {
 	if (file) await app.fileManager.processFrontMatter(file, (front: Record<string, unknown>) => setForkSeen(front, seen));
 }
 
-/** Gone upstream: the notes stay forks and stop being listed, until the file is back. */
+/** Gone upstream: the note stays a fork and stops being listed, until the file is back. */
 export async function keepGone(plugin: MarkdownRemotesPlugin, url: string, change: ForkChange): Promise<void> {
-	for (const copy of change.copies) await setSeen(plugin.app, copy.path, SEEN_GONE);
+	await setSeen(plugin.app, change.fork.path, SEEN_GONE);
 	plugin.forkSettled(url, change.path);
 }
 
-/** Gone upstream: removes the `fork_*` keys from the notes forked from it. The caller asks first. */
+/** Gone upstream: removes the `fork_*` keys from its fork. The caller asks first. */
 export async function detach(plugin: MarkdownRemotesPlugin, url: string, change: ForkChange): Promise<void> {
-	const { app } = plugin;
-	for (const copy of change.copies) {
-		const file = app.vault.getFileByPath(copy.path);
-		if (file) await app.fileManager.processFrontMatter(file, (front: Record<string, unknown>) => clearForkMeta(front));
-	}
+	const file = plugin.app.vault.getFileByPath(change.fork.path);
+	if (file) await plugin.app.fileManager.processFrontMatter(file, (front: Record<string, unknown>) => clearForkMeta(front));
 	plugin.forkSettled(url, change.path);
-	new Notice(change.copies.length === 1 ? `${change.copies[0]?.path} is no longer a fork.` : `${change.copies.length} notes are no longer forks.`);
+	new Notice(`${change.fork.path} is no longer a fork.`);
 }
 
 /**
- * Overwrites each copy of the forked files `changes` that isn't edited with upstream's version at
+ * Overwrites the fork of each of the files `changes` that isn't edited with upstream's version at
  * `head`; those edited, or that may be, are left, and named. Head's versions are checked first,
- * and asked about once: a file left out stays listed. Settled copies aren't written. A file
- * leaves the last check once all its copies are settled. Gives the files that did.
+ * and asked about once: a file left out stays listed. A settled fork isn't written. A file
+ * leaves the last check once its fork is settled. Gives the files that did.
  */
 export async function updateForks(plugin: MarkdownRemotesPlugin, source: Follow, head: Head, changes: readonly ForkChange[]): Promise<string[]> {
 	const { app, data } = plugin;
@@ -110,10 +99,11 @@ export async function updateForks(plugin: MarkdownRemotesPlugin, source: Follow,
 	const skipped: string[] = [];
 	try {
 		const todo = changes.filter((c): c is ForkChange & { blob: string } => c.blob !== null);
-		// Once for all: the check's copies, and any found now, as the metadata cache may lag a write.
+		// Once for all: the fork now, else the check's, as the metadata cache may lag a write.
 		const scan = scanForks(app);
+		const forkNow = (c: ForkChange) => theFork(copiesOf(scan, source, c.path)) ?? c.fork;
 		// Head's versions and those forked from, in one go; one that can't be read is left out.
-		const wanted = todo.flatMap((c) => [c.blob, ...c.copies.map((f) => f.meta.blob), ...copiesOf(scan, source, c.path).map((f) => f.meta.blob)]);
+		const wanted = todo.flatMap((c) => [c.blob, c.fork.meta.blob, forkNow(c).meta.blob]);
 		const texts = await vaultHost(app, data).blobs(source.url, [...new Set(wanted)]);
 		const pages = todo.flatMap((c) => {
 			const text = texts.get(c.blob);
@@ -123,7 +113,7 @@ export async function updateForks(plugin: MarkdownRemotesPlugin, source: Follow,
 		if (!asked) return settled;
 		skipped.push(...asked.skip);
 		for (const change of todo.filter((c) => !asked.skip.has(c.path))) {
-			const r = await updateCopies(app, source, head, change, copyPaths(change.copies, scan, source, change.path), texts, written);
+			const r = await updateFork(app, source, head, change, forkNow(change).path, texts, written);
 			if (forksSettled(r)) {
 				plugin.forkSettled(source.url, change.path);
 				settled.push(change.path);
@@ -144,29 +134,23 @@ export async function updateForks(plugin: MarkdownRemotesPlugin, source: Follow,
 	return settled;
 }
 
-/** Updates the copies of one file, the notes `notes`, each judged against the version it was forked from. Adds those overwritten to `written`. */
-async function updateCopies(app: App, source: Follow, head: Head, change: ForkChange & { blob: string }, notes: readonly string[], texts: ReadonlyMap<string, string>, written: TFile[]): Promise<ForksUpdated> {
+/** Updates the fork of one file, the note `note`, judged against the version it was forked from. Adds it to `written` if overwritten. */
+async function updateFork(app: App, source: Follow, head: Head, change: ForkChange & { blob: string }, note: string, texts: ReadonlyMap<string, string>, written: TFile[]): Promise<ForksUpdated> {
 	const out = noForksUpdated();
-	for (const note of notes) {
-		try {
-			const file = app.vault.getFileByPath(note);
-			if (!file) continue;
-			// From the file, not the metadata cache, which may lag a write.
-			const before = await app.vault.read(file);
-			const meta = readForkMeta(parts(before).front);
-			// Moved, or no longer a fork of this file: the scan has it, or it isn't one to update.
-			if (!meta || meta.path !== change.path || !isFrom(meta, source) || isSettled(meta, change.blob)) continue;
-			const upstream = texts.get(change.blob);
-			if (upstream === undefined) throw new Error('upstream\'s version can\'t be read.');
-			const forked = texts.get(meta.blob) ?? null;
-			if (forked === null) {
-				out.unknown.push(note);
-				continue;
-			}
-			if (isEdited(parts(before), parts(forked))) {
-				out.edited.push(note);
-				continue;
-			}
+	try {
+		const file = app.vault.getFileByPath(note);
+		if (!file) return out;
+		// From the file, not the metadata cache, which may lag a write.
+		const before = await app.vault.read(file);
+		const meta = readForkMeta(parts(before).front);
+		// Replaced, or no longer a fork of this file: not one to update.
+		if (!meta || meta.path !== change.path || !isFrom(meta, source) || isSettled(meta, change.blob)) return out;
+		const upstream = texts.get(change.blob);
+		if (upstream === undefined) throw new Error('upstream\'s version can\'t be read.');
+		const forked = texts.get(meta.blob) ?? null;
+		if (forked === null) out.unknown.push(note);
+		else if (isEdited(parts(before), parts(forked))) out.edited.push(note);
+		else {
 			const wrapped = isWrapped(before);
 			await overwriteWithProvenance(app, file, before, wrapped ? wrap(upstream) : upstream, (front) => {
 				writeForkMeta(front, updatedMeta(meta, head, change.blob, new Date()));
@@ -174,9 +158,9 @@ async function updateCopies(app: App, source: Follow, head: Head, change: ForkCh
 			});
 			out.updated.push(note);
 			written.push(file);
-		} catch (e) {
-			out.failed.push(`${note}: ${errorText(e)}`);
 		}
+	} catch (e) {
+		out.failed.push(`${note}: ${errorText(e)}`);
 	}
 	return out;
 }

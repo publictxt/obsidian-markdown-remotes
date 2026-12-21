@@ -118,7 +118,7 @@ export class UpstreamView extends FileView<Compare, CompareInfo> {
 		if (action === 'update' && mirror) void this.run(() => updateMirror(this.plugin, info.follow, headOf(c), { path: c.path, status: 'modified', blob: c.blob, notes: [{ path: c.note, meta: mirror }] }, true));
 		else if (action === 'overwrite') void this.askOverwrite(c, info);
 		else if (action === 'alongside') void this.run(() => writeAlongside(this.plugin, c, info));
-		else if (action === 'keep') void this.run(() => keepMine(this.plugin, c, info));
+		else if (action === 'keep') void this.run(() => keepMine(this.plugin, c));
 	}
 
 	/** Overwrites at once when the copy is as it was forked; asks when it is edited, or can't be told. */

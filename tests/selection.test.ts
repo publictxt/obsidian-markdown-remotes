@@ -92,7 +92,7 @@ test('changesIn: with followed tags, what\'s new matches them and other changes 
 });
 
 test('selectedForks: ticked, listed, and still at head', () => {
-	const fork = (path: string, blob: string | null): ForkChange => ({ path, status: blob ? 'modified' : 'removed', blob, copies: [] });
+	const fork = (path: string, blob: string | null): ForkChange => ({ path, status: blob ? 'modified' : 'removed', blob, fork: { path, meta: { remote: null, repo: null, path, blob: blob ?? 'b0', branch: null, commit: null, date: null, seen: null } } });
 	const c: SourceCheck = { ...C, forks: [fork('wiki/a.md', 'b1'), fork('out/w.md', 'b2'), fork('wikis/c.md', 'b3'), fork('old.md', 'b4'), fork('wiki/gone.md', null)] };
 	// Not ticked (wikis/c.md), not listed (old.md), gone upstream (wiki/gone.md): left out.
 	const ticks = new Set(['wiki/a.md', 'out/w.md', 'old.md', 'wiki/gone.md']);

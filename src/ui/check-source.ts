@@ -222,20 +222,17 @@ function copyRow(el: HTMLElement, path: string): HTMLElement {
 	return inner;
 }
 
-/** One row per upstream file, then a row per note forked from it, latest first. */
+/** One row per upstream file, then a row for its fork. */
 function forks(el: HTMLElement, c: SourceCheck): void {
 	if (!c.forks.length) return;
 	el.createEl('h5', { text: `Forks changed upstream (${c.forks.length})` });
 	for (const f of c.forks) {
 		const inner = changedRow(el, f.path, f.status);
-		if (f.status === 'modified') rowAction(inner, 'compare', f.path, 'Compare', 'Compare the latest copy with upstream');
+		if (f.status === 'modified') rowAction(inner, 'compare', f.path, 'Compare', 'Compare your fork with upstream');
 		else {
-			rowAction(inner, 'detach', f.path, 'Detach', 'Make these notes no longer forks');
-			rowAction(inner, 'keep-gone', f.path, 'Keep', 'Keep them as forks, and stop listing this');
+			rowAction(inner, 'detach', f.path, 'Detach', 'Make the note no longer a fork');
+			rowAction(inner, 'keep-gone', f.path, 'Keep', 'Keep it as a fork, and stop listing this');
 		}
-		for (const [i, copy] of f.copies.entries()) {
-			const row = copyRow(el, copy.path);
-			if (i === 0 && f.copies.length > 1) row.createSpan({ cls: 'markdown-remotes-quiet', text: ' · latest' });
-		}
+		copyRow(el, f.fork.path);
 	}
 }

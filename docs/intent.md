@@ -51,7 +51,7 @@ make some my own; see when those change upstream.
   commits (**Snapshot**, **make a repo**).
 - **A hosted source can have a local copy**: still one source, since two notes would split its
   copies and show twice on a site.
-- **Updating a fork is a compare, not a merge.** Overwrite, write alongside as a new copy, or
+- **Updating a fork is a compare, not a merge.** Overwrite, write alongside as a new fork (the old note is marked `fork_replaced`), or
   keep mine. `fork_seen` records what was dealt with, so `fork_blob` stays the merge base.
 - **A note's links are written as the vault writes links**: Markdown links by a relative path,
   which PublicTxt Pages needs for now; wikilinks by the shortest. Which note a link is to is
