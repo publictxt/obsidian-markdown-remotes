@@ -11,8 +11,8 @@ export interface SourceUi {
 	open: boolean | null;
 	/** Folders the user opened (`true`) or closed, by list, then path. */
 	folders: Record<FileList, Map<string, boolean>>;
-	/** Whether other changes, those not matching the followed tags, are shown. */
-	others: boolean;
+	/** Expanded lists, independent of their folders. */
+	sections: Record<FileList | 'mirrors' | 'forks', boolean>;
 	/** Repo paths of the files ticked, to mirror or fork. */
 	selected: Set<string>;
 	/** Whether all files are shown. */
@@ -22,7 +22,7 @@ export interface SourceUi {
 }
 
 export function newSourceUi(): SourceUi {
-	return { open: null, folders: { new: new Map(), other: new Map(), all: new Map() }, others: false, selected: new Set(), browse: false, filter: newFilterUi() };
+	return { open: null, folders: { new: new Map(), other: new Map(), all: new Map() }, sections: { new: true, other: false, mirrors: true, forks: true, all: true }, selected: new Set(), browse: false, filter: newFilterUi() };
 }
 
 /** Whether a source shows what's under its header: as the user left it, else when it has an error or news. */
