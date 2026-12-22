@@ -7,12 +7,12 @@
 import { hasNews, isUpToDate, staleMirrors, type NewReason, type SourceCheck } from '../core/check/check.ts';
 import type { Change } from '../core/remote/host.ts';
 import type { SourceResult } from '../vault/check/check.ts';
-import { changesIn, selectedForks, selectedPaths } from '../core/check/selection.ts';
+import { changesIn, selectedForks, selectedMirrors, selectedPaths, ticked, updatablePaths } from '../core/check/selection.ts';
 import { isLocalRepo } from '../core/sources/repo-url.ts';
 import type { CheckFrom } from '../settings.ts';
 import type { TagsState } from '../vault/tags/tags.ts';
 import { actionAttrs, setAction } from './check-actions.ts';
-import { folderRows, listed, mirrorActions, previewLink, rowAction, type Drawing } from './file-rows.ts';
+import { folderRows, listed, mirrorActions, previewLink, rowAction, tickBox, type Drawing } from './file-rows.ts';
 import { sourceOpen, type SourceUi } from './source-ui.ts';
 import { filterButton, filtering, answered, narrowed, renderFilter } from './filter-panel.ts';
 import { treeFlair, treeItem } from './tree.ts';
@@ -78,18 +78,20 @@ function actions(el: HTMLElement, c: SourceCheck, ui: SourceUi, shown: SourceChe
 	const hidden = selected - selectedPaths(shown, ui.selected).length;
 	const count = hidden ? `${selected}, ${hidden} hidden` : String(selected);
 	const forks = selectedForks(c, ui.selected).length;
-	const forksHidden = forks - selectedForks(shown, ui.selected).length;
 	const stale = staleMirrors(c).length;
+	const mirrorsTicked = selectedMirrors(c, ui.selected).length;
 	const row = el.createDiv({ cls: 'markdown-remotes-actions' });
 	// Seeing acknowledges every change, the hidden ones too: the button says so.
 	const ack = filtering(ui.filter) && c.changes.length ? `Mark all ${c.changes.length} as seen` : 'Mark as seen';
 	if (seeable) row.createEl('button', { text: ack, attr: actionAttrs('ack') });
 	row.createEl('button', { text: ui.browse ? 'Hide all files' : 'Browse all files', attr: { ...actionAttrs('browse'), 'aria-label': 'Every file at head, whatever you have seen' } });
 	if (c.files.length) filterButton(row, ui.filter);
-	if (stale) row.createEl('button', { text: `Update mirrors (${stale})`, attr: { ...actionAttrs('update-mirrors'), 'aria-label': 'Overwrite each mirror with what is upstream now. Edited ones are left.' } });
+	// Ticked mirrors narrow the update to them.
+	if (mirrorsTicked) row.createEl('button', { text: `Update selected mirrors (${mirrorsTicked})`, attr: { ...actionAttrs('update-selected-mirrors'), 'aria-label': 'Overwrite each ticked mirror that changed upstream with what is upstream now. Edited ones are left.' } });
+	else if (stale) row.createEl('button', { text: `Update mirrors (${stale})`, attr: { ...actionAttrs('update-mirrors'), 'aria-label': 'Overwrite each mirror with what is upstream now. Edited ones are left.' } });
 	if (selected) row.createEl('button', { text: `Mirror selected (${count})`, cls: 'mod-cta', attr: { ...actionAttrs('mirror-selected'), 'aria-label': 'Copy them into the community folder, as upstream\'s' } });
 	if (selected) row.createEl('button', { text: `Fork selected (${count})`, attr: { ...actionAttrs('fork-selected'), 'aria-label': 'Take them into your notes, as yours' } });
-	if (forks) row.createEl('button', { text: `Update selected forks (${forksHidden ? `${forks}, ${forksHidden} hidden` : forks})`, attr: { ...actionAttrs('update-forks'), 'aria-label': 'Overwrite each ticked fork that changed upstream with what is upstream now. Edited ones are left.' } });
+	if (forks) row.createEl('button', { text: `Update selected forks (${forks})`, attr: { ...actionAttrs('update-forks'), 'aria-label': 'Overwrite each ticked fork that changed upstream with what is upstream now. Edited ones are left.' } });
 }
 
 /** The row that opens and closes the source. Returns where its details go, or `null` when closed. */
@@ -150,11 +152,13 @@ function counted(n: number, total: number, found: boolean): string {
 	return found ? `${n} of ${total}` : String(total);
 }
 
-function section(parent: HTMLElement, ui: SourceUi, key: keyof SourceUi['sections'], title: string): HTMLElement | null {
+/** A list's heading, which opens and closes it; with `tickable`, a tick box for those of its files. */
+function section(parent: HTMLElement, ui: SourceUi, key: keyof SourceUi['sections'], title: string, tickable: readonly string[] = []): HTMLElement | null {
 	const item = treeItem(parent, ui.sections[key]);
 	setAction(item.self, 'toggle-section', key);
 	item.self.addClass('markdown-remotes-section');
 	item.inner.setText(title);
+	if (tickable.length) tickBox(item, 'select-section', key, ticked(tickable, ui.selected), `Select all ${tickable.length}`);
 	return item.children;
 }
 
@@ -200,10 +204,10 @@ function allFiles(parent: HTMLElement, d: Drawing, total: number, found: boolean
 /** One row per upstream file whose mirror isn't what is at head, then a row per mirror note. */
 function mirrors(parent: HTMLElement, c: SourceCheck, ui: SourceUi): void {
 	if (!c.mirrors.length) return;
-	const el = section(parent, ui, 'mirrors', `Mirrors changed upstream (${c.mirrors.length})`);
+	const el = section(parent, ui, 'mirrors', `Mirrors changed upstream (${c.mirrors.length})`, updatablePaths(c.mirrors));
 	if (!el) return;
 	for (const m of c.mirrors) {
-		const inner = changedRow(el, m.path, m.status);
+		const inner = changedRow(el, m.path, m.status, ui);
 		if (m.status === 'modified') mirrorActions(inner, m.path);
 		else {
 			rowAction(inner, 'unmirror', m.path, 'Remove', 'Stop mirroring: the mirror goes to the trash');
@@ -213,9 +217,14 @@ function mirrors(parent: HTMLElement, c: SourceCheck, ui: SourceUi): void {
 	}
 }
 
-/** A changed file's row, for its actions: what happened, then its name, which previews it at head while it is upstream. */
-function changedRow(el: HTMLElement, path: string, status: 'modified' | 'removed'): HTMLElement {
-	const { inner } = treeItem(el);
+/**
+ * A changed file's row, for its actions: what happened, then its name, which previews it at head
+ * while it is upstream. Changed, it can be ticked, to update with the others ticked.
+ */
+function changedRow(el: HTMLElement, path: string, status: 'modified' | 'removed', ui: SourceUi): HTMLElement {
+	const item = treeItem(el);
+	const { inner } = item;
+	if (status === 'modified') tickBox(item, 'select', path, ui.selected.has(path) ? 'all' : 'none');
 	inner.createSpan({ cls: `markdown-remotes-status-${status}`, text: status === 'removed' ? 'gone upstream' : 'changed upstream' });
 	inner.appendText(' ');
 	if (status === 'modified') previewLink(inner, path, path);
@@ -234,10 +243,10 @@ function copyRow(el: HTMLElement, path: string): HTMLElement {
 /** One row per upstream file, then a row for its fork. */
 function forks(parent: HTMLElement, c: SourceCheck, ui: SourceUi): void {
 	if (!c.forks.length) return;
-	const el = section(parent, ui, 'forks', `Forks changed upstream (${c.forks.length})`);
+	const el = section(parent, ui, 'forks', `Forks changed upstream (${c.forks.length})`, updatablePaths(c.forks));
 	if (!el) return;
 	for (const f of c.forks) {
-		const inner = changedRow(el, f.path, f.status);
+		const inner = changedRow(el, f.path, f.status, ui);
 		if (f.status === 'modified') rowAction(inner, 'compare', f.path, 'Compare', 'Compare your fork with upstream');
 		else {
 			rowAction(inner, 'detach', f.path, 'Detach', 'Make the note no longer a fork');

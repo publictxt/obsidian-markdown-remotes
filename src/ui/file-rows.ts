@@ -149,9 +149,9 @@ export function previewLink(inner: HTMLElement, label: string, path: string): vo
 	inner.createEl('a', { text: label, attr: { ...actionAttrs('preview', path), 'aria-label': `Preview ${path}` } });
 }
 
-/** A tick box at the start of a row, for the file or folder `path`: ticked, half ticked or clear. */
-function tickBox(item: TreeItem, action: SelectFolder | 'select', path: string, state: Ticked): void {
-	const box = item.self.createEl('input', { type: 'checkbox', prepend: true, attr: { ...actionAttrs(action, path), 'aria-label': `Select ${path}` } });
+/** A tick box at the start of a row, for the file, folder or list `path`: ticked, half ticked or clear. */
+export function tickBox(item: TreeItem, action: SelectFolder | Extract<CheckAction, 'select' | 'select-section'>, path: string, state: Ticked, label = `Select ${path}`): void {
+	const box = item.self.createEl('input', { type: 'checkbox', prepend: true, attr: { ...actionAttrs(action, path), 'aria-label': label } });
 	box.checked = state === 'all';
 	box.indeterminate = state === 'some';
 }

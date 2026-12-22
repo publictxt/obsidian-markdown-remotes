@@ -37,9 +37,10 @@ followed, it says so and offers nothing.
 ## Update selected forks
 
 **Update selected forks (n)** in the check view's header: the ticked files with forks changed
-upstream and still at head (`selectedForks()`); n counts those. Gone ones keep **Detach** and
-**Keep**. A folder's tick never ticks a forked file, so each is one the user picked; the
-**Forked** filter narrows the lists to them.
+upstream and still at head (`selectedForks()`), whichever list they were ticked in; n counts
+those. Gone ones keep **Detach** and **Keep**. A folder's tick never ticks a forked file, so each
+is one the user picked: on its row, or with the tick box on **Forks changed upstream**, which
+ticks them all.
 
 The fork of each file (found now, else the check's), unless settled, is judged against its own
 `fork_blob`: not edited, it is overwritten as **Overwrite** does; edited, or can't tell, it is

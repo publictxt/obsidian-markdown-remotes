@@ -150,12 +150,13 @@ function upstream(plugin: MarkdownRemotesPlugin, source: MirrorSource, head: Hea
 	return { app, host: vaultHost(app, data), source, head, link: (path) => sourceLink(plugin.data, source, path), folder: mirrorFolderOf(data.communityFolder, source.folder, source.name), place: { kind: 'mirror', folders: pluginFolders(app, data) } };
 }
 
-/** Brings the last check in line with what updating each upstream file came to. Gives those not mirrored any more. */
-function settle(plugin: MarkdownRemotesPlugin, source: MirrorSource, results: readonly (readonly [path: string, r: MirrorsUpdated])[]): string[] {
+/** Brings the last check in line with what updating each upstream file came to. Gives those not mirrored any more, and those settled. */
+function settle(plugin: MarkdownRemotesPlugin, source: MirrorSource, results: readonly (readonly [path: string, r: MirrorsUpdated])[]): { gone: string[]; settled: string[] } {
 	const paths = (outcome: ReturnType<typeof updateOutcome>) => results.filter(([, r]) => updateOutcome(r) === outcome).map(([path]) => path);
 	const gone = paths('gone');
-	plugin.mirrorsNow(source.url, { settled: paths('settled'), drop: gone });
-	return gone;
+	const settled = paths('settled');
+	plugin.mirrorsNow(source.url, { settled, drop: gone });
+	return { gone, settled };
 }
 
 /**
@@ -197,11 +198,12 @@ export async function updateMirror(plugin: MarkdownRemotesPlugin, source: Mirror
 }
 
 /**
- * Updates every mirror the last check found changed upstream. The new versions are checked first,
- * and asked about once. Those edited, or that may have been, are left, and named; so are those the
- * user left out, which stay listed.
+ * Updates the mirrors of `changes`: every one the last check found changed upstream, or those
+ * ticked. The new versions are checked first, and asked about once. Those edited, or that may have
+ * been, are left, and named; so are those the user left out, which stay listed. Gives the upstream
+ * files no longer listed: settled, or not mirrored any more.
  */
-export async function updateMirrors(plugin: MarkdownRemotesPlugin, source: MirrorSource, head: Head, changes: readonly MirrorChange[]): Promise<void> {
+export async function updateMirrors(plugin: MarkdownRemotesPlugin, source: MirrorSource, head: Head, changes: readonly MirrorChange[]): Promise<string[]> {
 	try {
 		const up = upstream(plugin, source, head);
 		const written: { path: string; text: string }[] = [];
@@ -213,17 +215,20 @@ export async function updateMirrors(plugin: MarkdownRemotesPlugin, source: Mirro
 			return text === undefined ? [] : [{ path: c.path, text }];
 		});
 		const asked = await checkBeforeCopy(plugin.dialogs, 'Update', pages);
-		if (!asked) return;
+		if (!asked) return [];
 		const todo = versions.filter((c) => !asked.skip.has(c.path));
 		const results = await updateAll(up, todo, texts, new Set(), written);
 		const total = noneUpdated();
 		for (const [, r] of results) addUpdated(total, r);
-		const { text, left } = allUpdatedText(source.name, total, settle(plugin, source, results));
+		const { gone, settled } = settle(plugin, source, results);
+		const { text, left } = allUpdatedText(source.name, total, gone);
 		const att = await attachmentsOfUpdated(up, written);
 		const skipped = asked.skip.size ? `Not updated, as you chose: ${[...asked.skip].join(', ')}.` : null;
 		// With anything left over it stays until dismissed: it is the only record of it.
 		new Notice([text, skipped, ...attachmentsText(att)].filter((l) => l !== null).join('\n'), left || skipped || troubled(att) ? 0 : undefined);
+		return [...settled, ...gone];
 	} catch (e) {
 		new Notice(errorText(e));
+		return [];
 	}
 }

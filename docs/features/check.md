@@ -50,7 +50,8 @@ Under an open header, the error or "nothing new", then actions:
 - **Mark as seen**, when there is something to acknowledge.
 - **Browse all files** / **Hide all files**, always.
 - **Filter** / **Hide filter**, when there are files ([Filter](#filter)).
-- **Update mirrors (n)**, when mirrors changed.
+- **Update mirrors (n)**, when mirrors changed; **Update selected mirrors (n)** in its place
+  while any are ticked (`selectedMirrors()`). Each clears the ticks of the files it settles.
 - **Mirror selected (n)** / **Fork selected (n)**, when files are ticked.
 - **Update selected forks (n)**, when ticked files have forks changed upstream
   ([fork-update.md](fork-update.md#update-selected-forks)).
@@ -65,12 +66,13 @@ close the view.
   With followed tags ([tags.md](tags.md#followed-tags)), only the changes that match; the rest
   are under **Other changes (n)**, closed until opened, with folders of their own. Folded, not
   hidden: **Mark as seen** covers them too.
-- **Mirrors changed upstream**: a row per `mirror_path`, then each stale mirror. Changed: the
-  name previews the file at head, **Compare** (the mirror, [compare.md](compare.md)), **Update**.
-  Gone: **Remove**, **Fork**.
-- **Forks changed upstream**: a row per `fork_path`, then its fork. Changed: the name previews
-  the file at head, **Compare**. Gone: **Detach**,
-  **Keep**.
+- **Mirrors changed upstream**: a row per `mirror_path`, then each stale mirror. Changed: a tick
+  box, the name previews the file at head, **Compare** (the mirror, [compare.md](compare.md)),
+  **Update**. Gone: **Remove**, **Fork**.
+- **Forks changed upstream**: a row per `fork_path`, then its fork. Changed: a tick box, the name
+  previews the file at head, **Compare**. Gone: **Detach**, **Keep**.
+- Both headings have a tick box for every changed row in the list (`updatablePaths()`): ticked,
+  half or clear, as a folder's is.
 - **All files (n)**, while browsing: every file at head within `include`, seen or not: the way
   back after **Mark as seen**. Folders start closed. Browsing changes no state and stays on
   across checks.

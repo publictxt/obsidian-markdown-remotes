@@ -70,7 +70,7 @@ A notice line says how many were copied and updated; one left or failed makes it
 
 ## Update
 
-**Update** on a file, or **Update mirrors (n)**, overwrites with upstream at the head the check
+**Update** on a file, **Update mirrors (n)**, or **Update selected mirrors (n)** (those ticked), overwrites with upstream at the head the check
 saw and rewrites `mirror_*`, then copies its attachments. The new versions are checked first
 ([copy-safety.md](copy-safety.md)). **Compare** on the check view's row or the Preview view (**Compare mirror** when a fork's
 **Compare** is offered too) shows a version beside
@@ -79,7 +79,7 @@ since the check is updated where it is.
 
 A mirror isn't overwritten unasked (`mirrorState()`) when it is edited
 ([fork-update.md](fork-update.md)), or when that can't be told (its version can't be read).
-**Update** asks, saying which, and suggests forking; **Update mirrors** skips and names it. A note
+**Update** asks, saying which, and suggests forking; **Update mirrors** and **Update selected mirrors** skip and name it. A note
 that changes while it is being updated is left and reported. A file whose mirrors are all gone
 leaves the list.
 

@@ -2,7 +2,7 @@
 
 import { isCopyable } from '../copy/copy.ts';
 import type { Change } from '../remote/host.ts';
-import type { ForkChange, SourceCheck } from './check.ts';
+import type { ForkChange, MirrorChange, SourceCheck } from './check.ts';
 
 /**
  * Which folder tree in the check view: what's new; the other changes, which don't match the
@@ -62,13 +62,22 @@ export function selectedPaths(c: SourceCheck, selected: ReadonlySet<string>): st
 	return forkablePaths(c).filter((p) => selected.has(p));
 }
 
+/** The upstream files of `changes` still at head, whose copies can be updated: what a list's tick box stands for. */
+export function updatablePaths(changes: readonly (MirrorChange | ForkChange)[]): string[] {
+	return changes.filter((ch) => ch.blob !== null).map((ch) => ch.path);
+}
+
 /**
- * The ticked files whose forks changed upstream and can be updated: still at head, and listed.
- * Gone upstream ones are left to Detach and Keep.
+ * The ticked files whose forks changed upstream and can be updated: still at head. Gone upstream
+ * ones are left to Detach and Keep. A fork is listed whatever the filter, so none is hidden.
  */
 export function selectedForks(c: SourceCheck, selected: ReadonlySet<string>): ForkChange[] {
-	const listed = new Set(selectedPaths(c, selected));
-	return c.forks.filter((f) => f.blob !== null && listed.has(f.path));
+	return c.forks.filter((f) => f.blob !== null && selected.has(f.path));
+}
+
+/** The ticked files whose mirrors changed upstream and can be updated: still at head. */
+export function selectedMirrors(c: SourceCheck, selected: ReadonlySet<string>): MirrorChange[] {
+	return c.mirrors.filter((m) => m.blob !== null && selected.has(m.path));
 }
 
 /** How many of some files are ticked. */
