@@ -45,8 +45,8 @@ export interface SourceCheck {
 	/** Every upstream path the user mirrors, changed or not → its mirror note (the first by path). */
 	readonly mirrored: ReadonlyMap<string, string>;
 	readonly forks: readonly ForkChange[];
-	/** Every upstream path the user has a fork of, changed or not: the view marks those files. */
-	readonly forked: ReadonlySet<string>;
+	/** Every upstream path the user has a fork of, changed or not → its fork note (`theFork`): the view marks and opens it. */
+	readonly forked: ReadonlyMap<string, string>;
 	/** Every file at head within `include`, sorted: what "all files" lists, whatever was seen. */
 	readonly files: readonly string[];
 }
@@ -75,7 +75,8 @@ export async function checkSource(host: RemoteHost, source: Source & Remote, sta
 	const byPath = copiesByPath(forks, source);
 	const mine = mirrorsByPath(source, mirrors);
 	const mirrored = new Map([...mine].map(([path, notes]) => [path, notes[0]?.path ?? '']));
-	return { url: source.url, head, changes: inScope, reason, followed: null, mirrors: mirrorChanges(mine, files), mirrored, forks: forkChanges(byPath, files), forked: new Set(byPath.keys()), files: all };
+	const forked = new Map([...byPath].map(([path, notes]) => [path, theFork(notes)?.path ?? '']));
+	return { url: source.url, head, changes: inScope, reason, followed: null, mirrors: mirrorChanges(mine, files), mirrored, forks: forkChanges(byPath, files), forked, files: all };
 }
 
 /** This source's mirrors by the upstream file they are of, each list by vault path. */
@@ -149,21 +150,21 @@ export interface MirrorsNow {
 	drop?: readonly string[];
 	/** Upstream paths whose mirrors are what is at head. */
 	settled?: readonly string[];
-	/** Upstream paths just forked, at the check's head: forked now, and settled. */
-	forked?: readonly string[];
+	/** Upstream path → the fork just made of it, at the check's head: forked now, and settled. */
+	forked?: ReadonlyMap<string, string>;
 }
 
 /**
  * The check `c` in line with what was just done to its mirrors. The metadata cache lags a write,
  * so this isn't read from the vault.
  */
-export function withMirrors(c: SourceCheck, { add = new Map(), drop = [], settled = [], forked = [] }: MirrorsNow): SourceCheck {
+export function withMirrors(c: SourceCheck, { add = new Map(), drop = [], settled = [], forked = new Map() }: MirrorsNow): SourceCheck {
 	const mirrored = new Map([...c.mirrored, ...add]);
 	for (const path of drop) mirrored.delete(path);
 	const off = new Set([...drop, ...settled]);
 	const next = { ...c, mirrored, mirrors: c.mirrors.filter((m) => !off.has(m.path)) };
-	if (!forked.length) return next;
-	return { ...next, forked: new Set([...c.forked, ...forked]), forks: c.forks.filter((f) => !forked.includes(f.path)) };
+	if (!forked.size) return next;
+	return { ...next, forked: new Map([...c.forked, ...forked]), forks: c.forks.filter((f) => !forked.has(f.path)) };
 }
 
 /**

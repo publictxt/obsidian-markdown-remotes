@@ -34,6 +34,8 @@ export function listed(c: SourceCheck, list: FileList): ListedFiles {
 
 /** What a mirrored file's row says, where one not mirrored offers "Mirror". Lower case, as "forked" is. */
 const MIRRORED: string = 'mirrored';
+/** What a forked file's row says, linking to the fork. */
+const FORKED: string = 'forked';
 
 type ToggleFolder = Extract<CheckAction, 'toggle-folder' | 'toggle-other-folder' | 'toggle-all-folder'>;
 type SelectFolder = Extract<CheckAction, 'select-folder' | 'select-other-folder' | 'select-all-folder'>;
@@ -132,9 +134,13 @@ function fileRow(parent: HTMLElement, label: string, file: RemoteFile, d: Drawin
 		if (d.staleMirrors.has(file.path)) mirrorActions(inner, file.path, both);
 		rowAction(inner, 'unmirror', file.path, 'Stop', 'Stop mirroring: the mirror goes to the trash');
 	}
-	// Already forked: say so, and offer the compare when a copy hasn't seen this version.
+	// Already forked: say so, as a link to the fork, and offer the compare when it hasn't seen this version.
+	const fork = c.forked.get(file.path);
+	if (fork) {
+		inner.appendText(' ');
+		inner.createEl('a', { cls: 'markdown-remotes-quiet', text: FORKED, attr: { 'data-open': fork, 'aria-label': `Open ${fork}` } });
+	}
 	if (compareFork) rowAction(inner, 'compare', file.path, both ? 'Compare fork' : 'Compare', 'Compare your fork with upstream');
-	else if (c.forked.has(file.path)) inner.createSpan({ cls: 'markdown-remotes-quiet', text: ' forked' });
 	rowAction(inner, 'fork', file.path, 'Fork', mirror === undefined ? `Fork ${file.path} into your notes` : 'Move the mirror into your notes, as your fork');
 }
 

@@ -123,7 +123,7 @@ export async function startFork(plugin: MarkdownRemotesPlugin, from: CopySource,
 				return errorText(e);
 			}
 			// The mirrors forked are mirrors no more, and the files are forked: the last check in line.
-			plugin.mirrorsNow(from.url, { drop: moved, forked: forked.map((f) => f.path) });
+			plugin.mirrorsNow(from.url, { drop: moved, forked: new Map(forked.map((f) => [f.path, f.to])) });
 			const notReplaced = await replaceEarlier(forked);
 			done?.();
 			const att = await forkAttachments(app, host, from, files, mirrorFolderOf(data.communityFolder, from.folder, from.name), forked, place);

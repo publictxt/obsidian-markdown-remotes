@@ -83,8 +83,8 @@ that previews the file ([preview.md](preview.md)), and:
 | Not mirrored | **Mirror**, **Fork** |
 | Mirrored | "mirrored" (opens it), **Stop**, **Fork** (moves the mirror) |
 | Mirror behind | Also **Compare** and **Update**, as in **Mirrors changed upstream** |
+| Forked | Also "forked" (opens the fork) |
 | Forked, unsettled | Also **Compare** |
-| Forked, settled | Also "forked" |
 | Up to date | Faded, "up to date" after the name; the rest as above. The list's heading counts them: "What's new (5, 2 up to date)". A closed source's **New** and **Other** leave them out. |
 
 When both comparisons are available on a row, the links read **Compare mirror** and **Compare fork**.

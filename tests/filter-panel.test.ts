@@ -18,7 +18,7 @@ const check: SourceCheck = {
 	mirrors: [],
 	mirrored: new Map(),
 	forks: [],
-	forked: new Set(),
+	forked: new Map(),
 	files: [...Object.keys(PAGES), 'pic.png'].sort(),
 };
 const ready: TagsState = { state: 'ready', unread: 0, pages: new Map(Object.entries(PAGES).map(([p, t]) => [p, matchTags(t)])) };
@@ -122,7 +122,7 @@ test('a followed combo sets the filter to it, and selected again clears it', () 
 	assert.equal(filtering({ ...ui, open: true }), false);
 });
 
-const copied: SourceCheck = { ...check, mirrored: new Map([['w/a.md', 'm/a.md']]), forked: new Set(['n/c.md', 'w/b.md']) };
+const copied: SourceCheck = { ...check, mirrored: new Map([['w/a.md', 'm/a.md']]), forked: new Map([['n/c.md', 'f/c.md'], ['w/b.md', 'f/b.md']]) };
 const showing = (copies: string, tag?: string) => {
 	const ui = tag === undefined ? newFilterUi() : on(tag);
 	if (tag === undefined) filterAction(ui, 'filter', undefined);
