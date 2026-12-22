@@ -6,7 +6,7 @@ import type MarkdownRemotesPlugin from '../main.ts';
 import type { SourceCheck } from '../core/check/check.ts';
 import type { SourceResult } from '../vault/check/check.ts';
 import { FOLLOWS_FOLDER } from '../core/sources/follow-note.ts';
-import { forkableUnder, selectedForks, selectedPaths, toggleAll, type FileList } from '../core/check/selection.ts';
+import { forkableUnder, selectedForks, selectedMirrors, selectedPaths, toggleAll, updatablePaths, type FileList } from '../core/check/selection.ts';
 import type { CopySource } from '../core/copy/copy.ts';
 import { startFork } from '../vault/fork/fork.ts';
 import { updateForks } from '../vault/fork/update.ts';
@@ -158,7 +158,8 @@ export class CheckView extends ItemView {
 				if (path) this.compareMirror(url, path);
 				break;
 			case 'update-mirrors':
-				this.updateMirrors(url);
+			case 'update-selected-mirrors':
+				this.updateMirrors(url, action === 'update-selected-mirrors');
 				break;
 			case 'update-forks':
 				this.updateForks(url);
@@ -182,6 +183,11 @@ export class CheckView extends ItemView {
 			case 'select-all-folder':
 				if (path) this.selectFolder(url, path, folderList(action));
 				break;
+			case 'select-section': {
+				const c = this.result(url)?.check;
+				if (c && (path === 'mirrors' || path === 'forks')) this.select(url, updatablePaths(c[path]));
+				break;
+			}
 			case 'toggle-section': {
 				if (path !== 'new' && path !== 'other' && path !== 'mirrors' && path !== 'forks' && path !== 'all') break;
 				const { sections } = this.uiOf(url);
@@ -335,9 +341,16 @@ export class CheckView extends ItemView {
 		if (c && change) void compareChange(this.app, c.url, c.head, change, change.notes[0]?.path);
 	}
 
-	private updateMirrors(url: string): void {
+	/** Updates every mirror changed upstream, or only the ticked ones; clears the ticks of the files no longer listed. */
+	private updateMirrors(url: string, ticked: boolean): void {
 		const r = this.result(url);
-		if (r?.check) void updateMirrors(this.plugin, r.follow, r.check.head, r.check.mirrors);
+		if (!r?.check) return;
+		const { selected } = this.uiOf(url);
+		const changes = ticked ? selectedMirrors(r.check, selected) : r.check.mirrors;
+		void updateMirrors(this.plugin, r.follow, r.check.head, changes).then((done) => {
+			for (const path of done) selected.delete(path);
+			this.render();
+		});
 	}
 
 	/** Updates the ticked files' forks that aren't edited; clears the ticks of the files that are settled. */
