@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clearForkMeta, forkMetaProps, readForkMeta, readMirrorMeta, setForkSeen, setReplaced, writeForkMeta, type ForkMeta } from '../src/core/sources/fork-meta.ts';
+import { sourceLink } from '../src/core/copy/source-link.ts';
+import { DEFAULT_DATA } from '../src/settings.ts';
+import { clearForkMeta, forkMetaProps, readForkMeta, readMirrorMeta, setForkSeen, setReplaced, writeForkMeta, writeMirrorMeta, type ForkMeta } from '../src/core/sources/fork-meta.ts';
 
 const B = '0123456789abcdef0123456789abcdef01234567';
 const meta: ForkMeta = {
@@ -87,6 +89,30 @@ test('fork_replaced: a replaced note is no fork, nor a mirror; writing or cleari
 	writeForkMeta(front, meta);
 	assert.deepEqual(readForkMeta(front), meta);
 	setReplaced(front, '[[x (up-01)]]');
+	clearForkMeta(front);
+	assert.deepEqual(front, { title: 'T' });
+});
+
+test('source links encode the other vault and page without exposing the parent directory', () => {
+	const data = { ...DEFAULT_DATA, localPaths: { notes: 'C:/private/My & Notes' }, sourceLinks: { notes: true } };
+	const remote = { name: 'notes', url: 'local:notes' };
+	assert.equal(sourceLink(data, remote, 'wiki/é #1%.md'), 'obsidian://open?vault=My%20%26%20Notes&file=wiki%2F%C3%A9%20%231%25.md');
+	assert.equal(sourceLink({ ...data, sourceLinks: {} }, remote, meta.path), null);
+	assert.equal(sourceLink({ ...data, localPaths: {} }, remote, meta.path), null);
+});
+
+test('source links follow the copy kind, clear on rewrite without a folder and detach', () => {
+	const front: Record<string, unknown> = { title: 'T' };
+	const link = 'obsidian://open?vault=Notes&file=wiki%2Fx.md';
+	writeMirrorMeta(front, meta, link);
+	assert.equal(front.mirror_source, link);
+	writeForkMeta(front, meta, link);
+	assert.equal(front.mirror_source, undefined);
+	assert.equal(front.fork_source, link);
+	assert.deepEqual(readForkMeta(front), meta);
+	writeForkMeta(front, meta);
+	assert.equal(front.fork_source, undefined);
+	writeForkMeta(front, meta, link);
 	clearForkMeta(front);
 	assert.deepEqual(front, { title: 'T' });
 });

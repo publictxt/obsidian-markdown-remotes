@@ -57,7 +57,15 @@ export class SourceModal extends Modal {
 		new Setting(contentEl)
 			.setName('Local path')
 			.setDesc(`${pathDesc} Kept in the plugin's settings, never in the note.`)
-			.addText((t) => t.setValue(this.form.path).onChange((v) => (this.form.path = v)));
+			.addText((t) => t.setValue(this.form.path).onChange((v) => {
+				this.form.path = v;
+				linkSetting.settingEl.toggle(!!v.trim());
+			}));
+		const linkSetting = new Setting(contentEl)
+			.setName('Link to local vault')
+			.setDesc('Add a link to the original file when creating or updating mirrors and forks. The local folder must be a vault. Its name appears in the link.')
+			.addToggle((t) => t.setValue(this.form.linkToVault).onChange((v) => (this.form.linkToVault = v)));
+		linkSetting.settingEl.toggle(!!this.form.path.trim());
 		new Setting(contentEl)
 			.setName('Branch')
 			.setDesc('Empty: the remote\'s default branch.')

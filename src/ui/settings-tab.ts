@@ -80,7 +80,7 @@ export class MarkdownRemotesSettingTab extends PluginSettingTab {
 					.setIcon('pencil')
 					.setTooltip(local && !folder ? 'Set its local path' : 'Edit')
 					.onClick(() => {
-						new SourceModal(this.app, (form) => this.edit(f, form), sourceToForm(f, folder), local).open();
+						new SourceModal(this.app, (form) => this.edit(f, form), sourceToForm(f, folder, this.plugin.data.sourceLinks[f.name] === true), local).open();
 					}),
 			)
 			.addExtraButton((b) =>
@@ -111,7 +111,7 @@ export class MarkdownRemotesSettingTab extends PluginSettingTab {
 		new ConfirmModal(this.app, 'Remove source', message, 'Move to trash', async () => {
 			try {
 				await trashFollow(this.app, path);
-				if (name !== undefined && name in this.plugin.data.localPaths) await this.setLocalPath(name, null);
+				if (name !== undefined && name in this.plugin.data.localPaths) await this.setLocalOptions(name, null);
 			} catch (e) {
 				new Notice(errorText(e));
 			}
@@ -133,7 +133,7 @@ export class MarkdownRemotesSettingTab extends PluginSettingTab {
 		}
 		// The folder first: the tab redraws when the new note is seen, and should show it.
 		return this.write(async () => {
-			if (r.localPath !== null) await this.setLocalPath(r.name, r.localPath);
+			if (r.localPath !== null) await this.setLocalOptions(r.name, r.localPath, form.linkToVault);
 			await createFollow(this.app, r.source, r.name);
 		});
 	}
@@ -148,20 +148,23 @@ export class MarkdownRemotesSettingTab extends PluginSettingTab {
 			if (problem !== null) return problem;
 		}
 		return this.write(async () => {
-			if (folderChanged) await this.setLocalPath(f.name, r.localPath);
+			if (folderChanged || form.linkToVault !== (this.plugin.data.sourceLinks[f.name] === true)) {
+				await this.setLocalOptions(f.name, r.localPath, form.linkToVault);
+			}
 			await updateFollow(this.app, f.path, r.source);
 		});
 	}
 
 	/**
 	 * Sets (or, `null`, forgets) the folder of the source `name` on this computer. A forgotten
-	 * folder's `checkFrom` goes with it (`normalizeData`).
+	 * folder's `checkFrom` and link preference go with it (`normalizeData`).
 	 */
-	private async setLocalPath(name: string, path: string | null): Promise<void> {
+	private async setLocalOptions(name: string, path: string | null, linkToVault = false): Promise<void> {
 		const localPaths = { ...this.plugin.data.localPaths };
 		if (path === null) delete localPaths[name];
 		else localPaths[name] = path;
-		await this.plugin.save({ ...this.plugin.data, localPaths });
+		const sourceLinks = { ...this.plugin.data.sourceLinks, [name]: linkToVault };
+		await this.plugin.save({ ...this.plugin.data, localPaths, sourceLinks });
 	}
 
 	/**

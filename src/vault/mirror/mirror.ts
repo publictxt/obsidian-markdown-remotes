@@ -2,6 +2,7 @@
 // of mirror.ts.
 
 import { App, normalizePath, Notice, type TFile } from 'obsidian';
+import { sourceLink } from '../../core/copy/source-link.ts';
 import type MarkdownRemotesPlugin from '../../main.ts';
 import { attachmentsText, noAttachments, troubled } from '../../core/copy/attachments.ts';
 import { copiesOf, firstByPath, inPathOrder, isCopyable, isFrom, type CopySource, type Remote } from '../../core/copy/copy.ts';
@@ -71,7 +72,7 @@ export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySourc
 			if (asked.skip.has(p.path)) continue;
 			try {
 				const meta = newMirrorMeta(from, p.path, head, p.blob, new Date());
-				const file = await writeWithProvenance(app, place, normalizePath(p.to), p.text, (front) => writeMirrorMeta(front, meta));
+				const file = await writeWithProvenance(app, place, normalizePath(p.to), p.text, (front) => writeMirrorMeta(front, meta, sourceLink(plugin.data, from, p.path)));
 				written.set(p.path, file.path);
 				notes.push({ path: p.path, text: p.text });
 			} catch (e) {

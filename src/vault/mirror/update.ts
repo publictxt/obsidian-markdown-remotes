@@ -3,6 +3,7 @@
 
 import { pluginFolders, type CopyPlace } from '../copy/place.ts';
 import { App, Notice, type TFile } from 'obsidian';
+import { sourceLink } from '../../core/copy/source-link.ts';
 import type MarkdownRemotesPlugin from '../../main.ts';
 import type { MirrorChange } from '../../core/check/check.ts';
 import { attachmentsText, noAttachments, troubled, type AttachmentsCopied } from '../../core/copy/attachments.ts';
@@ -24,6 +25,7 @@ interface Upstream {
 	app: App;
 	host: RemoteHost;
 	source: MirrorSource;
+	link: (path: string) => string | null;
 	head: Head;
 	/** The source's mirror folder, where attachments go. */
 	folder: string;
@@ -116,7 +118,7 @@ async function updateNotes(up: Upstream, read: MirrorsRead, texts: ReadonlyMap<s
 				continue;
 			}
 			const next = updatedMirrorMeta(mirror.meta, up.head, change.blob, new Date());
-			await overwriteWithProvenance(up.app, mirror.file, mirror.text, text, (front) => writeMirrorMeta(front, next));
+			await overwriteWithProvenance(up.app, mirror.file, mirror.text, text, (front) => writeMirrorMeta(front, next, up.link(next.path)));
 			out.updated.push(path);
 		} catch (e) {
 			out.failed.push(`${path}: ${errorText(e)}`);
@@ -145,7 +147,7 @@ async function updateAll(up: Upstream, changes: readonly NewVersion[], texts: Re
 /** What `source`'s mirrors are updated from: its head, as the last check saw it. */
 function upstream(plugin: MarkdownRemotesPlugin, source: MirrorSource, head: Head): Upstream {
 	const { app, data } = plugin;
-	return { app, host: vaultHost(app, data), source, head, folder: mirrorFolderOf(data.communityFolder, source.folder, source.name), place: { kind: 'mirror', folders: pluginFolders(app, data) } };
+	return { app, host: vaultHost(app, data), source, head, link: (path) => sourceLink(plugin.data, source, path), folder: mirrorFolderOf(data.communityFolder, source.folder, source.name), place: { kind: 'mirror', folders: pluginFolders(app, data) } };
 }
 
 /** Brings the last check in line with what updating each upstream file came to. Gives those not mirrored any more. */

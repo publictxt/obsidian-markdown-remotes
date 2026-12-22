@@ -11,6 +11,7 @@ Flat front matter keys, so Properties can show them. Upstream front matter is ke
 |---|---|
 | `fork_remote` | The source's remote name |
 | `fork_repo` | Canonical repo URL; hosted sources only |
+| `fork_source` | [Obsidian link to the local file](local.md#links-to-local-pages), when **Link to local vault** is on |
 | `fork_path` | Repo-relative path forked |
 | `fork_branch` | Branch forked from |
 | `fork_commit` | Head commit at fork time |

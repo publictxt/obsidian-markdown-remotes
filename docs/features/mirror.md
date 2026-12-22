@@ -5,7 +5,7 @@ in place. Not for editing: updates overwrite it.
 
 ## Provenance
 
-`mirror_remote`, `mirror_repo`, `mirror_path`, `mirror_branch`, `mirror_commit`, `mirror_blob`,
+`mirror_remote`, `mirror_repo`, `mirror_source`, `mirror_path`, `mirror_branch`, `mirror_commit`, `mirror_blob`,
 `mirror_date`: as their `fork_*` namesakes ([fork.md](fork.md)), for the version held. No
 `mirror_seen`: an update overwrites.
 

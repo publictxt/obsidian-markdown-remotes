@@ -4,6 +4,7 @@
 
 import { pluginFolders } from '../copy/place.ts';
 import { App, Notice, type TFile } from 'obsidian';
+import { sourceLink } from '../../core/copy/source-link.ts';
 import type MarkdownRemotesPlugin from '../../main.ts';
 import { isSettled, theFork, type ForkChange } from '../../core/check/check.ts';
 import { copiesOf, isFrom } from '../../core/copy/copy.ts';
@@ -37,7 +38,7 @@ export async function overwrite(plugin: MarkdownRemotesPlugin, c: Compare, info:
 	// Wrapped for review, it stays wrapped.
 	const wrapped = isWrapped(before);
 	await overwriteWithProvenance(app, file, before, wrapped ? wrap(info.text) : info.text, (front) => {
-		writeForkMeta(front, updatedMeta(meta, c, c.blob, new Date()));
+		writeForkMeta(front, updatedMeta(meta, c, c.blob, new Date()), sourceLink(plugin.data, info.follow, c.path));
 		setReview(front, wrapped);
 	});
 	plugin.forkSettled(c.source, c.path);
@@ -51,7 +52,7 @@ export async function writeAlongside(plugin: MarkdownRemotesPlugin, c: Compare, 
 	const path = alongsidePath(c.note, (p) => app.vault.getAbstractFileByPath(p) !== null);
 	// Beside a copy wrapped for review, wrapped too.
 	const wrapped = isWrapped((await forkOf(app, c)).text);
-	const file = await writeFork(app, { kind: 'fork', folders: pluginFolders(app, data) }, path, info.text, newForkMeta(info.follow, c.path, c, c.blob, new Date()), wrapped);
+	const file = await writeFork(app, { kind: 'fork', folders: pluginFolders(app, data) }, path, info.text, newForkMeta(info.follow, c.path, c, c.blob, new Date()), sourceLink(plugin.data, info.follow, c.path), wrapped);
 	await markReplaced(app, [c.note], file);
 	plugin.forkSettled(c.source, c.path);
 	new Notice(`Wrote upstream to ${file.path}.`);
@@ -113,7 +114,7 @@ export async function updateForks(plugin: MarkdownRemotesPlugin, source: Follow,
 		if (!asked) return settled;
 		skipped.push(...asked.skip);
 		for (const change of todo.filter((c) => !asked.skip.has(c.path))) {
-			const r = await updateFork(app, source, head, change, forkNow(change).path, texts, written);
+			const r = await updateFork(app, source, head, change, forkNow(change).path, texts, written, sourceLink(plugin.data, source, change.path));
 			if (forksSettled(r)) {
 				plugin.forkSettled(source.url, change.path);
 				settled.push(change.path);
@@ -135,7 +136,7 @@ export async function updateForks(plugin: MarkdownRemotesPlugin, source: Follow,
 }
 
 /** Updates the fork of one file, the note `note`, judged against the version it was forked from. Adds it to `written` if overwritten. */
-async function updateFork(app: App, source: Follow, head: Head, change: ForkChange & { blob: string }, note: string, texts: ReadonlyMap<string, string>, written: TFile[]): Promise<ForksUpdated> {
+async function updateFork(app: App, source: Follow, head: Head, change: ForkChange & { blob: string }, note: string, texts: ReadonlyMap<string, string>, written: TFile[], link: string | null): Promise<ForksUpdated> {
 	const out = noForksUpdated();
 	try {
 		const file = app.vault.getFileByPath(note);
@@ -153,7 +154,7 @@ async function updateFork(app: App, source: Follow, head: Head, change: ForkChan
 		else {
 			const wrapped = isWrapped(before);
 			await overwriteWithProvenance(app, file, before, wrapped ? wrap(upstream) : upstream, (front) => {
-				writeForkMeta(front, updatedMeta(meta, head, change.blob, new Date()));
+				writeForkMeta(front, updatedMeta(meta, head, change.blob, new Date()), link);
 				setReview(front, wrapped);
 			});
 			out.updated.push(note);
