@@ -107,8 +107,10 @@ test('withMirrors: a check in line with what was done to its mirrors, itself unc
 test('withMirrors: files just forked are forked, and off the forks changed upstream', async () => {
 	const fork = (path: string, fp: string): Fork => ({ path, meta: { remote: null, repo: URL_, path: fp, blob: sha('0'), branch: null, commit: null, date: null, seen: null } });
 	const c = await checkSource(fakeHost({ 'a.md': sha('1'), 'b.md': sha('2') }), source(), state({ seenCommit: HEAD.commit }), [fork('f/a.md', 'a.md')]);
-	const next = withMirrors(c, { forked: ['a.md', 'b.md'] });
-	assert.deepEqual([...next.forked].sort(), ['a.md', 'b.md']);
+	assert.deepEqual([...c.forked], [['a.md', 'f/a.md']]);
+	const next = withMirrors(c, { forked: new Map([['a.md', 'n/a.md'], ['b.md', 'n/b.md']]) });
+	// The new fork replaces the earlier one, so the link goes to it.
+	assert.deepEqual([...next.forked].sort(), [['a.md', 'n/a.md'], ['b.md', 'n/b.md']]);
 	assert.deepEqual(next.forks, []);
 	assert.deepEqual([c.forked.size, c.forks.length], [1, 1]);
 });
@@ -126,7 +128,7 @@ test('isUpToDate: a change still upstream, with copies, none behind head', async
 	// both.md: its mirror is at head, its fork isn't settled. gone.md: removed is never up to date.
 	assert.deepEqual(up, ['mirrored.md', 'forked.md']);
 	// Updating the stale mirror, or forking, makes it up to date at once.
-	const after = withMirrors(c, { settled: ['stale.md'], forked: ['none.md'] });
+	const after = withMirrors(c, { settled: ['stale.md'], forked: new Map([['none.md', 'f/none.md']]) });
 	assert.deepEqual(after.changes.filter((ch) => isUpToDate(after, ch)).map((ch) => ch.path), ['mirrored.md', 'stale.md', 'forked.md', 'none.md']);
 });
 
@@ -184,9 +186,9 @@ test('forks: one row per upstream file, for its fork; copies made by hand: the l
 	// The latest settled, the file isn't listed: an older copy doesn't count.
 	const settled = await checkSource(host, source(), st, [older, { ...newer, meta: { ...newer.meta, blob: sha('1') } }]);
 	assert.deepEqual(settled.forks, []);
-	// Forked paths are kept either way, for the view to mark.
-	assert.deepEqual([...listed.forked].sort(), ['a.md', 'b.md']);
-	assert.deepEqual([...settled.forked], ['a.md']);
+	// Forked paths are kept either way, for the view to mark, each with the latest copy to open.
+	assert.deepEqual([...listed.forked].sort(), [['a.md', 'a copy.md'], ['b.md', 'b.md']]);
+	assert.deepEqual([...settled.forked], [['a.md', 'a copy.md']]);
 });
 
 test('forks: gone upstream is quiet once kept, and listed again when the file is back and differs', async () => {
