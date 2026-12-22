@@ -55,7 +55,9 @@ Under an open header, the error or "nothing new", then actions:
 - **Update selected forks (n)**, when ticked files have forks changed upstream
   ([fork-update.md](fork-update.md#update-selected-forks)).
 
-Then lists:
+Select a list heading to collapse or expand it. Counts stay visible. Each list starts open
+except **Other changes**. The view remembers each choice per source across checks until you
+close the view.
 
 - **What's new**: a folder tree, folders first with file counts, then files with status. A
   folder holding only one folder is joined (`wiki/cs/se`). Folders start open, or closed when

@@ -64,8 +64,9 @@ export function renderSource(parent: HTMLElement, r: SourceResult, ui: SourceUi,
 	actions(el, c, ui, shown);
 	if (c.files.length) renderFilter(el, ui.filter, c, tags, r.follow.followTags);
 	changes(el, { ...d, c: shown }, c, found);
-	mirrors(el, c);
-	forks(el, c);
+	otherChanges(el, { ...d, c: shown }, c, found);
+	mirrors(el, c, ui);
+	forks(el, c, ui);
 	allFiles(el, { ...d, c: shown }, c.files.length, found);
 }
 
@@ -149,50 +150,58 @@ function counted(n: number, total: number, found: boolean): string {
 	return found ? `${n} of ${total}` : String(total);
 }
 
+function section(parent: HTMLElement, ui: SourceUi, key: keyof SourceUi['sections'], title: string): HTMLElement | null {
+	const item = treeItem(parent, ui.sections[key]);
+	setAction(item.self, 'toggle-section', key);
+	item.self.addClass('markdown-remotes-section');
+	item.inner.setText(title);
+	return item.children;
+}
+
 /**
  * What changed, those the tag filter lets through (`all`: the check without it). With followed
  * tags, those that match, then the others, folded.
  */
-function changes(el: HTMLElement, d: Drawing, all: SourceCheck, found: boolean): void {
+function changes(parent: HTMLElement, d: Drawing, all: SourceCheck, found: boolean): void {
 	const { c } = d;
 	if (!all.changes.length) return;
 	const [n, total] = [changesIn(c, 'new').length, changesIn(all, 'new').length];
-	el.createEl('h5', { text: `What's new (${counted(n, total, found)}${upToDateText(c, changesIn(c, 'new'))})` });
+	const el = section(parent, d.ui, 'new', `What's new (${counted(n, total, found)}${upToDateText(c, changesIn(c, 'new'))})`);
+	if (!el) return;
 	if (d.reason) el.createEl('p', { cls: 'markdown-remotes-quiet', text: d.reason });
 	if (!total) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'Nothing new with your followed tags.' });
 	else if (found && !n) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'No pages match.' });
 	folderRows(el, listed(c, 'new').tree, d, 'new');
-	otherChanges(el, d, all, found);
 }
 
 /** The changes that don't match the followed tags, folded: **Mark as seen** covers them too. */
 function otherChanges(el: HTMLElement, d: Drawing, all: SourceCheck, found: boolean): void {
 	const total = changesIn(all, 'other').length;
 	if (!total) return;
-	const item = treeItem(el, d.ui.others);
-	setAction(item.self, 'toggle-others');
 	const shown = changesIn(d.c, 'other');
-	item.inner.setText(`Other changes (${counted(shown.length, total, found)}${upToDateText(d.c, shown)})`);
-	if (item.children) folderRows(item.children, listed(d.c, 'other').tree, d, 'other');
+	const body = section(el, d.ui, 'other', `Other changes (${counted(shown.length, total, found)}${upToDateText(d.c, shown)})`);
+	if (body) folderRows(body, listed(d.c, 'other').tree, d, 'other');
 }
 
 /**
  * Every file at head, as a tree, when the user asked for it: to fork what was seen long ago. Those
  * the tag filter lets through, when one is set; `total` is how many there are without it.
  */
-function allFiles(el: HTMLElement, d: Drawing, total: number, found: boolean): void {
+function allFiles(parent: HTMLElement, d: Drawing, total: number, found: boolean): void {
 	const { c, ui } = d;
 	if (!ui.browse) return;
-	el.createEl('h5', { text: `All files (${counted(c.files.length, total, found)})` });
+	const el = section(parent, ui, 'all', `All files (${counted(c.files.length, total, found)})`);
+	if (!el) return;
 	if (!total) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'No files at head.' });
 	else if (found && !c.files.length) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'No pages match.' });
 	folderRows(el, listed(c, 'all').tree, d, 'all');
 }
 
 /** One row per upstream file whose mirror isn't what is at head, then a row per mirror note. */
-function mirrors(el: HTMLElement, c: SourceCheck): void {
+function mirrors(parent: HTMLElement, c: SourceCheck, ui: SourceUi): void {
 	if (!c.mirrors.length) return;
-	el.createEl('h5', { text: `Mirrors changed upstream (${c.mirrors.length})` });
+	const el = section(parent, ui, 'mirrors', `Mirrors changed upstream (${c.mirrors.length})`);
+	if (!el) return;
 	for (const m of c.mirrors) {
 		const inner = changedRow(el, m.path, m.status);
 		if (m.status === 'modified') mirrorActions(inner, m.path);
@@ -223,9 +232,10 @@ function copyRow(el: HTMLElement, path: string): HTMLElement {
 }
 
 /** One row per upstream file, then a row for its fork. */
-function forks(el: HTMLElement, c: SourceCheck): void {
+function forks(parent: HTMLElement, c: SourceCheck, ui: SourceUi): void {
 	if (!c.forks.length) return;
-	el.createEl('h5', { text: `Forks changed upstream (${c.forks.length})` });
+	const el = section(parent, ui, 'forks', `Forks changed upstream (${c.forks.length})`);
+	if (!el) return;
 	for (const f of c.forks) {
 		const inner = changedRow(el, f.path, f.status);
 		if (f.status === 'modified') rowAction(inner, 'compare', f.path, 'Compare', 'Compare your fork with upstream');

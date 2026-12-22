@@ -103,7 +103,15 @@ test('folders are kept per list: one in what\'s new and other changes opens and 
 	ui.folders.other.set('w', false);
 	assert.equal(folderOpen(check, ui, 'w', 'new'), true);
 	assert.equal(folderOpen(check, ui, 'w', 'other'), false);
-	assert.equal(ui.others, false);
+	});
+
+test('sections start open except other changes and are independent per source', () => {
+	const ui = newSourceUi();
+	assert.deepEqual(ui.sections, { new: true, other: false, mirrors: true, forks: true, all: true });
+	ui.sections.new = false;
+	ui.sections.other = true;
+	assert.equal(ui.sections.mirrors, true);
+	assert.deepEqual(newSourceUi().sections, { new: true, other: false, mirrors: true, forks: true, all: true });
 });
 
 test('a followed combo sets the filter to it, and selected again clears it', () => {

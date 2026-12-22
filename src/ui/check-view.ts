@@ -182,10 +182,13 @@ export class CheckView extends ItemView {
 			case 'select-all-folder':
 				if (path) this.selectFolder(url, path, folderList(action));
 				break;
-			case 'toggle-others':
-				this.uiOf(url).others = !this.uiOf(url).others;
+			case 'toggle-section': {
+				if (path !== 'new' && path !== 'other' && path !== 'mirrors' && path !== 'forks' && path !== 'all') break;
+				const { sections } = this.uiOf(url);
+				sections[path] = !sections[path];
 				this.render();
 				break;
+			}
 			case 'browse':
 				this.toggleBrowse(url);
 				break;
