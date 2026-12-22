@@ -12,6 +12,7 @@
 | `clonesFolder` | `.clones` | Holds the clones; never empty |
 | `gitPath` | `git` | The git executable, for when Obsidian lacks the shell's PATH (macOS from Finder) |
 | `localPaths` | `{}` | Remote name → absolute folder: a local source's, or a hosted source's local copy. Never in a note |
+| `sourceLinks` | `{}` | Remote names with **Link to local vault** enabled. Only kept for sources with a local path. |
 | `checkFrom` | `{}` | Remote name → `local` / `remote` for a hosted source with a local copy. Absent: `local`. Kept only for names in `localPaths` |
 | `diffLayout` | `inline` | How the Upstream view lays out **Changes**: `inline` or `split` (**Side by side**), as last chosen there |
 | `state` | `{}` | Source key → cache (below) |

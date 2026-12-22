@@ -15,6 +15,7 @@ export interface SourceForm {
 	url: string;
 	/** A folder on this computer: a local source's, or a hosted source's local copy (empty: none). */
 	path: string;
+	linkToVault: boolean;
 	branch: string;
 	include: string;
 	/** A tag combo per line, as in `follow_tags`. */
@@ -26,7 +27,7 @@ export interface SourceForm {
 	listForks: '' | 'on' | 'off';
 }
 
-export const EMPTY_FORM: SourceForm = { name: '', url: '', path: '', branch: '', include: '', followTags: '', folder: '', listMirrors: '', listForks: '' };
+export const EMPTY_FORM: SourceForm = { name: '', url: '', path: '', linkToVault: false, branch: '', include: '', followTags: '', folder: '', listMirrors: '', listForks: '' };
 
 /** A source to write, its remote name, and its folder on this computer: a local source's, or a hosted source's local copy (`null`: none). */
 export type Checked = { ok: true; source: Source; name: string; localPath: string | null } | { ok: false; error: string };
@@ -41,11 +42,12 @@ const URL_AS_PATH = 'Local path: that\'s a repo URL. Enter it as the repo URL.';
 const NOT_A_FOLDER = 'Mirror folder: enter a vault folder, like notes/mirrors.';
 
 /** A follow as form text, for editing. `localPath`: its folder on this computer, if set. */
-export function sourceToForm(f: Follow, localPath: string | null): SourceForm {
+export function sourceToForm(f: Follow, localPath: string | null, linkToVault = false): SourceForm {
 	return {
 		name: f.name,
 		url: isLocalRepo(f.url) ? '' : f.url,
 		path: localPath ?? '',
+		linkToVault,
 		branch: f.branch ?? '',
 		include: f.include.join('\n'),
 		followTags: f.followTags.map(comboText).join('\n'),

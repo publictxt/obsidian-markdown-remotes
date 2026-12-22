@@ -11,6 +11,7 @@ import { placeProblem } from '../../core/copy/place.ts';
 import { needCopyPath, pluginFolders, type CopyPlace } from '../copy/place.ts';
 import { noteParts, writeWithProvenance } from '../copy/copy.ts';
 import { openPreview } from '../preview/preview.ts';
+import { sourceLink } from '../../core/copy/source-link.ts';
 import type MarkdownRemotesPlugin from '../../main.ts';
 import { forkedMeta, mirrorFolderOf } from '../../core/mirror/mirror.ts';
 import { markReplaced, scanForks, scanMirrors } from '../sources/forks.ts';
@@ -67,7 +68,8 @@ export async function startFork(plugin: MarkdownRemotesPlugin, from: CopySource,
 		let review = new Set<string>();
 		const one = async (fork: PlannedFork): Promise<TFile> => {
 			const mirror = mirrors.get(fork.path);
-			const { file, text } = mirror ? await forkMirror(app, place, mirror, normalizePath(fork.to)) : await forkTo(app, place, from, files, texts, fork, review.has(fork.path));
+			const link = sourceLink(plugin.data, from, fork.path);
+			const { file, text } = mirror ? await forkMirror(app, place, mirror, normalizePath(fork.to), link) : await forkTo(app, place, from, files, texts, fork, review.has(fork.path), link);
 			if (mirror) moved.push(fork.path);
 			forked.push({ path: fork.path, text, to: file.path, mirrored: mirror !== undefined });
 			return file;
@@ -192,12 +194,12 @@ async function forkSeveral(from: CopySource, plan: readonly PlannedFork[], one: 
 }
 
 /** Writes the file as read at the source's head to its planned vault path as a fork. Gives the note and upstream's text. */
-async function forkTo(app: App, place: CopyPlace, from: CopySource, files: Tree['files'], texts: ReadonlyMap<string, string>, fork: PlannedFork, review: boolean): Promise<{ file: TFile; text: string }> {
+async function forkTo(app: App, place: CopyPlace, from: CopySource, files: Tree['files'], texts: ReadonlyMap<string, string>, fork: PlannedFork, review: boolean, link: string | null): Promise<{ file: TFile; text: string }> {
 	const blob = files.get(fork.path);
 	if (!from.head || !blob) throw new Error(`Not in ${from.head?.branch ?? from.name} any more.`);
 	const text = texts.get(blob);
 	if (text === undefined) throw new Error(`It can't be read from ${from.name}.`);
-	return { file: await writeFork(app, place, normalizePath(fork.to), text, newForkMeta(from, fork.path, from.head, blob, new Date()), review), text };
+	return { file: await writeFork(app, place, normalizePath(fork.to), text, newForkMeta(from, fork.path, from.head, blob, new Date()), link, review), text };
 }
 
 /**
@@ -205,7 +207,7 @@ async function forkTo(app: App, place: CopyPlace, from: CopySource, files: Tree[
  * mirrors' aside) and renames its `mirror_*` keys to `fork_*`. Its text stays as it is: the version it mirrors, and
  * anything edited in it. Moved, never copied: two notes of one name would split every link by name.
  */
-async function forkMirror(app: App, place: CopyPlace, mirror: Mirror, to: string): Promise<{ file: TFile; text: string }> {
+async function forkMirror(app: App, place: CopyPlace, mirror: Mirror, to: string, link: string | null): Promise<{ file: TFile; text: string }> {
 	const file = app.vault.getFileByPath(mirror.path);
 	if (!file) throw new Error(`${mirror.path} is gone.`);
 	// From the file, not the metadata cache, which may lag.
@@ -220,7 +222,7 @@ async function forkMirror(app: App, place: CopyPlace, mirror: Mirror, to: string
 		await moveMirror(app, file, to);
 	}
 	await app.fileManager.processFrontMatter(file, (front: Record<string, unknown>) => {
-		writeForkMeta(front, forkedMeta(meta, new Date()));
+		writeForkMeta(front, forkedMeta(meta, new Date()), link);
 	});
 	return { file, text };
 }
@@ -261,9 +263,9 @@ function lookAt(app: App, place: CopyPlace): VaultLook {
 }
 
 /** Creates the note at `path` with `text` and the fork's provenance keys added; `review`: wrapped for review. Never overwrites, nor writes where `place` keeps it out of. */
-export async function writeFork(app: App, place: CopyPlace, path: string, text: string, meta: ForkMeta, review = false): Promise<TFile> {
+export async function writeFork(app: App, place: CopyPlace, path: string, text: string, meta: ForkMeta, link: string | null, review = false): Promise<TFile> {
 	return writeWithProvenance(app, place, path, review ? wrap(text) : text, (front) => {
-		writeForkMeta(front, meta);
+		writeForkMeta(front, meta, link);
 		setReview(front, review);
 	});
 }

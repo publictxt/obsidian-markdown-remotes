@@ -83,3 +83,11 @@ test('checkFrom: local or remote, only for a name with a folder here', () => {
 	const d = normalizeData({ localPaths: { a: '/a', b: '/b', c: '/c' }, checkFrom: { a: 'remote', b: 'local', c: 'network', gone: 'remote' } });
 	assert.deepEqual(d.checkFrom, { a: 'remote', b: 'local' });
 });
+
+test('source links are opt-in per repo and forgotten with the local path', () => {
+	const localPaths = { a: '/a', b: '/b', c: '/c' };
+	assert.deepEqual(normalizeData({ localPaths }).sourceLinks, {});
+	const saved = normalizeData({ localPaths, sourceLinks: { a: true, b: false, c: 'true', gone: true } });
+	assert.deepEqual(saved.sourceLinks, { a: true });
+	assert.deepEqual(normalizeData({ ...saved, localPaths: {} }).sourceLinks, {});
+});

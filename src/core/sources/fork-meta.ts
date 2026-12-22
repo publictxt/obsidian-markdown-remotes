@@ -34,6 +34,7 @@ export const SEEN_GONE = 'gone';
 export const FORK_KEYS = [
 	'fork_remote',
 	'fork_repo',
+	'fork_source',
 	'fork_path',
 	'fork_branch',
 	'fork_commit',
@@ -60,6 +61,7 @@ export interface Mirror {
 export const MIRROR_KEYS = [
 	'mirror_remote',
 	'mirror_repo',
+	'mirror_source',
 	'mirror_path',
 	'mirror_branch',
 	'mirror_commit',
@@ -125,10 +127,11 @@ export function readMirrorMeta(fm: Record<string, unknown> | null | undefined): 
  * The keys to write into a note's front matter, in `FORK_KEYS` order. `null` fields are omitted;
  * write them with `writeForkMeta`, which also removes them.
  */
-export function forkMetaProps(m: ForkMeta): Record<string, string> {
+export function forkMetaProps(m: ForkMeta, source: string | null = null): Record<string, string> {
 	const values: Record<ForkKey, string | null> = {
 		fork_remote: m.remote,
 		fork_repo: m.repo,
+		fork_source: source,
 		fork_path: m.path,
 		fork_branch: m.branch,
 		fork_commit: m.commit,
@@ -145,9 +148,9 @@ export function forkMetaProps(m: ForkMeta): Record<string, string> {
 }
 
 /** The keys to write into a mirror's front matter, in `MIRROR_KEYS` order; `null` fields are omitted. */
-export function mirrorMetaProps(m: MirrorMeta): Record<string, string> {
+export function mirrorMetaProps(m: MirrorMeta, source: string | null = null): Record<string, string> {
 	const out: Record<string, string> = {};
-	for (const [key, v] of Object.entries(forkMetaProps({ ...m, seen: null }))) out[key.replace(/^fork_/, 'mirror_')] = v;
+	for (const [key, v] of Object.entries(forkMetaProps({ ...m, seen: null }, source))) out[key.replace(/^fork_/, 'mirror_')] = v;
 	return out;
 }
 
@@ -156,15 +159,15 @@ export function mirrorMetaProps(m: MirrorMeta): Record<string, string> {
  * So a fork of a fork never keeps the upstream's provenance (a local fork has no `fork_repo`),
  * and a mirror that is forked stops being a mirror.
  */
-export function writeForkMeta(front: Record<string, unknown>, m: ForkMeta): void {
+export function writeForkMeta(front: Record<string, unknown>, m: ForkMeta, source: string | null = null): void {
 	clearProvenance(front);
-	Object.assign(front, forkMetaProps(m));
+	Object.assign(front, forkMetaProps(m, source));
 }
 
 /** Writes `m` into `front` in place as a mirror's provenance; every other `mirror_*` and `fork_*` key is removed. */
-export function writeMirrorMeta(front: Record<string, unknown>, m: MirrorMeta): void {
+export function writeMirrorMeta(front: Record<string, unknown>, m: MirrorMeta, source: string | null = null): void {
 	clearProvenance(front);
-	Object.assign(front, mirrorMetaProps(m));
+	Object.assign(front, mirrorMetaProps(m, source));
 }
 
 /** Removes every `fork_*` and `mirror_*` key from `front` in place. */

@@ -51,6 +51,8 @@ export interface MarkdownRemotesData {
 	state: Record<string, SourceState>;
 	/** Remote name → absolute folder on this computer only: a local source's, or a hosted source's local copy. Never in a note. */
 	localPaths: Record<string, string>;
+	/** Sources whose local folder is a vault to link from mirrors and forks. */
+	sourceLinks: Record<string, boolean>;
 	/**
 	 * Remote name → where a hosted source with a local copy is checked from, as chosen in the
 	 * check view. Absent: the local copy. This computer's, as `localPaths` is.
@@ -77,6 +79,7 @@ export const DEFAULT_DATA: MarkdownRemotesData = {
 	gitPath: 'git',
 	state: {},
 	localPaths: {},
+	sourceLinks: {},
 	checkFrom: {},
 	diffLayout: 'inline',
 };
@@ -151,6 +154,12 @@ export function normalizeData(v: unknown): MarkdownRemotesData {
 			if (!remoteNameProblem(name) && p) localPaths[name] = p;
 		}
 	}
+	const sourceLinks: Record<string, boolean> = {};
+	if (isRecord(r.sourceLinks)) {
+		for (const name of Object.keys(localPaths)) {
+			if (r.sourceLinks[name] === true) sourceLinks[name] = true;
+		}
+	}
 	const checkFrom: Record<string, CheckFrom> = {};
 	if (isRecord(r.checkFrom)) {
 		for (const [name, from] of Object.entries(r.checkFrom)) {
@@ -167,5 +176,5 @@ export function normalizeData(v: unknown): MarkdownRemotesData {
 	const listMirrors = typeof r.listMirrors === 'boolean' ? r.listMirrors : DEFAULT_DATA.listMirrors;
 	const listForks = typeof r.listForks === 'boolean' ? r.listForks : DEFAULT_DATA.listForks;
 	const diffLayout: DiffLayout = r.diffLayout === 'split' ? 'split' : 'inline';
-	return { version: DATA_VERSION, communityFolder, forkFolder, matchFolders, listMirrors, listForks, clonesFolder, gitPath, state, localPaths, checkFrom, diffLayout };
+	return { version: DATA_VERSION, communityFolder, forkFolder, matchFolders, listMirrors, listForks, clonesFolder, gitPath, state, localPaths, sourceLinks, checkFrom, diffLayout };
 }
