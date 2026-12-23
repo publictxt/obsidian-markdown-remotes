@@ -52,6 +52,7 @@ export function followProps(s: Source): Record<string, string | string[] | boole
 		include: s.include.length ? s.include : undefined,
 		follow_tags: s.followTags.length ? s.followTags.map(comboText) : undefined,
 		folder: s.folder ?? undefined,
+		fork_folder: s.forkFolder || undefined,
 		list_mirrors: s.listMirrors ?? undefined,
 		list_forks: s.listForks ?? undefined,
 	};

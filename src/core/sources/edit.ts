@@ -21,13 +21,14 @@ export interface SourceForm {
 	/** A tag combo per line, as in `follow_tags`. */
 	followTags: string;
 	folder: string;
+	forkFolder: string;
 	/** `''`: the setting decides. */
 	listMirrors: '' | 'on' | 'off';
 	/** `''`: the setting decides. */
 	listForks: '' | 'on' | 'off';
 }
 
-export const EMPTY_FORM: SourceForm = { name: '', url: '', path: '', linkToVault: false, branch: '', include: '', followTags: '', folder: '', listMirrors: '', listForks: '' };
+export const EMPTY_FORM: SourceForm = { name: '', url: '', path: '', linkToVault: false, branch: '', include: '', followTags: '', folder: '', forkFolder: '', listMirrors: '', listForks: '' };
 
 /** A source to write, its remote name, and its folder on this computer: a local source's, or a hosted source's local copy (`null`: none). */
 export type Checked = { ok: true; source: Source; name: string; localPath: string | null } | { ok: false; error: string };
@@ -52,6 +53,7 @@ export function sourceToForm(f: Follow, localPath: string | null, linkToVault = 
 		include: f.include.join('\n'),
 		followTags: f.followTags.map(comboText).join('\n'),
 		folder: f.folder ?? '',
+		forkFolder: f.forkFolder,
 		listMirrors: f.listMirrors === null ? '' : f.listMirrors ? 'on' : 'off',
 		listForks: f.listForks === null ? '' : f.listForks ? 'on' : 'off',
 	};
@@ -70,6 +72,7 @@ export function formToSource(f: SourceForm, name: string): Checked {
 	const problem = whereProblem(f);
 	if (problem) return { ok: false, error: problem };
 	if (vaultFolderInput(f.folder) === null) return { ok: false, error: NOT_A_FOLDER };
+	if (vaultFolderInput(f.forkFolder) === null) return { ok: false, error: 'Fork folder: enter a vault folder, like notes/forks.' };
 	const source = normalizeSource(
 		{
 			url: f.url,
@@ -78,6 +81,7 @@ export function formToSource(f: SourceForm, name: string): Checked {
 			include: lines(f.include),
 			follow_tags: lines(f.followTags),
 			folder: f.folder,
+			fork_folder: f.forkFolder,
 			list_mirrors: f.listMirrors === '' ? null : f.listMirrors === 'on',
 			list_forks: f.listForks === '' ? null : f.listForks === 'on',
 		},
