@@ -41,6 +41,9 @@ metadata cache. Then:
 
 None of them asks about content that runs ([copy-safety.md](copy-safety.md)): the alert was on
 screen.
+
+- **Mirror with links (n)**, **Fork with links (n)**: the page and the pages it links to
+  ([With links](#with-links)).
 - **Rendered** / **Source**, above the text: the text as it is, front matter included, or
   rendered, made safe first ([Safety](#safety)). The Upstream view adds **Changes**
   ([compare.md](compare.md#changes)).
@@ -48,6 +51,24 @@ screen.
 Rendered, front matter is left out and links resolve from the path its mirror has or would have,
 so links to mirrored pages work. The tab closes once **Mirror** or **Update** has run (its notice
 says how it went) or a fork is written; cancelling the fork modal leaves it open.
+
+## With links
+
+**Mirror with links** and **Fork with links**, or the commands **Mirror previewed page and the pages
+it links to** (`mirror-with-links`) and **Fork previewed page and the pages it links to**
+(`fork-with-links`) while a preview is the active tab. *n* counts what is copied.
+
+- **Which** (`linkedPages()`): the Markdown files of the source the page links or embeds, in the
+  tree at the preview's head, found as attachments are ([mirror.md](mirror.md#attachments)), with
+  `.md` or without. Not links in code, to the web or to a folder. One level: not what those pages
+  link to. `include` doesn't narrow it. Links past `SCAN_LIMIT` aren't looked for.
+- **Left out** (`pagesWithLinks()`): mirroring, pages mirrored or forked already; forking, pages
+  forked already, as a new fork would replace the old. Mirrors move, as in any fork. The page
+  itself too: then only its links are copied. With no linked page left, neither is offered.
+- **Mirror** asks first, with the count. **Fork** opens the fork modal, which lists them; its
+  **Convert links** and **Match links** cover them all.
+- **Content that runs is asked about**, this page's too: the linked pages weren't on screen.
+  **Preview** in that question shows the page in this tab, and nothing is written.
 
 ## Safety
 
@@ -97,5 +118,5 @@ fetched whole: its size isn't known before.
 
 ## Code
 
-Pure: `src/core/preview/preview.ts`, `src/core/copy/safe.ts` (shared with copying). Vault: `src/vault/preview/preview.ts`. UI: `src/ui/preview-view.ts` on `src/ui/file-view.ts` (shared with the Upstream view), the
-row link in `src/ui/check/file-rows.ts`. Command: `src/ui/pick-source.ts`.
+Pure: `src/core/preview/preview.ts`, `src/core/copy/linked.ts`, `src/core/copy/safe.ts` (shared with copying). Vault: `src/vault/preview/preview.ts`. UI: `src/ui/preview-view.ts` on `src/ui/file-view.ts` (shared with the Upstream view), the
+row link in `src/ui/check/file-rows.ts`. Commands: `src/ui/pick-source.ts`, `src/commands/index.ts`.

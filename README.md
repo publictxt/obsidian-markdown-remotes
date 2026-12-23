@@ -54,7 +54,7 @@ You can stop at the preview or choose a copy to keep. Both kinds record the sour
 | A reference to read, search and link to | [**Mirror**](docs/features/mirror.md) | **Update** replaces the copy in your community folder. |
 | A note you can edit independently | [**Fork**](docs/features/fork.md) | **Compare** lets you decide which version to keep. |
 
-To copy several pages, tick their boxes and select **Mirror selected** or **Fork selected**.
+To copy several pages, tick their boxes and select **Mirror selected** or **Fork selected**. To copy a page and the pages it links to, preview it and select [**Mirror with links** or **Fork with links**](docs/features/preview.md#with-links).
 
 ## Review changes
 

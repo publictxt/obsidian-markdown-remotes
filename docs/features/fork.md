@@ -38,7 +38,8 @@ a sync conflict): the latest counts (`theFork()`), the rest are left alone.
 ## Ways in
 
 **Fork** on a file in What's new, All files, or a mirror gone upstream (at the check's head);
-**Fork selected**; **Fork a file from a source**; **Fork this mirror** (active note, no fetch).
+**Fork selected**; **Fork a file from a source**; **Fork this mirror** (active note, no fetch);
+**Fork with links** in the Preview view ([preview.md](preview.md#with-links)).
 Markdown only; its attachments come with it ([Attachments](#attachments)).
 
 **A mirrored file is moved, not fetched**: `renameFile` (Obsidian updates links to it; mirrors and
