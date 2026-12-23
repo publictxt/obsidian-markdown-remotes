@@ -73,6 +73,10 @@ make some my own; see when those change upstream.
 
 ## Later
 
+- **Peek before checking**: `git ls-remote` tells whether a source's head moved without fetching
+  it. One cheap pass marks the sources that moved, and the user checks only those
+- **Check in context**: a command, **Check this note's source**, from an open mirror, fork or
+  follow note, without going through the check view
 - Merge a fork (`git merge-file` on `fork_blob`)
 - propose changes upstream (converting links back)
 - offer to fork or mirror the notes dangling links name
