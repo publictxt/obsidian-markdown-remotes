@@ -24,7 +24,8 @@ import { keepFocus } from './keep-focus.ts';
 import { newGroupsOpen, renderGroup } from './group.ts';
 import { GROUPS, inbox, toggleOpen, type InboxRow, type SourceGroup } from '../../core/check/inbox.ts';
 import { folderOpen, newSourceUi, type SourceUi } from './source-ui.ts';
-import { filterAction, narrowed, needsTags, redrawChips } from './filter-panel.ts';
+import { redrawChips } from './filter-panel.ts';
+import { filterAction, narrowed, needsTags } from './filter-ui.ts';
 import { errorText } from '../../vault/remote/vault-host.ts';
 import { filterCombos } from '../../core/tags/follow.ts';
 

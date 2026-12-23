@@ -2,7 +2,7 @@
 
 import type { SourceCheck } from '../../core/check/check.ts';
 import type { FileList } from '../../core/check/selection.ts';
-import { newFilterUi, type FilterUi } from './filter-panel.ts';
+import { newFilterUi, type FilterUi } from './filter-ui.ts';
 
 /** What the user did to a source in the view. The view keeps it, so it outlasts a check. */
 export interface SourceUi {

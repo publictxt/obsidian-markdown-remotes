@@ -6,7 +6,7 @@ import { forkableByFolder, forkableUnder, selectedPaths } from '../src/core/chec
 import { matchTags } from '../src/core/tags/filter.ts';
 import type { TagsState } from '../src/vault/tags/tags.ts';
 import { folderOpen, newSourceUi } from '../src/ui/check/source-ui.ts';
-import { answered, filterAction, filtering, narrowed, needsTags, newFilterUi } from '../src/ui/check/filter-panel.ts';
+import { answered, filterAction, filtering, narrowed, needsTags, newFilterUi } from '../src/ui/check/filter-ui.ts';
 
 const PAGES = { 'w/a.md': ['dev'], 'w/b.md': ['books'], 'n/c.md': ['dev', 'books'], 'n/d.md': [] };
 const check: SourceCheck = {
