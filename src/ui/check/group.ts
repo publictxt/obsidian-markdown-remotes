@@ -1,10 +1,10 @@
 // The check view's list of sources, in groups (docs/features/check.md#sources). Draws only, as
-// check-source.ts does.
+// source.ts does.
 
-import type { InboxGroup, SourceGroup } from '../core/check/inbox.ts';
-import type { Follow } from '../core/sources/follow-note.ts';
-import type { SourceResult } from '../vault/check/check.ts';
-import { setAction } from './check-actions.ts';
+import type { InboxGroup, SourceGroup } from '../../core/check/inbox.ts';
+import type { Follow } from '../../core/sources/follow-note.ts';
+import type { SourceResult } from '../../vault/check/check.ts';
+import { setAction } from './actions.ts';
 import { treeItem } from './tree.ts';
 
 const TITLES: Record<SourceGroup, string> = {

@@ -1,32 +1,32 @@
 // The check view: the followed sources, with what the last check of each found (docs/features/check.md). It owns the
-// clicks; check-source.ts draws each source.
+// clicks; source.ts draws each source.
 
 import { debounce, ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
-import type MarkdownRemotesPlugin from '../main.ts';
-import type { SourceCheck } from '../core/check/check.ts';
-import type { SourceResult } from '../vault/check/check.ts';
-import { FOLLOWS_FOLDER, type Follow } from '../core/sources/follow-note.ts';
-import { forkableUnder, selectedForks, selectedMirrors, selectedPaths, toggleAll, updatablePaths, type FileList } from '../core/check/selection.ts';
-import type { CopySource } from '../core/copy/copy.ts';
-import { startFork } from '../vault/fork/fork.ts';
-import { updateForks } from '../vault/fork/update.ts';
-import { mirrorFiles, stopMirroring } from '../vault/mirror/mirror.ts';
-import { openPreview } from '../vault/preview/preview.ts';
-import { compareChange } from '../vault/compare/compare.ts';
-import { updateMirror, updateMirrors } from '../vault/mirror/update.ts';
-import { UNREAD } from '../vault/tags/tags.ts';
-import { checkFromOf } from '../core/remote/fetch-from.ts';
-import { checkAction, type CheckAction } from './check-actions.ts';
-import { renderSource } from './check-source.ts';
+import type MarkdownRemotesPlugin from '../../main.ts';
+import type { SourceCheck } from '../../core/check/check.ts';
+import type { SourceResult } from '../../vault/check/check.ts';
+import { FOLLOWS_FOLDER, type Follow } from '../../core/sources/follow-note.ts';
+import { forkableUnder, selectedForks, selectedMirrors, selectedPaths, toggleAll, updatablePaths, type FileList } from '../../core/check/selection.ts';
+import type { CopySource } from '../../core/copy/copy.ts';
+import { startFork } from '../../vault/fork/fork.ts';
+import { updateForks } from '../../vault/fork/update.ts';
+import { mirrorFiles, stopMirroring } from '../../vault/mirror/mirror.ts';
+import { openPreview } from '../../vault/preview/preview.ts';
+import { compareChange } from '../../vault/compare/compare.ts';
+import { updateMirror, updateMirrors } from '../../vault/mirror/update.ts';
+import { UNREAD } from '../../vault/tags/tags.ts';
+import { checkFromOf } from '../../core/remote/fetch-from.ts';
+import { checkAction, type CheckAction } from './actions.ts';
+import { renderSource } from './source.ts';
 import { folderList } from './file-rows.ts';
 import { actOnForkChange } from './fork-change.ts';
 import { keepFocus } from './keep-focus.ts';
-import { newGroupsOpen, renderGroup } from './source-list.ts';
-import { GROUPS, inbox, toggleOpen, type InboxRow, type SourceGroup } from '../core/check/inbox.ts';
+import { newGroupsOpen, renderGroup } from './group.ts';
+import { GROUPS, inbox, toggleOpen, type InboxRow, type SourceGroup } from '../../core/check/inbox.ts';
 import { folderOpen, newSourceUi, type SourceUi } from './source-ui.ts';
 import { filterAction, narrowed, needsTags, redrawChips } from './filter-panel.ts';
-import { errorText } from '../vault/remote/vault-host.ts';
-import { filterCombos } from '../core/tags/follow.ts';
+import { errorText } from '../../vault/remote/vault-host.ts';
+import { filterCombos } from '../../core/tags/follow.ts';
 
 /** From how many sources on they can be found by name: fewer are seen at once. */
 const FIND_FROM = 6;

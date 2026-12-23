@@ -1,13 +1,13 @@
 // The filter over a source's lists in the check view (docs/features/check.md#filter): by copies,
 // by name and by tag. What it leaves of a check, what a click in it does, and drawing it.
 
-import type { SourceCheck } from '../core/check/check.ts';
-import { byCopy, byName, byTag, COPIES, kept, type Copies, type Keep } from '../core/check/filter.ts';
-import { comboKey, comboText, parseCombo, type TagCombo } from '../core/tags/combo.ts';
-import { chips, isSet, NO_FILTER, press, sameFilter, shownChips, type Chip, type PageTags, type TagFilter } from '../core/tags/filter.ts';
-import { comboFilter, filterCombos } from '../core/tags/follow.ts';
-import type { TagsState } from '../vault/tags/tags.ts';
-import { actionAttrs, type CheckAction } from './check-actions.ts';
+import type { SourceCheck } from '../../core/check/check.ts';
+import { byCopy, byName, byTag, COPIES, kept, type Copies, type Keep } from '../../core/check/filter.ts';
+import { comboKey, comboText, parseCombo, type TagCombo } from '../../core/tags/combo.ts';
+import { chips, isSet, NO_FILTER, press, sameFilter, shownChips, type Chip, type PageTags, type TagFilter } from '../../core/tags/filter.ts';
+import { comboFilter, filterCombos } from '../../core/tags/follow.ts';
+import type { TagsState } from '../../vault/tags/tags.ts';
+import { actionAttrs, type CheckAction } from './actions.ts';
 
 /** What the user set in a source's filter. */
 export interface FilterUi {

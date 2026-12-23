@@ -98,4 +98,4 @@ fetched whole: its size isn't known before.
 ## Code
 
 Pure: `src/core/preview/preview.ts`, `src/core/copy/safe.ts` (shared with copying). Vault: `src/vault/preview/preview.ts`. UI: `src/ui/preview-view.ts` on `src/ui/file-view.ts` (shared with the Upstream view), the
-row link in `src/ui/file-rows.ts`. Command: `src/ui/pick-source.ts`.
+row link in `src/ui/check/file-rows.ts`. Command: `src/ui/pick-source.ts`.

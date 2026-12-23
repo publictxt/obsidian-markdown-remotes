@@ -132,4 +132,4 @@ Not planned. What the design leaves open:
 Pure: `src/core/tags/tags.ts` (text → tags), `filter.ts`, `tag-index.ts` (the file), `tag-indexes.ts`
 (getting and saving), `follow.ts` (matching changes), `combo.ts` (`follow_tags` lines),
 `src/core/remote/clone-files.ts`, `cat-file.ts`. Vault: `src/vault/tags/tags.ts`. UI:
-`src/ui/filter-panel.ts`, `keep-focus.ts`.
+`src/ui/check/filter-panel.ts`, `keep-focus.ts`.

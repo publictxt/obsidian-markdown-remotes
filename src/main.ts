@@ -5,7 +5,7 @@ import { acknowledged, checked, onlyFollowed, withMirrors, type MirrorsNow, type
 import { checkFollow, type SourceResult } from './vault/check/check.ts';
 import { errorText } from './vault/remote/vault-host.ts';
 import { MarkdownRemotesSettingTab } from './ui/settings-tab.ts';
-import { CheckView, VIEW_TYPE_CHECK } from './ui/check-view.ts';
+import { CheckView, VIEW_TYPE_CHECK } from './ui/check/view.ts';
 import { UpstreamView } from './ui/upstream-view.ts';
 import { PreviewView } from './ui/preview-view.ts';
 import { VIEW_TYPE_PREVIEW } from './vault/preview/preview.ts';

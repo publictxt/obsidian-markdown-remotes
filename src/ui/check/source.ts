@@ -5,17 +5,17 @@
 // `data-action`; the source it belongs to is the nearest `data-source` (the source's key).
 
 import { setIcon } from 'obsidian';
-import { hasNews, isUpToDate, staleMirrors, type NewReason, type SourceCheck } from '../core/check/check.ts';
-import type { Change } from '../core/remote/host.ts';
-import type { SourceResult } from '../vault/check/check.ts';
-import type { InboxRow } from '../core/check/inbox.ts';
-import type { Follow } from '../core/sources/follow-note.ts';
-import { ago } from '../core/time.ts';
-import { changesIn, selectedForks, selectedMirrors, selectedPaths, ticked, updatablePaths } from '../core/check/selection.ts';
-import { isLocalRepo } from '../core/sources/repo-url.ts';
-import type { CheckFrom } from '../settings.ts';
-import type { TagsState } from '../vault/tags/tags.ts';
-import { actionAttrs, setAction } from './check-actions.ts';
+import { hasNews, isUpToDate, staleMirrors, type NewReason, type SourceCheck } from '../../core/check/check.ts';
+import type { Change } from '../../core/remote/host.ts';
+import type { SourceResult } from '../../vault/check/check.ts';
+import type { InboxRow } from '../../core/check/inbox.ts';
+import type { Follow } from '../../core/sources/follow-note.ts';
+import { ago } from '../../core/time.ts';
+import { changesIn, selectedForks, selectedMirrors, selectedPaths, ticked, updatablePaths } from '../../core/check/selection.ts';
+import { isLocalRepo } from '../../core/sources/repo-url.ts';
+import type { CheckFrom } from '../../settings.ts';
+import type { TagsState } from '../../vault/tags/tags.ts';
+import { actionAttrs, setAction } from './actions.ts';
 import { folderRows, listed, mirrorActions, previewLink, rowAction, tickBox, type Drawing } from './file-rows.ts';
 import type { SourceUi } from './source-ui.ts';
 import { filterButton, filtering, answered, narrowed, renderFilter } from './filter-panel.ts';

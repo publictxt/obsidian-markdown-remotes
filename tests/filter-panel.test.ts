@@ -5,8 +5,8 @@ import type { SourceCheck } from '../src/core/check/check.ts';
 import { forkableByFolder, forkableUnder, selectedPaths } from '../src/core/check/selection.ts';
 import { matchTags } from '../src/core/tags/filter.ts';
 import type { TagsState } from '../src/vault/tags/tags.ts';
-import { folderOpen, newSourceUi } from '../src/ui/source-ui.ts';
-import { answered, filterAction, filtering, narrowed, needsTags, newFilterUi } from '../src/ui/filter-panel.ts';
+import { folderOpen, newSourceUi } from '../src/ui/check/source-ui.ts';
+import { answered, filterAction, filtering, narrowed, needsTags, newFilterUi } from '../src/ui/check/filter-panel.ts';
 
 const PAGES = { 'w/a.md': ['dev'], 'w/b.md': ['books'], 'n/c.md': ['dev', 'books'], 'n/d.md': [] };
 const check: SourceCheck = {
