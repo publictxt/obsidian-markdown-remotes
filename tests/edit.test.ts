@@ -12,10 +12,10 @@ function ok(r: Checked): Extract<Checked, { ok: true }> {
 const follow = (r: Extract<Checked, { ok: true }>): Follow => ({ ...r.source, name: r.name, path: `follows/${r.name}.md` });
 
 test('add: canonical URL, name suggested, lines split and cleaned, blanks → null', () => {
-	const r = ok(checkAdd([], form({ url: 'git@github.com:a/b.git', include: ' wiki \n\n/notes/\n', folder: '/forks/' })));
+	const r = ok(checkAdd([], form({ url: 'git@github.com:a/b.git', include: ' wiki \n\n/notes/\n', folder: '/forks/', forkFolder: '/notes/b/' })));
 	assert.equal(r.name, 'a-b');
 	assert.equal(r.localPath, null);
-	assert.deepEqual(r.source, { url: 'https://github.com/a/b', branch: null, include: ['wiki/', 'notes/'], followTags: [], folder: 'forks', listMirrors: null, listForks: null });
+	assert.deepEqual(r.source, { url: 'https://github.com/a/b', branch: null, include: ['wiki/', 'notes/'], followTags: [], folder: 'forks', forkFolder: 'notes/b', listMirrors: null, listForks: null });
 });
 
 test('add: a folder is a local source, keyed by its name; the folder stays out of the source', () => {
@@ -52,7 +52,7 @@ test('update: name and URL fixed; a local path can change, but a local source ke
 });
 
 test('form round-trip', () => {
-	const r = ok(checkAdd([], form({ url: 'https://github.com/a/b', branch: 'main', include: 'w/\nn/', folder: 'f', listForks: 'off' })));
+	const r = ok(checkAdd([], form({ url: 'https://github.com/a/b', branch: 'main', include: 'w/\nn/', folder: 'f', forkFolder: 'notes', listForks: 'off' })));
 	assert.equal(r.source.listForks, false);
 	assert.deepEqual(ok(checkUpdate(follow(r), sourceToForm(follow(r), null))).source, r.source);
 	const l = ok(checkAdd([], form({ path: '/home/me/notes' })));
@@ -90,6 +90,7 @@ test('add: at least one of URL and path, each in its own field', () => {
 	assert.match(error({ url: 'nope', path: '/home/me/notes' }), /^Repo URL: use/);
 	assert.match(error({ path: 'https://github.com/a/b' }), /^Local path: that's a repo URL/);
 	assert.match(error({ path: 'notes' }), /^Local path: enter a folder/);
+	assert.match(error({ url: 'https://github.com/a/b', forkFolder: '../..' }), /^Fork folder/);
 	assert.match(error({ url: 'https://github.com/a/b', folder: '../..' }), /^Mirror folder: enter a vault folder/);
 	assert.match(error({ url: 'https://github.com/a/b', folder: 'a\\..\\b' }), /^Mirror folder: enter a vault folder/);
 	assert.equal(ok(checkAdd([], form({ url: 'https://github.com/a/b', path: '/home/me/notes' }))).name, 'a-b');

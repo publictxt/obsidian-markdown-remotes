@@ -19,6 +19,8 @@ export interface Source {
 	followTags: TagCombo[];
 	/** Folder for this source's mirrors, under `communityFolder`; `null`: the remote name. */
 	folder: string | null;
+	/** Vault-relative default for forks from this source. Empty means the vault root. */
+	forkFolder: string;
 	/** Keep this follow note's mirror list; `null`: the `listMirrors` setting decides. */
 	listMirrors: boolean | null;
 	/** Keep this follow note's fork list; `null`: the `listForks` setting decides. */
@@ -35,9 +37,7 @@ export interface MarkdownRemotesData {
 	version: number;
 	/** Vault folder holding each source's folder of mirrors; `''`: the vault root (docs/features/mirror.md). */
 	communityFolder: string;
-	/** Vault folder forks go to when they don't go to the folder they are in in the source; `''`: the vault root. */
-	forkFolder: string;
-	/** Open the fork modal on the same folder as in the source, not `forkFolder` (docs/features/fork.md). */
+	/** Open the fork modal on the same folder as in the source (docs/features/fork.md). */
 	matchFolders: boolean;
 	/** Keep a mirror list in each follow note (docs/features/lists.md). */
 	listMirrors: boolean;
@@ -71,7 +71,6 @@ export type CheckFrom = 'local' | 'remote';
 export const DEFAULT_DATA: MarkdownRemotesData = {
 	version: DATA_VERSION,
 	communityFolder: 'community',
-	forkFolder: '',
 	matchFolders: true,
 	listMirrors: false,
 	listForks: false,
@@ -122,6 +121,7 @@ export function normalizeSource(v: unknown, name: string | null = null): Source 
 		include: paths(v.include, true),
 		followTags: readCombos(v.follow_tags),
 		folder: folder || null,
+		forkFolder: vaultFolder(v.fork_folder) ?? '',
 		listMirrors: typeof v.list_mirrors === 'boolean' ? v.list_mirrors : null,
 		listForks: typeof v.list_forks === 'boolean' ? v.list_forks : null,
 	};
@@ -169,12 +169,11 @@ export function normalizeData(v: unknown): MarkdownRemotesData {
 
 	// `''` is the vault root, so only a missing key, or one that isn't a vault folder, takes the default.
 	const communityFolder = typeof r.communityFolder !== 'string' ? DEFAULT_DATA.communityFolder : r.communityFolder.trim() === '' ? '' : (vaultFolder(r.communityFolder) ?? DEFAULT_DATA.communityFolder);
-	const forkFolder = vaultFolder(r.forkFolder) ?? DEFAULT_DATA.forkFolder;
 	const clonesFolder = vaultFolder(r.clonesFolder) || DEFAULT_DATA.clonesFolder;
 	const gitPath = str(r.gitPath) ?? DEFAULT_DATA.gitPath;
 	const matchFolders = typeof r.matchFolders === 'boolean' ? r.matchFolders : DEFAULT_DATA.matchFolders;
 	const listMirrors = typeof r.listMirrors === 'boolean' ? r.listMirrors : DEFAULT_DATA.listMirrors;
 	const listForks = typeof r.listForks === 'boolean' ? r.listForks : DEFAULT_DATA.listForks;
 	const diffLayout: DiffLayout = r.diffLayout === 'split' ? 'split' : 'inline';
-	return { version: DATA_VERSION, communityFolder, forkFolder, matchFolders, listMirrors, listForks, clonesFolder, gitPath, state, localPaths, sourceLinks, checkFrom, diffLayout };
+	return { version: DATA_VERSION, communityFolder, matchFolders, listMirrors, listForks, clonesFolder, gitPath, state, localPaths, sourceLinks, checkFrom, diffLayout };
 }

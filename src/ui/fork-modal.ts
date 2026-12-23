@@ -165,7 +165,7 @@ export class ForkModal extends Modal {
 		// While it isn't used, the field keeps what was typed (`dest.folder`), to come back.
 		if (same) this.folderText.setValue('');
 		else if (this.folderText.getValue() !== dest.folder) this.folderText.setValue(dest.folder);
-		this.folderRow.setDesc(`${this.folderEdited || !info.initial.folder ? '' : 'Your fork folder. '}Empty: the vault root. A new folder is created.`);
+		this.folderRow.setDesc(`${this.folderEdited || !info.initial.folder ? '' : 'This source’s fork folder. '}Empty: the vault root. A new folder is created.`);
 
 		const resolved = this.resolve();
 		const [first] = resolved.ok ? resolved.plan : [];

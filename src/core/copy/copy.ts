@@ -19,6 +19,7 @@ export interface CopySource {
 	head: Head | null;
 	/** The source's mirror folder, under the community folder; `null`: its name. */
 	folder: string | null;
+	forkFolder: string;
 }
 
 /** Only Markdown has front matter to record where a copy came from. */

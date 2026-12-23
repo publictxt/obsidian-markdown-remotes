@@ -34,7 +34,7 @@ export type FilesAction = Extract<CheckAction, 'mirror-selected' | 'fork-selecte
 
 /** Mirrors and forks come from the head the user is looking at. */
 function copySource({ follow, check }: Clicked): CopySource {
-	return { url: follow.url, name: follow.name, head: check.head, folder: follow.folder };
+	return { url: follow.url, name: follow.name, head: check.head, folder: follow.folder, forkFolder: follow.forkFolder };
 }
 
 /** Runs `action` on the upstream file `path`. */

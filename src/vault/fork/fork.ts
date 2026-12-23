@@ -57,7 +57,7 @@ export async function startFork(plugin: MarkdownRemotesPlugin, from: CopySource,
 		const place: CopyPlace = { kind: 'fork', folders: pluginFolders(app, data) };
 		const look = lookAt(app, place);
 		const vault: VaultLook = { ...look, taken: (p) => look.taken(p) && !moving.has(normalizePath(p)) };
-		const initial = initialDestination(paths, data);
+		const initial = initialDestination(paths, { forkFolder: from.forkFolder, matchFolders: data.matchFolders });
 		const forks = scanForks(app);
 		const earlier = new Map(paths.map((p) => [p, copiesOf(forks, from, p).map((f) => f.path)]));
 		const mirrored = new Map([...mirrors].map(([p, m]) => [p, m.path]));

@@ -13,11 +13,11 @@ test('garbage in, defaults out', () => {
 test('normalizeSource: canonical, defaults filled, paths cleaned, invalid dropped', () => {
 	assert.deepEqual(
 		normalizeSource({ url: 'https://github.com/a/b.git', include: ['/wiki', 'notes/', 'wiki/', '../x', 3], watch: ['wiki/x.md'], extra: 1 }),
-		{ url: 'https://github.com/a/b', branch: null, include: ['wiki/', 'notes/'], followTags: [], folder: null, listMirrors: null, listForks: null },
+		{ url: 'https://github.com/a/b', branch: null, include: ['wiki/', 'notes/'], followTags: [], folder: null, forkFolder: '', listMirrors: null, listForks: null },
 	);
 	assert.deepEqual(
 		normalizeSource({ url: 'https://github.com/c/d', branch: ' main ', folder: '/forks/c/' }),
-		{ url: 'https://github.com/c/d', branch: 'main', include: [], followTags: [], folder: 'forks/c', listMirrors: null, listForks: null },
+		{ url: 'https://github.com/c/d', branch: 'main', include: [], followTags: [], folder: 'forks/c', forkFolder: '', listMirrors: null, listForks: null },
 	);
 	assert.equal(normalizeSource({ url: 'not a url' }), null);
 });
@@ -51,10 +51,9 @@ test('local sources: state under local keys; folders by valid name, as absolute 
 test('folders trimmed of slashes; clonesFolder and gitPath never empty', () => {
 	const d = normalizeData({ communityFolder: '/Community/', forkFolder: '/notes/forks/', remotesRoot: 'old', clonesFolder: '/', gitPath: ' /usr/bin/git ' });
 	assert.equal(d.communityFolder, 'Community');
-	assert.equal(d.forkFolder, 'notes/forks');
+	assert.ok(!('forkFolder' in d));
 	assert.ok(!('remotesRoot' in d));
 	assert.equal(normalizeData({}).communityFolder, 'community');
-	assert.equal(normalizeData({}).forkFolder, '');
 	assert.equal(normalizeData({ communityFolder: '' }).communityFolder, '');
 	assert.equal(normalizeData({ communityFolder: '/' }).communityFolder, '');
 	assert.equal(d.clonesFolder, '.clones');
@@ -70,9 +69,9 @@ test('folders trimmed of slashes; clonesFolder and gitPath never empty', () => {
 });
 
 test('a folder that isn\'t a vault folder takes the default: nothing goes outside the vault', () => {
-	const d = normalizeData({ communityFolder: '../..', forkFolder: 'a/../../b', clonesFolder: '..\\..\\x' });
+	const d = normalizeData({ communityFolder: '../..', clonesFolder: '..\\..\\x' });
 	assert.equal(d.communityFolder, 'community');
-	assert.equal(d.forkFolder, '');
+	assert.equal(normalizeSource({ url: 'https://github.com/a/b', fork_folder: 'a/../../b' })?.forkFolder, '');
 	assert.equal(d.clonesFolder, '.clones');
 	assert.equal(normalizeData({ clonesFolder: './x' }).clonesFolder, '.clones');
 	assert.equal(normalizeSource({ url: 'https://github.com/a/b', folder: '../../outside' })?.folder, null);
