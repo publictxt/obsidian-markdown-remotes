@@ -33,7 +33,7 @@ shows and the source isn't added; adding again finds an empty repo and warns.
 ### Snapshot
 
 **Snapshot** in the check view commits everything changed in the folder; a notice gives the
-outcome, and sources are rechecked if it committed. `snapshot()` refuses (`bad-input`) when:
+outcome, and that source is checked again if it committed. `snapshot()` refuses (`bad-input`) when:
 
 1. The folder isn't the top of a working repo (in a subfolder, `add -A` would stage the
    enclosing repo).
@@ -54,7 +54,7 @@ and `mirror_repo` stay the hosted URL. The copy's folder in `localPaths` can sup
   repo's top with a remote whose canonical URL is the source's (`hasRemote()`, `copyProblem()`);
   never made a repo. The settings row says `local copy: /path`.
 - **Local or remote**: chosen in the check view, saved in `checkFrom`; until chosen, **Local**.
-  **Check now**, mirrors and forks use the current choice.
+  **Check all**, mirrors and forks use the current choice.
 - **Missing folder is an error**: git's own, naming the folder. The network is never used
   instead; the user selects **Remote**.
 - **Snapshot**: offered while **Local** is chosen. A copy that's no longer a repo is an error,

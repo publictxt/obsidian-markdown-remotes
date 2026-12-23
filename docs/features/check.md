@@ -32,20 +32,53 @@ A file back after `fork_seen: gone` is listed again if its blob differs from `fo
 ## Check view
 
 **Check sources** (command, ribbon) opens the view in the right sidebar and checks every source
-in turn; **Open check view** opens it without checking. The last run is in memory only;
-`checkedAt` is saved per source. State is saved from what it is when the run ends, so a source
-acknowledged mid-run stays acknowledged. A check at startup waits for the workspace to be ready,
-so a half-loaded metadata cache can't make sources look unfollowed.
+in turn; **Open check view** opens it without checking.
 
-Per source, a header: remote name (opens the follow note), branch, summary (`New 4 · Mirrors 1 ·
-Forks 2`, with `Other 3` for a source with followed tags; "Nothing new" or "Error"). It starts open when there's an error or anything new;
-once the user opens or closes it, it stays that way until the view closes. In the header too:
+### Sources
+
+Every followed source is listed, checked or not, a line each. What a check found is in memory
+only; `checkedAt` is saved per source. Sources are checked in turn, and each result shows as it
+comes:
+
+- **Check all**: every source. Only this drops the saved state of sources no longer followed.
+- The check button on a source's row: that source alone (`check([url])`).
+- **Check these**, on **Not checked this session**: the sources listed there.
+
+A check starting with Obsidian waits for the workspace to be ready, so a half-loaded metadata
+cache can't make sources look unfollowed. State is saved from what it is when a source's check
+ends, so one acknowledged meanwhile stays acknowledged.
+
+Groups (`inbox()`), each in the order of the follow notes' paths, empty ones left out:
+
+| Group | Sources with |
+|---|---|
+| **Needs you** | An error, or mirrors or forks changed upstream |
+| **New to read** | Only pages in **What's new** that aren't up to date |
+| **Nothing new** | Neither; closed until opened. **Other changes** alone don't count as new |
+| **Not checked this session** | No check since the plugin loaded |
+
+A source keeps its group until its next check, so it stays put while it is dealt with. One
+checked alone that lands in a closed **Nothing new** gets a notice, or, if the source is open,
+opens the group.
+
+**Find a source**, from six sources on, leaves those whose name has every word typed, and opens
+every group. **Check these** then checks only those left; **Check all** still checks all.
+
+A source's row: remote name (opens the follow note), branch, summary (`New 4 · Mirrors 1 ·
+Forks 2`, with `Other 3` for a source with followed tags; "Nothing new" or "Error"), or when it
+was last checked. Sources start closed; one not checked this session can't be opened. Opening
+one closes the others; Ctrl/Cmd keeps them open. What is open stays so across checks until the
+view closes.
+
+### An open source
+
+First, for a source with a folder on this computer:
 
 - **Local** / **Remote**: hosted sources with a local copy; the one in use marked. Selecting
-  one saves `checkFrom` and rechecks that source alone (`checkOne()`). Disabled during a check.
+  one saves `checkFrom` and checks that source alone. Disabled during a check.
 - **Snapshot**: local sources, and local copies while **Local** is chosen ([local.md](local.md)).
 
-Under an open header, the error or "nothing new", then actions:
+Then the error or "nothing new", then actions:
 
 - **Mark as seen**, when there is something to acknowledge.
 - **Browse all files** / **Hide all files**, always.
@@ -117,6 +150,6 @@ lists, persist like open folders, and don't count files a later check doesn't li
 
 ## Code
 
-Pure: `src/core/check/check.ts`, `file-tree.ts`, `selection.ts`, `filter.ts`. Vault: `src/vault/check/check.ts`. UI:
-`src/ui/check-view.ts`, `check-source.ts`, `file-rows.ts`, `source-ui.ts`, `check-actions.ts`,
+Pure: `src/core/check/check.ts`, `inbox.ts` (the list of sources), `file-tree.ts`, `selection.ts`, `filter.ts`. Vault: `src/vault/check/check.ts`. UI:
+`src/ui/check-view.ts`, `source-list.ts`, `check-source.ts`, `file-rows.ts`, `source-ui.ts`, `check-actions.ts`,
 `fork-change.ts`, `tree.ts`, `filter-panel.ts`. Preview: [preview.md](preview.md).

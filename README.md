@@ -66,6 +66,7 @@ Add `.obsidian/plugins/markdown-remotes/` to the vault's `.gitignore` if you don
 
 1. In **Settings → Markdown Remotes**, select **Add source**. Enter a repo URL, the local path of a git repo on your computer, or both if you have a clone of that repo.
 2. Run **Check sources** from the command palette (or the ribbon). The check view opens in the right sidebar.
+   To check only some, run **Open check view** and use the check button next to a source. Select a source to open it.
 3. Select a file's name to preview it. Select **Mirror** or **Fork** next to a file, or tick several and use **Mirror selected** /
    **Fork selected**.
 4. Check again later. When a mirror or fork changed upstream, select **Update** or **Compare**.
