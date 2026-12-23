@@ -26,7 +26,7 @@ None of this needs a PublicTxt repo on the other end. Outside PublicTxt, the fol
 
 - **Follow** a repo: a note in `follows/` with its `url`, `branch` and optional `include` folders. [Sources](docs/features/sources.md)
 - **Check** what's new, which mirrors are behind, and which forks changed upstream. [Check](docs/features/check.md)
-- **Filter**: narrow a source's news and pages by a combination of tags, before mirroring any, or by what you've mirrored or forked.
+- **Filter**: narrow a source's news and pages by a combination of tags, before mirroring any, by file name, or by what you've mirrored or forked.
   **Follow** tags: what's new lists the pages with them, the rest folded. [Tags](docs/features/tags.md)
 - **Preview** a page: read it rendered, before mirroring or forking it. Nothing is written.
   [Preview](docs/features/preview.md)

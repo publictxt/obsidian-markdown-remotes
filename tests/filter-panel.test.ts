@@ -6,7 +6,7 @@ import { forkableByFolder, forkableUnder, selectedPaths } from '../src/core/chec
 import { matchTags } from '../src/core/tags/filter.ts';
 import type { TagsState } from '../src/vault/tags/tags.ts';
 import { folderOpen, newSourceUi } from '../src/ui/source-ui.ts';
-import { answered, filterAction, filtering, narrowed, newFilterUi } from '../src/ui/filter-panel.ts';
+import { answered, filterAction, filtering, narrowed, needsTags, newFilterUi } from '../src/ui/filter-panel.ts';
 
 const PAGES = { 'w/a.md': ['dev'], 'w/b.md': ['books'], 'n/c.md': ['dev', 'books'], 'n/d.md': [] };
 const check: SourceCheck = {
@@ -25,6 +25,7 @@ const ready: TagsState = { state: 'ready', unread: 0, pages: new Map(Object.entr
 const on = (tag: string) => {
 	const ui = newFilterUi();
 	filterAction(ui, 'filter', undefined);
+	filterAction(ui, 'filter-tags', undefined);
 	filterAction(ui, 'tag-include', tag);
 	return ui;
 };
@@ -34,6 +35,7 @@ test('nothing is left out until a tag is set, or while the filter is hidden', ()
 	assert.equal(narrowed(check, ui, ready), check);
 	filterAction(ui, 'filter', undefined);
 	assert.equal(narrowed(check, ui, ready), check);
+	filterAction(ui, 'filter-tags', undefined);
 	filterAction(ui, 'tag-include', 'dev');
 	assert.deepEqual(narrowed(check, ui, ready).files, ['n/c.md', 'w/a.md']);
 	filterAction(ui, 'filter', undefined);
@@ -119,7 +121,7 @@ test('a followed combo sets the filter to it, and selected again clears it', () 
 	filterAction(ui, 'tag-combo', 'Dev -old');
 	assert.deepEqual([[...ui.tags.include], [...ui.tags.exclude], ui.tags.mode], [['dev'], ['old'], 'all']);
 	filterAction(ui, 'tag-combo', 'dev -old');
-	assert.equal(filtering({ ...ui, open: true }), false);
+	assert.equal(filtering({ ...ui, open: true, tagsOpen: true }), false);
 });
 
 const copied: SourceCheck = { ...check, mirrored: new Map([['w/a.md', 'm/a.md']]), forked: new Map([['n/c.md', 'f/c.md'], ['w/b.md', 'f/b.md']]) };
@@ -145,4 +147,48 @@ test('copies don\'t wait for tags; with a tag set, both narrow', () => {
 	assert.ok(answered(showing('forked'), reading));
 	assert.ok(!answered(showing('forked', 'dev'), reading));
 	assert.deepEqual(narrowed(copied, showing('forked', 'dev'), ready).files, ['n/c.md']);
+});
+
+const named = (name: string, tag?: string) => {
+	const ui = showing('all', tag);
+	filterAction(ui, 'filter-name', undefined);
+	ui.name = name;
+	return ui;
+};
+
+test('a name: every word, any case, in the file name and not its folder; spaces alone set nothing', () => {
+	const files = ['notes/Plain Text.md', 'notes/text.png', 'text/Caf\u00e9.md'];
+	const c: SourceCheck = { ...check, files, changes: files.map((path) => ({ path, status: 'removed' as const, from: null })) };
+	const left = (name: string) => narrowed(c, named(name), ready).files;
+	assert.deepEqual(left('TEXT'), ['notes/Plain Text.md', 'notes/text.png']);
+	assert.deepEqual(left(' text  plain '), ['notes/Plain Text.md']);
+	assert.deepEqual(left('.png'), ['notes/text.png']);
+	assert.deepEqual(left('cafe\u0301'), ['text/Caf\u00e9.md']);
+	assert.deepEqual(narrowed(c, named('png'), ready).changes.map((ch) => ch.path), ['notes/text.png']);
+	assert.equal(narrowed(c, named('  '), ready), c);
+});
+
+test('a name doesn\'t wait for tags, narrows with them, and typing more is a new answer', () => {
+	const reading: TagsState = { state: 'reading', done: 0, total: 1 };
+	const ui = named('a');
+	assert.ok(answered(ui, reading));
+	assert.ok(!answered(named('a', 'dev'), reading));
+	assert.deepEqual(narrowed(check, ui, reading).files, ['w/a.md']);
+	ui.name = 'b';
+	assert.deepEqual(narrowed(check, ui, reading).files, ['w/b.md']);
+	assert.deepEqual(narrowed(check, named('c', 'dev'), ready).files, ['n/c.md']);
+});
+
+test('each part is hidden until asked for; hidden again, it is kept but leaves nothing out', () => {
+	const ui = newFilterUi();
+	filterAction(ui, 'filter', undefined);
+	assert.ok(!ui.nameOpen && !needsTags(ui));
+	const both = named('a', 'dev');
+	assert.ok(needsTags(both));
+	filterAction(both, 'filter-tags', undefined);
+	assert.ok(!needsTags(both));
+	filterAction(both, 'filter-name', undefined);
+	assert.equal(narrowed(check, both, ready), check);
+	filterAction(both, 'filter-name', undefined);
+	assert.deepEqual(narrowed(check, both, ready).files, ['w/a.md']);
 });

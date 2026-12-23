@@ -20,7 +20,7 @@ Obsidian's metadata cache isn't used: it knows only the vault.
 ## Filter
 
 The tag part of the check view's [filter](check.md#filter), which narrows **What's new** and
-**All files**. Its first use reads the source's tags ("Reading 120 pages…").
+**All files**. **By tag** shows it; its first use reads the source's tags ("Reading 120 pages…").
 
 - **Chips** as in PublicTxt Facets: a chip includes or clears its tag, its **✕** excludes or
   clears it. **All** / **Any** of the included, once two are; excluded always wins.

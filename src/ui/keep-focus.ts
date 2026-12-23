@@ -1,7 +1,7 @@
 // Keeping the keyboard's place when a view draws itself again.
 
 /**
- * Notes which control of the tag filter in `root` has the focus, and where its caret is. Call
+ * Notes which control of the filter in `root` has the focus, and where its caret is. Call
  * what it returns once `root` is drawn again.
  */
 export function keepFocus(root: HTMLElement): () => void {

@@ -163,7 +163,7 @@ function section(parent: HTMLElement, ui: SourceUi, key: keyof SourceUi['section
 }
 
 /**
- * What changed, those the tag filter lets through (`all`: the check without it). With followed
+ * What changed, those the filter lets through (`all`: the check without it). With followed
  * tags, those that match, then the others, folded.
  */
 function changes(parent: HTMLElement, d: Drawing, all: SourceCheck, found: boolean): void {
@@ -189,7 +189,7 @@ function otherChanges(el: HTMLElement, d: Drawing, all: SourceCheck, found: bool
 
 /**
  * Every file at head, as a tree, when the user asked for it: to fork what was seen long ago. Those
- * the tag filter lets through, when one is set; `total` is how many there are without it.
+ * the filter lets through, when one is set; `total` is how many there are without it.
  */
 function allFiles(parent: HTMLElement, d: Drawing, total: number, found: boolean): void {
 	const { c, ui } = d;
