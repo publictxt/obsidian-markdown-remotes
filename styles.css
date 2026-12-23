@@ -12,7 +12,13 @@
 	color: var(--text-muted);
 }
 
+/* Leave no gap above a pinned header for scrolling files to show through. */
+.view-content.markdown-remotes-check {
+	padding-top: 0;
+}
+
 .markdown-remotes-check .markdown-remotes-top-bar {
+	padding-top: var(--size-4-3);
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-2);
@@ -173,6 +179,30 @@
 	border-inline-start: none;
 }
 
+.markdown-remotes-check .markdown-remotes-settled {
+	display: inline-flex;
+	margin-inline-start: auto;
+	color: var(--color-green);
+	--icon-size: var(--icon-s);
+}
+
+.markdown-remotes-check .markdown-remotes-source-tools:empty {
+	display: none;
+}
+
+.markdown-remotes-check .markdown-remotes-source-tools button {
+	height: auto;
+	padding: var(--size-4-1) var(--size-4-2);
+	font-size: var(--font-ui-smaller);
+	white-space: normal;
+}
+
+.markdown-remotes-check .markdown-remotes-source-tools > button:not(.mod-cta):not(:hover) {
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+}
+
 /* Local / Remote: one control, its two buttons joined. */
 .markdown-remotes-check .markdown-remotes-from {
 	display: inline-flex;
@@ -246,9 +276,29 @@
 	font-size: var(--font-ui-smaller);
 }
 
-/* A change already dealt with (a copy at head): still listed until marked as seen, faded. */
-.markdown-remotes-check .tree-item-self.markdown-remotes-up-to-date {
-	opacity: 0.6;
+.markdown-remotes-check .markdown-remotes-file {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--size-2-1) var(--size-4-2);
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.markdown-remotes-check .markdown-remotes-file-actions {
+	margin-inline-start: auto;
+	font-size: var(--font-ui-smaller);
+}
+
+.markdown-remotes-check .markdown-remotes-file a:not(:hover) {
+	text-decoration: none;
+}
+
+/* Keep settled files readable and their actions at full contrast. */
+.markdown-remotes-check .markdown-remotes-up-to-date .markdown-remotes-filename a:not(:hover) {
+	color: var(--text-muted);
 }
 
 .markdown-remotes-check .markdown-remotes-copy {

@@ -1,6 +1,7 @@
 // The rows of a check's files in the check view: a folder tree, with what can be done with each
 // file (docs/features/check.md). Draws only.
 
+import type { ChangeStatus } from '../../core/remote/host.ts';
 import { isUpToDate, type SourceCheck } from '../../core/check/check.ts';
 import { fileTree, type TreeFolder } from '../../core/check/file-tree.ts';
 import { canFork, changesIn, forkableByFolder, ticked, type FileList, type Ticked } from '../../core/check/selection.ts';
@@ -91,7 +92,7 @@ export function rowAction(inner: HTMLElement, action: CheckAction, path: string,
 /** A remote file, as a change or a file at head (no status). */
 export interface RemoteFile {
 	path: string;
-	status: string | null;
+	status: ChangeStatus | null;
 	/** A renamed file's old path. */
 	from?: string | null;
 }
@@ -102,24 +103,27 @@ export function mirrorActions(inner: HTMLElement, path: string, both = false): v
 	rowAction(inner, 'update-mirror', path, 'Update', 'Overwrite the mirror with what is upstream now');
 }
 
+const STATUS: Record<ChangeStatus, string> = { added: 'A', modified: 'M', removed: 'D', renamed: 'R' };
+
 /** A file at head can be previewed and, for Markdown, selected and copied. */
 function fileRow(parent: HTMLElement, label: string, file: RemoteFile, d: Drawing): void {
 	const { c, ui } = d;
 	const item = treeItem(parent);
-	const { inner } = item;
-	if (file.status !== null) {
-		inner.createSpan({ cls: `markdown-remotes-status-${file.status}`, text: file.status });
-		inner.appendText(' ');
-	}
+	item.inner.addClass('markdown-remotes-file');
+	const name = item.inner.createSpan({ cls: 'markdown-remotes-filename' });
 	const copyable = canFork({ path: file.path, status: file.status ?? '' });
 	// A file that can be copied is previewed first: its name opens it read-only.
-	if (copyable) previewLink(inner, label, file.path);
-	else inner.appendText(label);
-	if (file.from) inner.appendText(` (from ${file.from})`);
+	if (copyable) previewLink(name, label, file.path);
+	else name.appendText(label);
+	if (file.from) name.appendText(` (from ${file.from})`);
+	const inner = item.inner.createSpan({ cls: 'markdown-remotes-file-actions' });
+	if (file.status !== null) {
+		inner.createSpan({ cls: `markdown-remotes-status-${file.status}`, text: STATUS[file.status], attr: { 'aria-label': file.status } });
+	}
 	// A change you hold a copy of at head: dealt with, though not marked as seen.
 	if (file.status !== null && isUpToDate(c, file)) {
 		item.self.addClass('markdown-remotes-up-to-date');
-		inner.createSpan({ cls: 'markdown-remotes-quiet', text: ' · up to date' });
+		inner.createSpan({ cls: 'markdown-remotes-quiet', text: ' up to date' });
 	}
 	if (!copyable) return;
 	tickBox(item, 'select', file.path, ui.selected.has(file.path) ? 'all' : 'none');

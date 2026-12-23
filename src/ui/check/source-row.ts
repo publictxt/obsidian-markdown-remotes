@@ -40,11 +40,16 @@ export function sourceRow(source: HTMLElement, { follow, result }: InboxRow<Foll
 		branch.appendText(result.check.head.branch);
 	}
 	const when = offers.checkedAt === null ? 'Never checked' : `Checked ${ago(offers.checkedAt, new Date())}`;
-	treeFlair(item, offers.now ? 'Checking…' : flair(result, offers.peek, when), offers.peek?.error ?? undefined);
+	const status = offers.now ? 'Checking…' : flair(result, offers.peek, when);
+	if (status === NOTHING_NEW) {
+		const done = item.self.createSpan({ cls: 'markdown-remotes-settled', attr: { 'aria-label': status } });
+		setIcon(done, 'check');
+	} else treeFlair(item, status, offers.peek?.error ?? undefined);
 	checkButton(item.self, follow.name, when, offers.busy);
 	return item.children;
 }
 
+const NOTHING_NEW = 'Nothing new';
 const PEEK_TEXT: Record<PeekNews, string> = { moved: 'New commits', same: 'No new commits', failed: 'Can\'t be reached' };
 
 /** What a row says: what the check found and the peek adds to it; not checked, the peek, or when it last was (`when`). */
@@ -72,7 +77,7 @@ function summary(r: SourceResult): string {
 		['Forks', r.check.forks.length],
 	];
 	const parts = counts.filter(([, n]) => n > 0).map(([label, n]) => `${label} ${n}`);
-	return parts.join(' · ') || 'Nothing new';
+	return parts.join(' · ') || NOTHING_NEW;
 }
 
 /** How many changes in `list` aren't dealt with yet: a closed source counts only those. */

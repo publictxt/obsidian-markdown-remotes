@@ -13,10 +13,9 @@ import type { SourceOffers } from './source-row.ts';
 import type { SourceUi } from './source-ui.ts';
 
 /** Where an open source is checked from, and committing its folder: kept off its row, so a long list stays one line each. */
-export function folderActions(el: HTMLElement, follow: Follow, offers: SourceOffers): void {
+export function folderActions(row: HTMLElement, follow: Follow, offers: SourceOffers): void {
 	const local = isLocalRepo(follow.url);
 	if (!local && offers.from === null) return;
-	const row = el.createDiv({ cls: 'markdown-remotes-actions' });
 	if (offers.from !== null) {
 		// Local or remote: chosen here, never for the user. Selecting one checks this source from there.
 		const pick = row.createSpan({ cls: 'markdown-remotes-from' });
@@ -37,7 +36,7 @@ export function folderActions(el: HTMLElement, follow: Follow, offers: SourceOff
 }
 
 /** What can be done with the whole source: before the lists, which can be long. */
-export function sourceActions(el: HTMLElement, c: SourceCheck, ui: SourceUi, shown: SourceCheck): void {
+export function sourceActions(row: HTMLElement, c: SourceCheck, ui: SourceUi, shown: SourceCheck): void {
 	const seeable = c.changes.length > 0 || c.reason !== null;
 	const selected = selectedPaths(c, ui.selected).length;
 	// Ticked, and left out by the filter.
@@ -46,7 +45,6 @@ export function sourceActions(el: HTMLElement, c: SourceCheck, ui: SourceUi, sho
 	const forks = selectedForks(c, ui.selected).length;
 	const stale = staleMirrors(c).length;
 	const mirrorsTicked = selectedMirrors(c, ui.selected).length;
-	const row = el.createDiv({ cls: 'markdown-remotes-actions' });
 	// Seeing acknowledges every change, the hidden ones too: the button says so.
 	const ack = filtering(ui.filter) && c.changes.length ? `Mark all ${c.changes.length} as seen` : 'Mark as seen';
 	if (seeable) row.createEl('button', { text: ack, attr: actionAttrs('ack') });

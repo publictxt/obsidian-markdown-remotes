@@ -41,7 +41,8 @@ export function renderSource(parent: HTMLElement, row: InboxRow<Follow, SourceRe
 	const r = row.result;
 	const el = sourceRow(source, row, open, offers);
 	if (!r || !el) return;
-	folderActions(el, row.follow, offers);
+	const toolbar = el.createDiv({ cls: 'markdown-remotes-actions markdown-remotes-source-tools' });
+	folderActions(toolbar, row.follow, offers);
 
 	if (r.error !== null) {
 		el.createEl('p', { cls: 'markdown-remotes-error', text: r.error });
@@ -57,7 +58,7 @@ export function renderSource(parent: HTMLElement, row: InboxRow<Follow, SourceRe
 	if (!hasNews(c)) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'Nothing new since you last looked.' });
 	const shown = narrowed(c, ui.filter, tags);
 	const found = answered(ui.filter, tags);
-	sourceActions(el, c, ui, shown);
+	sourceActions(toolbar, c, ui, shown);
 	if (c.files.length) renderFilter(el, ui.filter, c, tags, r.follow.followTags);
 	changes(el, { ...d, c: shown }, c, found);
 	otherChanges(el, { ...d, c: shown }, c, found);
