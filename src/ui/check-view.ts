@@ -1,7 +1,7 @@
 // The check view: the last check, source by source (docs/features/check.md). It owns the
 // clicks; check-source.ts draws each source.
 
-import { ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
+import { debounce, ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
 import type MarkdownRemotesPlugin from '../main.ts';
 import type { SourceCheck } from '../core/check/check.ts';
 import type { SourceResult } from '../vault/check/check.ts';
@@ -22,7 +22,7 @@ import { folderList } from './file-rows.ts';
 import { actOnForkChange } from './fork-change.ts';
 import { keepFocus } from './keep-focus.ts';
 import { folderOpen, newSourceUi, sourceOpen, type SourceUi } from './source-ui.ts';
-import { filterAction, narrowed, redrawChips } from './filter-panel.ts';
+import { filterAction, narrowed, needsTags, redrawChips } from './filter-panel.ts';
 import { errorText } from '../vault/remote/vault-host.ts';
 import { filterCombos } from '../core/tags/follow.ts';
 
@@ -32,6 +32,9 @@ export class CheckView extends ItemView {
 	private readonly plugin: MarkdownRemotesPlugin;
 	/** What the user opened, closed and ticked, per source key. Kept across checks, gone with the view. */
 	private readonly ui = new Map<string, SourceUi>();
+
+	/** Draws what a typed name leaves: soon, since a source can have thousands of files. */
+	private readonly nameTyped = debounce(() => this.render(), 150, true);
 
 	constructor(leaf: WorkspaceLeaf, plugin: MarkdownRemotesPlugin) {
 		super(leaf);
@@ -54,7 +57,12 @@ export class CheckView extends ItemView {
 		this.contentEl.addClass('markdown-remotes-check');
 		this.registerDomEvent(this.contentEl, 'click', (e) => this.onClick(e));
 		this.registerDomEvent(this.contentEl, 'input', (e) => this.onInput(e));
+		this.registerDomEvent(this.contentEl, 'compositionend', (e) => this.onInput(e));
 		this.render();
+	}
+
+	async onClose(): Promise<void> {
+		this.nameTyped.cancel();
 	}
 
 	/** Draws the last run, or the prompt to run one. */
@@ -80,8 +88,8 @@ export class CheckView extends ItemView {
 		const { data } = this.plugin;
 		for (const r of lastRun.results) {
 			const ui = this.uiOf(r.follow.url);
-			// The filter is in use: the first time, and after a check that found another head.
-			if (r.check && ui.filter.open && sourceOpen(r, ui)) this.plugin.tags.read(r.check);
+			// The tag filter is in use: the first time, and after a check that found another head.
+			if (r.check && needsTags(ui.filter) && sourceOpen(r, ui)) this.plugin.tags.read(r.check);
 			const tags = r.check ? this.plugin.tags.state(r.check) : UNREAD;
 			renderSource(el, r, ui, { from: checkFromOf(data, r.follow.name, r.follow.url), busy: checking !== null }, tags);
 		}
@@ -112,16 +120,26 @@ export class CheckView extends ItemView {
 		if (url) this.act(action, url, path);
 	}
 
-	/** Typing in a tag filter: only its chips are drawn again, so the field stays as it is. */
+	/**
+	 * Typing in a filter. A name: the lists are drawn again, but not while an input method is
+	 * composing, which drawing would cut off. A tag: only the chips, so the field stays as it is.
+	 */
 	private onInput(e: Event): void {
 		// An input event's target is always a node.
 		const node = e.target as Node | null;
-		const input = node?.instanceOf(HTMLInputElement) && node.dataset.find === 'tag' ? node : null;
+		const input = node?.instanceOf(HTMLInputElement) && node.dataset.find ? node : null;
 		const url = input?.closest<HTMLElement>('[data-source]')?.dataset.source;
-		const c = url === undefined ? null : this.result(url)?.check;
-		const el = input?.closest('.markdown-remotes-tag-filter')?.querySelector<HTMLElement>('.markdown-remotes-chips');
-		if (!input || url === undefined || !c || !el) return;
+		if (!input || url === undefined) return;
 		const ui = this.uiOf(url).filter;
+		if (input.dataset.find === 'name') {
+			ui.name = input.value;
+			if ((e as InputEvent).isComposing) this.nameTyped.cancel();
+			else this.nameTyped();
+			return;
+		}
+		const c = this.result(url)?.check;
+		const el = input.closest('.markdown-remotes-tag-filter')?.querySelector<HTMLElement>('.markdown-remotes-chips');
+		if (!c || !el) return;
 		ui.typed = input.value;
 		redrawChips(el, ui, this.plugin.tags.state(c));
 	}
@@ -208,6 +226,7 @@ export class CheckView extends ItemView {
 				break;
 			case 'filter':
 			case 'filter-copies':
+			case 'filter-tags':
 			case 'tag-include':
 			case 'tag-exclude':
 			case 'tag-mode':
@@ -216,6 +235,12 @@ export class CheckView extends ItemView {
 			case 'tag-combo':
 				filterAction(this.uiOf(url).filter, action, path);
 				this.render();
+				break;
+			case 'filter-name':
+				filterAction(this.uiOf(url).filter, action, path);
+				this.render();
+				// Shown: ready to type in.
+				this.contentEl.querySelector<HTMLElement>(`[data-source="${CSS.escape(url)}"] [data-find="name"]`)?.focus();
 				break;
 			case 'tag-retry':
 				this.retryTags(url);

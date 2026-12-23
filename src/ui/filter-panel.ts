@@ -1,8 +1,8 @@
-// The filter over a source's lists in the check view (docs/features/check.md#filter): by copies
-// and by tag. What it leaves of a check, what a click in it does, and drawing it.
+// The filter over a source's lists in the check view (docs/features/check.md#filter): by copies,
+// by name and by tag. What it leaves of a check, what a click in it does, and drawing it.
 
 import type { SourceCheck } from '../core/check/check.ts';
-import { byCopy, byTag, COPIES, kept, type Copies, type Keep } from '../core/check/filter.ts';
+import { byCopy, byName, byTag, COPIES, kept, type Copies, type Keep } from '../core/check/filter.ts';
 import { comboKey, comboText, parseCombo, type TagCombo } from '../core/tags/combo.ts';
 import { chips, isSet, NO_FILTER, press, sameFilter, shownChips, type Chip, type PageTags, type TagFilter } from '../core/tags/filter.ts';
 import { comboFilter, filterCombos } from '../core/tags/follow.ts';
@@ -15,6 +15,12 @@ export interface FilterUi {
 	open: boolean;
 	/** Files by the copies the user has of them. */
 	copies: Copies;
+	/** The name field is shown. Hidden, what is typed is kept but leaves nothing out; so for the tags. */
+	nameOpen: boolean;
+	/** Typed to find files by name. */
+	name: string;
+	/** The tags are shown. Until then they aren't read. */
+	tagsOpen: boolean;
 	tags: TagFilter;
 	/** Typed to find a chip. */
 	typed: string;
@@ -23,36 +29,53 @@ export interface FilterUi {
 }
 
 export function newFilterUi(): FilterUi {
-	return { open: false, copies: 'all', tags: NO_FILTER, typed: '', all: false };
+	return { open: false, copies: 'all', nameOpen: false, name: '', tagsOpen: false, tags: NO_FILTER, typed: '', all: false };
+}
+
+/** What is typed to find files by name, while that part is shown. */
+function nameOf(ui: FilterUi): string {
+	return ui.nameOpen ? ui.name.trim() : '';
+}
+
+/** The tags set, while that part is shown. */
+function tagsOf(ui: FilterUi): TagFilter {
+	return ui.tagsOpen ? ui.tags : NO_FILTER;
+}
+
+/** Whether the filter needs the source's tags: its tag part is shown. */
+export function needsTags(ui: FilterUi): boolean {
+	return ui.open && ui.tagsOpen;
 }
 
 /** Whether the filter leaves files out. */
 export function filtering(ui: FilterUi): boolean {
-	return ui.open && (ui.copies !== 'all' || isSet(ui.tags));
+	return ui.open && (ui.copies !== 'all' || nameOf(ui) !== '' || isSet(tagsOf(ui)));
 }
 
 /** Whether the lists show what the filter leaves: it is set, and doesn't wait for tags. Counts are then "3 of 12". */
 export function answered(ui: FilterUi, tags: TagsState): boolean {
-	return filtering(ui) && (!isSet(ui.tags) || tags.state === 'ready');
+	return filtering(ui) && (!isSet(tagsOf(ui)) || tags.state === 'ready');
 }
 
 /** The last answer of `narrowed`, per filter: the view draws again at every click. */
-const last = new WeakMap<FilterUi, { c: SourceCheck; pages: PageTags | null; copies: Copies; tagFilter: TagFilter; out: SourceCheck }>();
+const last = new WeakMap<FilterUi, { c: SourceCheck; pages: PageTags | null; copies: Copies; name: string; tagFilter: TagFilter; out: SourceCheck }>();
 
 /** `c` with only the changes and files the filter lets through: what the lists show, and their tick boxes are of. */
 export function narrowed(c: SourceCheck, ui: FilterUi, tags: TagsState): SourceCheck {
 	if (!filtering(ui)) return c;
-	const { copies, tags: tagFilter } = ui;
+	const { copies } = ui;
+	const name = nameOf(ui);
+	const tagFilter = tagsOf(ui);
 	const pages = tags.state === 'ready' ? tags.pages : null;
 	const was = last.get(ui);
-	if (was && was.c === c && was.pages === pages && was.copies === copies && was.tagFilter === tagFilter) return was.out;
-	const keeps = [byCopy(c, copies), isSet(tagFilter) ? byTag(pages, tagFilter) : null].filter((k): k is Keep => k !== null);
+	if (was && was.c === c && was.pages === pages && was.copies === copies && was.name === name && was.tagFilter === tagFilter) return was.out;
+	const keeps = [byCopy(c, copies), byName(name), isSet(tagFilter) ? byTag(pages, tagFilter) : null].filter((k): k is Keep => k !== null);
 	const out = kept(c, keeps);
-	last.set(ui, { c, pages, copies, tagFilter, out });
+	last.set(ui, { c, pages, copies, name, tagFilter, out });
 	return out;
 }
 
-export type FilterAction = Extract<CheckAction, 'filter' | 'filter-copies' | `tag-${string}`>;
+export type FilterAction = Extract<CheckAction, 'filter' | `filter-${string}` | `tag-${string}`>;
 
 /** Does what a click in the filter does to what is set; `tag` is the chip's, a followed combo's line, or which copies. */
 export function filterAction(ui: FilterUi, action: Exclude<FilterAction, 'tag-retry' | 'tag-follow'>, tag: string | undefined): void {
@@ -62,6 +85,12 @@ export function filterAction(ui: FilterUi, action: Exclude<FilterAction, 'tag-re
 			break;
 		case 'filter-copies':
 			ui.copies = COPIES.find((c) => c === tag) ?? 'all';
+			break;
+		case 'filter-name':
+			ui.nameOpen = !ui.nameOpen;
+			break;
+		case 'filter-tags':
+			ui.tagsOpen = !ui.tagsOpen;
 			break;
 		case 'tag-include':
 		case 'tag-exclude':
@@ -90,7 +119,7 @@ export function filterAction(ui: FilterUi, action: Exclude<FilterAction, 'tag-re
 
 /** The button that shows or hides the filter, in the source's `actions` row. */
 export function filterButton(actions: HTMLElement, ui: FilterUi): void {
-	actions.createEl('button', { text: ui.open ? 'Hide filter' : 'Filter', attr: { ...actionAttrs('filter'), 'aria-expanded': String(ui.open), 'aria-label': 'Show only the pages you choose, in what\'s new and all files: by mirrors and forks, or by tag' } });
+	actions.createEl('button', { text: ui.open ? 'Hide filter' : 'Filter', attr: { ...actionAttrs('filter'), 'aria-expanded': String(ui.open), 'aria-label': 'Show only the pages you choose, in what\'s new and all files: by mirrors and forks, by name, or by tag' } });
 }
 
 const COPIES_TEXT: Record<Copies, string> = { all: 'All', mirrored: 'Mirrored', forked: 'Forked', neither: 'Neither' };
@@ -104,11 +133,29 @@ function copiesRow(el: HTMLElement, ui: FilterUi, c: SourceCheck): void {
 	}
 }
 
-/** The filter itself, when shown: copies, then tags; `followed`: the source's followed tags. */
+/** The buttons that show or hide the name field and the tags. */
+function partsRow(el: HTMLElement, ui: FilterUi): void {
+	const row = el.createDiv({ cls: 'markdown-remotes-actions' });
+	const part = (action: 'filter-name' | 'filter-tags', text: string, open: boolean, label: string) =>
+		row.createEl('button', { text, cls: open ? 'mod-cta' : '', attr: { ...actionAttrs(action), 'aria-expanded': String(open), 'aria-label': label } });
+	part('filter-name', 'By name', ui.nameOpen, 'Filter by file name');
+	part('filter-tags', 'By tag', ui.tagsOpen, 'Filter by tag: reads the tags of the source\'s pages');
+}
+
+/** The filter itself, when shown: copies, then the name field and the tags, each when shown; `followed`: the source's followed tags. */
 export function renderFilter(parent: HTMLElement, ui: FilterUi, c: SourceCheck, tags: TagsState, followed: readonly TagCombo[]): void {
 	if (!ui.open) return;
 	const el = parent.createDiv({ cls: 'markdown-remotes-tag-filter' });
 	copiesRow(el, ui, c);
+	partsRow(el, ui);
+	if (ui.nameOpen) {
+		el.createDiv({ cls: 'markdown-remotes-actions' }).createEl('input', { type: 'search', placeholder: 'Find by file name', value: ui.name, attr: { 'data-find': 'name', 'aria-label': 'Find by file name' } });
+	}
+	if (ui.tagsOpen) renderTags(el, ui, tags, followed);
+}
+
+/** The tag part: the followed tags, then the chips, or why there are none. */
+function renderTags(el: HTMLElement, ui: FilterUi, tags: TagsState, followed: readonly TagCombo[]): void {
 	const row = el.createDiv({ cls: 'markdown-remotes-actions' });
 	if (tags.state === 'error') {
 		el.createEl('p', { cls: 'markdown-remotes-error', text: tags.message });
