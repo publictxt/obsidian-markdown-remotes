@@ -19,7 +19,8 @@ const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 export function linkRefs(text: string): LinkRef[] {
 	const plain = text.replace(CODE, (m) => m.replace(/[^\n]/g, ' '));
 	const refs: LinkRef[] = [];
-	for (const m of plain.matchAll(WIKI)) refs.push({ target: (m[1] ?? '').trim(), wiki: true });
+	// In a table the pipe after a wikilink's target is escaped: `[[b\|alias]]`.
+	for (const m of plain.matchAll(WIKI)) refs.push({ target: (m[1] ?? '').replace(/\\$/, '').trim(), wiki: true });
 	for (const m of plain.matchAll(MARKDOWN)) refs.push({ target: hrefPath((m[1] ?? '').replace(/^<|>$/g, '')), wiki: false });
 	for (const m of plain.matchAll(HTML_SRC)) refs.push({ target: hrefPath(m[1] ?? m[2] ?? ''), wiki: false });
 	return refs.filter((r) => r.target !== '' && !EXTERNAL.test(r.target));
