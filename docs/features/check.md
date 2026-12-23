@@ -31,22 +31,17 @@ A file back after `fork_seen: gone` is listed again if its blob differs from `fo
 
 ## Check view
 
-**Check sources** (command, ribbon) opens the view in the right sidebar and checks every source
-in turn; **Open check view** opens it without checking.
+**Open check view** (command, ribbon) opens it in the right sidebar, checking nothing.
 
 ### Sources
 
-Every followed source is listed, checked or not, a line each. What a check found is in memory
-only; `checkedAt` is saved per source. Sources are checked in turn, and each result shows as it
-comes:
+Every followed source is listed, checked or not, a line each. The check button on a source's row
+checks that source; there is no check of every source, until a cheap peek can say which moved
+([intent.md](../intent.md#later)). One check runs at a time.
 
-- **Check all**: every source. Only this drops the saved state of sources no longer followed.
-- The check button on a source's row: that source alone (`check([url])`).
-- **Check these**, on **Not checked this session**: the sources listed there.
-
-A check starting with Obsidian waits for the workspace to be ready, so a half-loaded metadata
-cache can't make sources look unfollowed. State is saved from what it is when a source's check
-ends, so one acknowledged meanwhile stays acknowledged.
+What a check found is in memory only; `checkedAt` is saved per source. State is saved from what
+it is when the check ends, so a source acknowledged meanwhile stays acknowledged. It is also when
+the state of sources no longer followed is dropped, unless a follow note can't be read.
 
 Groups (`inbox()`), each in the order of the follow notes' paths, empty ones left out:
 
@@ -58,11 +53,11 @@ Groups (`inbox()`), each in the order of the follow notes' paths, empty ones lef
 | **Not checked this session** | No check since the plugin loaded |
 
 A source keeps its group until its next check, so it stays put while it is dealt with. One
-checked alone that lands in a closed **Nothing new** gets a notice, or, if the source is open,
+that lands in a closed **Nothing new** gets a notice, or, if the source is open,
 opens the group.
 
 **Find a source**, from six sources on, leaves those whose name has every word typed, and opens
-every group. **Check these** then checks only those left; **Check all** still checks all.
+every group.
 
 A source's row: remote name (opens the follow note), branch, summary (`New 4 · Mirrors 1 ·
 Forks 2`, with `Other 3` for a source with followed tags; "Nothing new" or "Error"), or when it

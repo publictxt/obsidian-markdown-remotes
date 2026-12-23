@@ -25,8 +25,8 @@ export default class MarkdownRemotesPlugin extends Plugin {
 	data!: MarkdownRemotesData;
 	/** What the last check of each source found, by its key; in memory only. */
 	results: ReadonlyMap<string, SourceResult> = new Map();
-	/** While a check runs: its progress text, and the source being checked; `null` otherwise. */
-	checking: { text: string; url: string | null } | null = null;
+	/** The key of the source being checked; `null`: none. */
+	checking: string | null = null;
 	/** Keeps follow notes' mirror and fork lists current. */
 	forkLists!: ForkLists;
 	/** The tags of checked sources, once they are used. */
@@ -45,7 +45,7 @@ export default class MarkdownRemotesPlugin extends Plugin {
 		this.registerView(VIEW_TYPE_UPSTREAM, (leaf) => new UpstreamView(leaf, this));
 		this.registerView(VIEW_TYPE_PREVIEW, (leaf) => new PreviewView(leaf, this));
 		this.registerView(VIEW_TYPE_LINK_REPORT, (leaf) => new LinkReportView(leaf));
-		this.addRibbonIcon('git-compare', 'Check sources', () => void this.showAndCheck());
+		this.addRibbonIcon('git-compare', 'Open check view', () => void this.showCheckView());
 		registerCommands(this);
 
 		this.forkLists = new ForkLists(this);
@@ -92,30 +92,32 @@ export default class MarkdownRemotesPlugin extends Plugin {
 		return scanFollows(this.app);
 	}
 
-	/**
-	 * Checks the sources `urls`, or every one, in turn (one git process at a time). Each result is
-	 * shown, and its `checkedAt` saved, as it comes; the other sources keep theirs.
-	 */
-	async check(urls?: readonly string[]): Promise<void> {
+	/** Checks the source `url`: keeps the result for the view, and saves `checkedAt`. One at a time. */
+	async check(url: string): Promise<void> {
 		if (this.checking !== null) return;
-		await this.whileChecking('Checking…', async () => {
-			// Not as Obsidian starts: with the metadata cache half loaded, follow notes read as
-			// invalid, and the state of every source would be dropped as no longer followed.
+		this.checking = url;
+		this.renderViews();
+		try {
+			// Not as Obsidian starts: with the metadata cache half loaded, follow notes read as invalid.
 			await new Promise<void>((ready) => this.app.workspace.onLayoutReady(ready));
-			const all = urls ?? this.follows().follows.map((f) => f.url);
-			for (const [i, url] of all.entries()) {
-				// As it is now: its note may have changed, or gone, since the run started.
-				const follow = this.followOf(url);
-				if (!follow) continue;
-				this.checking = { text: all.length === 1 ? `Checking ${follow.name}…` : `Checking ${i + 1} of ${all.length}…`, url };
-				this.renderViews();
-				const result = await checkFollow(this.app, this.data, this.tags, follow);
-				this.results = new Map(this.results).set(url, result);
-				// From the state as it is now: a source acknowledged meanwhile keeps that.
-				if (result.check) this.saveSoon({ ...this.data, state: { ...this.data.state, [url]: checked(this.data.state[url], new Date().toISOString()) } });
-			}
-			if (!urls) await this.save({ ...this.data, state: onlyFollowed(this.data.state, this.follows().follows.map((f) => f.url)) });
-		});
+			const follow = this.followOf(url);
+			if (!follow) return;
+			const result = await checkFollow(this.app, this.data, this.tags, follow);
+			this.results = new Map(this.results).set(url, result);
+			// From the state as it is now: a source acknowledged meanwhile keeps that.
+			if (result.check) await this.save({ ...this.data, state: this.pruned({ ...this.data.state, [url]: checked(this.data.state[url], new Date().toISOString()) }) });
+		} catch (e) {
+			new Notice(errorText(e));
+		} finally {
+			this.checking = null;
+			this.renderViews();
+		}
+	}
+
+	/** `state` without the sources no longer followed; all of it while a follow note can't be read, since it may be one of them. */
+	private pruned(state: MarkdownRemotesData['state']): MarkdownRemotesData['state'] {
+		const { follows, invalid } = this.follows();
+		return invalid.length ? state : onlyFollowed(state, follows.map((f) => f.url));
 	}
 
 	/** Chooses where the hosted source `url` is checked from, its local copy or the network, and checks it from there. */
@@ -123,25 +125,11 @@ export default class MarkdownRemotesPlugin extends Plugin {
 		const follow = this.followOf(url);
 		if (!follow || this.checking !== null) return;
 		await this.save({ ...this.data, checkFrom: { ...this.data.checkFrom, [follow.name]: from } });
-		await this.check([url]);
+		await this.check(url);
 	}
 
 	private followOf(url: string): Follow | undefined {
 		return this.follows().follows.find((f) => f.url === url);
-	}
-
-	/** Runs `job` with `text` as the views' progress text; an error is a notice. */
-	private async whileChecking(text: string, job: () => Promise<void>): Promise<void> {
-		this.checking = { text, url: null };
-		this.renderViews();
-		try {
-			await job();
-		} catch (e) {
-			new Notice(errorText(e));
-		} finally {
-			this.checking = null;
-			this.renderViews();
-		}
 	}
 
 	/** Moves a source's `seenCommit` to the last check's head. */
@@ -205,13 +193,7 @@ export default class MarkdownRemotesPlugin extends Plugin {
 	async snapshot(url: string): Promise<void> {
 		const follow = this.followOf(url);
 		if (!follow) return;
-		await snapshotAndTell(this.app, this.dialogs, this.data, follow, () => this.check([url]));
-	}
-
-	/** Opens the check view, then checks every source. */
-	async showAndCheck(): Promise<void> {
-		await this.showCheckView();
-		await this.check();
+		await snapshotAndTell(this.app, this.dialogs, this.data, follow, () => this.check(url));
 	}
 
 	/** Opens the check view in the right sidebar, or reveals it. */

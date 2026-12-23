@@ -6,15 +6,6 @@
 	color: var(--text-warning);
 }
 
-.markdown-remotes-check .markdown-remotes-check-bar {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: var(--size-4-2);
-	margin-bottom: var(--size-4-3);
-}
-
-.markdown-remotes-check .markdown-remotes-status,
 .markdown-remotes-check .markdown-remotes-quiet,
 .markdown-remotes-upstream .markdown-remotes-quiet,
 .markdown-remotes-check .markdown-remotes-branch {

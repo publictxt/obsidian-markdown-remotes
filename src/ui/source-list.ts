@@ -4,7 +4,7 @@
 import type { InboxGroup, SourceGroup } from '../core/check/inbox.ts';
 import type { Follow } from '../core/sources/follow-note.ts';
 import type { SourceResult } from '../vault/check/check.ts';
-import { actionAttrs, setAction } from './check-actions.ts';
+import { setAction } from './check-actions.ts';
 import { treeItem } from './tree.ts';
 
 const TITLES: Record<SourceGroup, string> = {
@@ -20,14 +20,11 @@ export function newGroupsOpen(): Record<SourceGroup, boolean> {
 }
 
 /** A group's heading, which opens and closes it. Returns where its sources go, or `null` when closed. */
-export function renderGroup(parent: HTMLElement, { group, rows }: InboxGroup<Follow, SourceResult>, open: boolean, busy: boolean): HTMLElement | null {
+export function renderGroup(parent: HTMLElement, { group, rows }: InboxGroup<Follow, SourceResult>, open: boolean): HTMLElement | null {
 	const item = treeItem(parent, open);
 	item.self.addClass('markdown-remotes-group');
 	setAction(item.self, 'toggle-group', group);
 	item.inner.setText(`${TITLES[group]} (${rows.length})`);
-	if (group === 'unchecked') {
-		item.self.createEl('button', { text: 'Check these', attr: { ...actionAttrs('check-group', group), 'aria-label': 'Check only the sources listed here', ...(busy ? { disabled: 'true' } : {}) } });
-	}
 	item.children?.addClass('markdown-remotes-group-sources');
 	return item.children;
 }

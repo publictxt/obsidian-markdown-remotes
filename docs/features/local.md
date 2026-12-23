@@ -54,7 +54,7 @@ and `mirror_repo` stay the hosted URL. The copy's folder in `localPaths` can sup
   repo's top with a remote whose canonical URL is the source's (`hasRemote()`, `copyProblem()`);
   never made a repo. The settings row says `local copy: /path`.
 - **Local or remote**: chosen in the check view, saved in `checkFrom`; until chosen, **Local**.
-  **Check all**, mirrors and forks use the current choice.
+  Checks, mirrors and forks use the current choice.
 - **Missing folder is an error**: git's own, naming the folder. The network is never used
   instead; the user selects **Remote**.
 - **Snapshot**: offered while **Local** is chosen. A copy that's no longer a repo is an error,
