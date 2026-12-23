@@ -2,6 +2,7 @@
 
 import type MarkdownRemotesPlugin from '../main.ts';
 import { forkActiveMirror, forkFromSource, mirrorFromSource, previewFromSource } from '../ui/pick-source.ts';
+import { PreviewView, type WithLinks } from '../ui/preview-view.ts';
 import { stopMirroringActive } from '../vault/mirror/mirror.ts';
 import { compareActiveFork } from '../vault/fork/compare.ts';
 import { unwrapActive } from '../vault/fork/review.ts';
@@ -17,6 +18,20 @@ export function registerCommands(plugin: MarkdownRemotesPlugin): void {
 	plugin.addCommand({ id: 'fork-mirror', name: 'Fork this mirror', callback: () => forkActiveMirror(plugin) });
 	plugin.addCommand({ id: 'fork-file', name: 'Fork a file from a source', callback: () => forkFromSource(plugin) });
 	plugin.addCommand({ id: 'preview-file', name: 'Preview a file from a source', callback: () => previewFromSource(plugin) });
+	// Only while a preview is the active tab, with linked pages left to copy.
+	const withLinks = (id: string, name: string, as: WithLinks) =>
+		plugin.addCommand({
+			id,
+			name,
+			checkCallback: (checking) => {
+				const view = app.workspace.getActiveViewOfType(PreviewView);
+				if (!view?.canCopyWithLinks(as)) return false;
+				if (!checking) view.copyWithLinks(as);
+				return true;
+			},
+		});
+	withLinks('mirror-with-links', 'Mirror previewed page and the pages it links to', 'mirror');
+	withLinks('fork-with-links', 'Fork previewed page and the pages it links to', 'fork');
 	plugin.addCommand({ id: 'compare-fork', name: 'Compare this fork with upstream', callback: () => void compareActiveFork(app, plugin.data) });
 	plugin.addCommand({ id: 'unwrap-fork', name: 'Make this fork for review a note', callback: () => void unwrapActive(app, plugin.dialogs) });
 	plugin.addCommand({ id: 'convert-links', name: "Convert links in this note to the vault's link format", callback: () => void convertActive(app) });
