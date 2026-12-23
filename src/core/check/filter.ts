@@ -2,6 +2,7 @@
 // a test a file passes or not, and they all narrow the same lists. Pure.
 
 import { isCopyable } from '../copy/copy.ts';
+import { baseName } from '../copy/link-text.ts';
 import { passes, type PageTags, type TagFilter } from '../tags/filter.ts';
 import type { SourceCheck } from './check.ts';
 
@@ -26,6 +27,20 @@ export function byTag(pages: PageTags | null, f: TagFilter): Keep {
 		if (pages === null || !isCopyable(path)) return false;
 		const tags = pages.get(path);
 		return tags === undefined ? status !== null : passes(f, tags);
+	};
+}
+
+/**
+ * Files whose name, extension included, has every word of `typed`, in any order and whatever the
+ * case; folders don't count. `null` when nothing is typed.
+ */
+export function byName(typed: string): Keep | null {
+	const plain = (s: string) => s.normalize('NFC').toLowerCase();
+	const words = plain(typed).split(/\s+/).filter(Boolean);
+	if (!words.length) return null;
+	return (path) => {
+		const name = plain(baseName(path));
+		return words.every((w) => name.includes(w));
 	};
 }
 
