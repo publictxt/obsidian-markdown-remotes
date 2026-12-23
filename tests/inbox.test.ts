@@ -35,11 +35,16 @@ test('groupOf: up to date changes, and those without a followed tag, are quiet',
 
 const follows = ['garden', 'My Notes', 'recipes', 'wiki'].map((name) => ({ name, url: `local:${name}` }));
 const results = new Map<string, { group: FoundGroup }>([['local:garden', { group: 'quiet' }], ['local:recipes', { group: 'needs' }], ['local:unfollowed', { group: 'new' }]]);
-const names = (find?: string) => inbox(follows, results, find).map((g) => [g.group, g.rows.map((r) => r.follow.name)]);
+const names = (find?: string) => inbox(follows, results, () => false, find).map((g) => [g.group, g.rows.map((r) => r.follow.name)]);
 
 test('inbox: every followed source in its group, in order; empty groups and unfollowed results left out', () => {
 	assert.deepEqual(names(), [['needs', ['recipes']], ['quiet', ['garden']], ['unchecked', ['My Notes', 'wiki']]]);
-	assert.deepEqual(inbox(follows, new Map()).map((g) => [g.group, g.rows.length]), [['unchecked', 4]]);
+	assert.deepEqual(inbox(follows, new Map(), () => false).map((g) => [g.group, g.rows.length]), [['unchecked', 4]]);
+});
+
+test('inbox: new commits lift a source out of the groups with nothing to do, not out of the others', () => {
+	const moved = new Set(['garden', 'recipes', 'wiki']);
+	assert.deepEqual(inbox(follows, results, (f) => moved.has(f.name)).map((g) => [g.group, g.rows.map((r) => r.follow.name)]), [['needs', ['recipes']], ['moved', ['garden', 'wiki']], ['unchecked', ['My Notes']]]);
 });
 
 test('inbox: finds sources by the words in their name', () => {

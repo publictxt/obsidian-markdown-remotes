@@ -39,6 +39,7 @@
 | match links | Point broken links at the one note of that name |
 | fix links | Convert and match: broken links matched, the rest converted |
 | check | One look at a source: what's new, mirrors, forks |
+| peek | Asking where a source's branch is upstream, fetching nothing: new commits or not |
 | tag filter | Included and excluded tags that narrow what's new and all files |
 | tag index | The tags of a commit's Markdown files, kept in the clone |
 | unread | Of a page: not in the tag index, so its tags aren't known |

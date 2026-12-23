@@ -36,8 +36,14 @@ A file back after `fork_seen: gone` is listed again if its blob differs from `fo
 ### Sources
 
 Every followed source is listed, checked or not, a line each. The check button on a source's row
-checks that source; there is no check of every source, until a cheap peek can say which moved
-([intent.md](../intent.md#later)). One check runs at a time.
+checks that source. Over the list, for every source, whatever **Find a source** leaves:
+
+- **Peek all**: which have new commits ([Peek](#peek)).
+- **Check all**: checks each in turn; each result shows as it comes.
+- **Expand all** opens every group and every source checked this session. **Collapse all** closes
+  the sources, and puts the groups back as they start.
+
+One check or peek runs at a time; its progress is beside the buttons.
 
 What a check found is in memory only; `checkedAt` is saved per source. State is saved from what
 it is when the check ends, so a source acknowledged meanwhile stays acknowledged. It is also when
@@ -49,10 +55,11 @@ Groups (`inbox()`), each in the order of the follow notes' paths, empty ones lef
 |---|---|
 | **Needs you** | An error, or mirrors or forks changed upstream |
 | **New to read** | Only pages in **What's new** that aren't up to date |
+| **New commits** | None of the above, and new commits at the last peek. **Check these** checks them |
 | **Nothing new** | Neither; closed until opened. **Other changes** alone don't count as new |
 | **Not checked this session** | No check since the plugin loaded |
 
-A source keeps its group until its next check, so it stays put while it is dealt with. One
+A source keeps its group until its next check or peek, so it stays put while it is dealt with. One
 that lands in a closed **Nothing new** gets a notice, or, if the source is open,
 opens the group.
 
@@ -64,6 +71,18 @@ Forks 2`, with `Other 3` for a source with followed tags; "Nothing new" or "Erro
 was last checked. Sources start closed; one not checked this session can't be opened. Opening
 one closes the others; Ctrl/Cmd keeps them open. What is open stays so across checks until the
 view closes.
+
+### Peek
+
+A peek asks where a source's branch is upstream (`RemoteHost.peek()`, `ls-remote`), four sources
+at a time. It makes no clone, fetches nothing and saves nothing; it is kept in memory until the
+source's next check. The commit is compared with the head of the last check this session, else
+with `seenCommit` (`peekNews()`):
+
+- **New commits**: another one, or none was seen yet. They may not touch `include`: only a check
+  can tell.
+- **No new commits**: the same. Mirrors and forks may still be behind it.
+- **Can't be reached**: the error is on hover.
 
 ### An open source
 
@@ -145,13 +164,14 @@ lists, persist like open folders, and don't count files a later check doesn't li
 
 ## Code
 
-Pure: `src/core/check/check.ts`, `inbox.ts` (the list of sources), `file-tree.ts`, `selection.ts`,
-`filter.ts`. Vault: `src/vault/check/check.ts`. Preview: [preview.md](preview.md). UI, in
+Pure: `src/core/check/check.ts`, `inbox.ts` (the list of sources), `peek.ts`, `file-tree.ts`, `selection.ts`,
+`filter.ts`. Vault: `src/vault/check/check.ts`, `peek.ts`. Preview: [preview.md](preview.md). UI, in
 `src/ui/check/`:
 
 | File | Holds |
 |---|---|
 | `view.ts` | The view: draws the list, routes clicks and typing |
+| `top-bar.ts` | The buttons for every source |
 | `group.ts`, `source.ts` | A group's heading; one source, from the parts below |
 | `source-row.ts`, `toolbar.ts` | A source's row; the buttons over its lists |
 | `file-lists.ts`, `copy-lists.ts` | What's new, other changes, all files; mirrors and forks changed upstream |

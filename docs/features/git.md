@@ -26,6 +26,7 @@ re-set before each fetch (`remote set-url`), so a moved folder is followed. No f
 |---|---|
 | (first use) | `clone --bare --filter=blob:none`; `remote.origin.fetch = +refs/heads/*:refs/heads/*` |
 | `head` | No `branch`: `ls-remote --symref origin HEAD` for the default. `fetch --prune` unless the commit is already here; `rev-parse` commit and tree |
+| `peek` | `ls-remote <remote> HEAD`, or `refs/heads/<branch>`: the commit. Needs no clone, so it isn't queued |
 | `tree` | `ls-tree -r -z` of a tree or a commit, blobs only (submodules skipped), at paths that can name a file (`isRepoFilePath()`). Never fetches: one the clone lacks is an error |
 | `changes` | `null` if `base` is unknown or not an ancestor (`cat-file -e`, `merge-base --is-ancestor`); else `diff --name-status -z -M`, paths as `tree`: renamed from a path left out, added; renamed to one, removed |
 | `blob` | `cat-file blob`, fetched on demand |
