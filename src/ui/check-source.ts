@@ -17,7 +17,7 @@ import type { CheckFrom } from '../settings.ts';
 import type { TagsState } from '../vault/tags/tags.ts';
 import { actionAttrs, setAction } from './check-actions.ts';
 import { folderRows, listed, mirrorActions, previewLink, rowAction, tickBox, type Drawing } from './file-rows.ts';
-import { sourceOpen, type SourceUi } from './source-ui.ts';
+import type { SourceUi } from './source-ui.ts';
 import { filterButton, filtering, answered, narrowed, renderFilter } from './filter-panel.ts';
 import { treeFlair, treeItem } from './tree.ts';
 
@@ -38,8 +38,8 @@ function reasonText(reason: NewReason | null, copy: boolean): string | null {
 	return reason ? REASON[reason] : null;
 }
 
-/** What a source's header offers besides opening it. */
-export interface HeaderOffers {
+/** What a source offers besides what its check found. */
+export interface SourceOffers {
 	/** Where it is checked from, for a hosted source with a local copy; `null`: no choice. */
 	from: CheckFrom | null;
 	/** A check is running: the choice, and another check, wait. */
@@ -50,11 +50,12 @@ export interface HeaderOffers {
 	checkedAt: string | null;
 }
 
-export function renderSource(parent: HTMLElement, row: InboxRow<Follow, SourceResult>, ui: SourceUi, offers: HeaderOffers, tags: TagsState): void {
+export function renderSource(parent: HTMLElement, row: InboxRow<Follow, SourceResult>, open: boolean, ui: SourceUi, offers: SourceOffers, tags: TagsState): void {
 	const source = parent.createDiv({ cls: 'markdown-remotes-source', attr: { 'data-source': row.follow.url } });
 	const r = row.result;
-	const el = header(source, row, r !== null && sourceOpen(r, ui), offers);
+	const el = header(source, row, open, offers);
 	if (!r || !el) return;
+	folderActions(el, row.follow, offers);
 
 	if (r.error !== null) {
 		el.createEl('p', { cls: 'markdown-remotes-error', text: r.error });
@@ -104,7 +105,7 @@ function actions(el: HTMLElement, c: SourceCheck, ui: SourceUi, shown: SourceChe
 }
 
 /** The source's row, which opens and closes it once checked. Returns where its details go, or `null` when closed. */
-function header(source: HTMLElement, { follow, result }: InboxRow<Follow, SourceResult>, open: boolean, offers: HeaderOffers): HTMLElement | null {
+function header(source: HTMLElement, { follow, result }: InboxRow<Follow, SourceResult>, open: boolean, offers: SourceOffers): HTMLElement | null {
 	const local = isLocalRepo(follow.url);
 	const item = treeItem(source, result ? open : undefined);
 	item.self.addClass('markdown-remotes-source-head');
@@ -114,9 +115,17 @@ function header(source: HTMLElement, { follow, result }: InboxRow<Follow, Source
 	const when = offers.checkedAt === null ? 'Never checked' : `Checked ${ago(offers.checkedAt, new Date())}`;
 	treeFlair(item, offers.now ? 'Checking…' : result ? summary(result) : when);
 	checkButton(item.self, follow.name, when, offers.busy);
+	return item.children;
+}
+
+/** Where an open source is checked from, and committing its folder: kept off its row, so a long list stays one line each. */
+function folderActions(el: HTMLElement, follow: Follow, offers: SourceOffers): void {
+	const local = isLocalRepo(follow.url);
+	if (!local && offers.from === null) return;
+	const row = el.createDiv({ cls: 'markdown-remotes-actions' });
 	if (offers.from !== null) {
 		// Local or remote: chosen here, never for the user. Selecting one checks this source from there.
-		const pick = item.self.createSpan({ cls: 'markdown-remotes-from' });
+		const pick = row.createSpan({ cls: 'markdown-remotes-from' });
 		const choice = (from: CheckFrom, text: string, label: string) =>
 			pick.createEl('button', {
 				text,
@@ -129,9 +138,8 @@ function header(source: HTMLElement, { follow, result }: InboxRow<Follow, Source
 	// For the folder being checked: a local source's, or a local copy while it is what is checked.
 	// A copy checked from the remote would commit, and the check after show nothing of it.
 	if (local || offers.from === 'local') {
-		item.self.createEl('button', { text: 'Snapshot', attr: { ...actionAttrs('snapshot'), 'aria-label': local ? 'Commit what changed in this folder, then check again' : 'Commit what changed in the local copy, then check again' } });
+		row.createEl('button', { text: 'Snapshot', attr: { ...actionAttrs('snapshot'), 'aria-label': local ? 'Commit what changed in this folder, then check again' : 'Commit what changed in the local copy, then check again' } });
 	}
-	return item.children;
 }
 
 /** Checks this source alone. */

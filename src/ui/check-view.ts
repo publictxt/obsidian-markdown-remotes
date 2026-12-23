@@ -5,7 +5,7 @@ import { debounce, ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
 import type MarkdownRemotesPlugin from '../main.ts';
 import type { SourceCheck } from '../core/check/check.ts';
 import type { SourceResult } from '../vault/check/check.ts';
-import { FOLLOWS_FOLDER } from '../core/sources/follow-note.ts';
+import { FOLLOWS_FOLDER, type Follow } from '../core/sources/follow-note.ts';
 import { forkableUnder, selectedForks, selectedMirrors, selectedPaths, toggleAll, updatablePaths, type FileList } from '../core/check/selection.ts';
 import type { CopySource } from '../core/copy/copy.ts';
 import { startFork } from '../vault/fork/fork.ts';
@@ -21,7 +21,9 @@ import { renderSource } from './check-source.ts';
 import { folderList } from './file-rows.ts';
 import { actOnForkChange } from './fork-change.ts';
 import { keepFocus } from './keep-focus.ts';
-import { folderOpen, newSourceUi, sourceOpen, type SourceUi } from './source-ui.ts';
+import { newGroupsOpen, renderGroup } from './source-list.ts';
+import { GROUPS, inbox, toggleOpen, type InboxRow, type SourceGroup } from '../core/check/inbox.ts';
+import { folderOpen, newSourceUi, type SourceUi } from './source-ui.ts';
 import { filterAction, narrowed, needsTags, redrawChips } from './filter-panel.ts';
 import { errorText } from '../vault/remote/vault-host.ts';
 import { filterCombos } from '../core/tags/follow.ts';
@@ -32,6 +34,10 @@ export class CheckView extends ItemView {
 	private readonly plugin: MarkdownRemotesPlugin;
 	/** What the user opened, closed and ticked, per source key. Kept across checks, gone with the view. */
 	private readonly ui = new Map<string, SourceUi>();
+	/** The keys of the sources showing what their check found. */
+	private open: ReadonlySet<string> = new Set();
+	/** Which groups of sources are open. */
+	private readonly groups = newGroupsOpen();
 
 	/** Draws what a typed name leaves: soon, since a source can have thousands of files. */
 	private readonly nameTyped = debounce(() => this.render(), 150, true);
@@ -72,7 +78,7 @@ export class CheckView extends ItemView {
 		const scrolled = el.scrollTop;
 		const refocus = keepFocus(el);
 		el.empty();
-		const { data, results, checking } = this.plugin;
+		const { results, checking } = this.plugin;
 		const { follows, duplicates, invalid } = this.plugin.follows();
 
 		const bar = el.createDiv({ cls: 'markdown-remotes-check-bar' });
@@ -86,18 +92,25 @@ export class CheckView extends ItemView {
 		if (ignored) {
 			el.createEl('p', { cls: 'markdown-remotes-warning', text: `${ignored} follow ${ignored === 1 ? 'note' : 'notes'} ignored: see settings.` });
 		}
-		for (const follow of follows) {
-			const { url } = follow;
-			const ui = this.uiOf(url);
-			const result = results.get(url) ?? null;
-			const check = result?.check;
-			// The tag filter is in use: the first time, and after a check that found another head.
-			if (check && needsTags(ui.filter) && sourceOpen(result, ui)) this.plugin.tags.read(check);
-			const tags = check ? this.plugin.tags.state(check) : UNREAD;
-			renderSource(el, { follow, result }, ui, { from: checkFromOf(data, follow.name, url), busy: checking !== null, now: checking?.url === url, checkedAt: data.state[url]?.checkedAt ?? null }, tags);
+		for (const g of inbox(follows, results)) {
+			const list = renderGroup(el, g, this.groups[g.group], checking !== null);
+			if (list) for (const row of g.rows) this.renderRow(list, row);
 		}
 		el.scrollTop = scrolled;
 		refocus();
+	}
+
+	/** Draws one source of the list. */
+	private renderRow(el: HTMLElement, row: InboxRow<Follow, SourceResult>): void {
+		const { data, checking } = this.plugin;
+		const { url, name } = row.follow;
+		const ui = this.uiOf(url);
+		const open = row.result !== null && this.open.has(url);
+		const check = row.result?.check;
+		// The tag filter is in use: the first time, and after a check that found another head.
+		if (check && needsTags(ui.filter) && open) this.plugin.tags.read(check);
+		const tags = check ? this.plugin.tags.state(check) : UNREAD;
+		renderSource(el, row, open, ui, { from: checkFromOf(data, name, url), busy: checking !== null, now: checking?.url === url, checkedAt: data.state[url]?.checkedAt ?? null }, tags);
 	}
 
 	/** The one click handler: `data-open` opens a note, `data-action` runs one. */
@@ -119,7 +132,16 @@ export class CheckView extends ItemView {
 			void this.plugin.check();
 			return;
 		}
+		if (action === 'toggle-group' || action === 'check-group') {
+			const group = GROUPS.find((g) => g === path);
+			if (group) this.actOnGroup(action, group);
+			return;
+		}
 		const url = el.closest<HTMLElement>('[data-source]')?.dataset.source;
+		if (action === 'toggle-source') {
+			if (url) this.toggleSource(url, e.ctrlKey || e.metaKey);
+			return;
+		}
 		if (url) this.act(action, url, path);
 	}
 
@@ -148,14 +170,14 @@ export class CheckView extends ItemView {
 	}
 
 	/** Runs `action` on the source `url`; `path` is the file, folder or tag it is about, if any. */
-	private act(action: Exclude<CheckAction, 'check'>, url: string, path: string | undefined): void {
+	private act(action: Exclude<CheckAction, 'check' | 'toggle-source' | 'toggle-group' | 'check-group'>, url: string, path: string | undefined): void {
 		switch (action) {
 			case 'check-source':
-				void this.plugin.check([url]);
+				void this.plugin.check([url]).then(() => this.tellQuiet(url));
 				break;
 			case 'from-local':
 			case 'from-remote':
-				void this.plugin.checkFrom(url, action === 'from-local' ? 'local' : 'remote');
+				void this.plugin.checkFrom(url, action === 'from-local' ? 'local' : 'remote').then(() => this.tellQuiet(url));
 				break;
 			case 'snapshot':
 				void this.plugin.snapshot(url);
@@ -190,9 +212,6 @@ export class CheckView extends ItemView {
 				break;
 			case 'fork':
 				if (path) this.fork(url, path);
-				break;
-			case 'toggle-source':
-				this.toggleSource(url);
 				break;
 			case 'toggle-folder':
 			case 'toggle-other-folder':
@@ -266,12 +285,33 @@ export class CheckView extends ItemView {
 		return ui;
 	}
 
-	private toggleSource(url: string): void {
-		const r = this.result(url);
-		if (!r) return;
-		const ui = this.uiOf(url);
-		ui.open = !sourceOpen(r, ui);
+	/** Opens a source and closes the others, unless `keep`; or closes it. */
+	private toggleSource(url: string, keep: boolean): void {
+		this.open = toggleOpen(this.open, url, keep);
 		this.render();
+		// The one closed may have been above, and long: keep the row selected in sight.
+		if (this.open.has(url)) this.contentEl.querySelector(`[data-source="${CSS.escape(url)}"]`)?.scrollIntoView({ block: 'nearest' });
+	}
+
+	/** After a check of `url` alone that found nothing: its row went into a closed group, so say so, or open the group if the source is open. */
+	private tellQuiet(url: string): void {
+		const r = this.result(url);
+		if (r?.group !== 'quiet' || this.groups.quiet) return;
+		if (this.open.has(url)) {
+			this.groups.quiet = true;
+			this.render();
+		} else new Notice(`${r.follow.name}: nothing new.`);
+	}
+
+	/** Opens or closes a group of sources, or checks those it lists. */
+	private actOnGroup(action: 'toggle-group' | 'check-group', group: SourceGroup): void {
+		if (action === 'toggle-group') {
+			this.groups[group] = !this.groups[group];
+			this.render();
+			return;
+		}
+		const rows = inbox(this.plugin.follows().follows, this.plugin.results).find((g) => g.group === group)?.rows ?? [];
+		if (rows.length) void this.plugin.check(rows.map((r) => r.follow.url));
 	}
 
 	private toggleFolder(url: string, path: string, list: FileList = 'new'): void {

@@ -1,14 +1,11 @@
-// What the user opened, closed and ticked in a source of the check view.
+// What the user opened, closed and ticked inside a source of the check view.
 
-import { hasNews, type SourceCheck } from '../core/check/check.ts';
-import type { SourceResult } from '../vault/check/check.ts';
+import type { SourceCheck } from '../core/check/check.ts';
 import type { FileList } from '../core/check/selection.ts';
 import { newFilterUi, type FilterUi } from './filter-panel.ts';
 
 /** What the user did to a source in the view. The view keeps it, so it outlasts a check. */
 export interface SourceUi {
-	/** Opened or closed by the user; `null`: left alone. */
-	open: boolean | null;
 	/** Folders the user opened (`true`) or closed, by list, then path. */
 	folders: Record<FileList, Map<string, boolean>>;
 	/** Expanded lists, independent of their folders. */
@@ -22,12 +19,7 @@ export interface SourceUi {
 }
 
 export function newSourceUi(): SourceUi {
-	return { open: null, folders: { new: new Map(), other: new Map(), all: new Map() }, sections: { new: true, other: false, mirrors: true, forks: true, all: true }, selected: new Set(), browse: false, filter: newFilterUi() };
-}
-
-/** Whether a source shows what's under its header: as the user left it, else when it has an error or news. */
-export function sourceOpen(r: SourceResult, ui: SourceUi): boolean {
-	return ui.open ?? (r.check === null || hasNews(r.check));
+	return { folders: { new: new Map(), other: new Map(), all: new Map() }, sections: { new: true, other: false, mirrors: true, forks: true, all: true }, selected: new Set(), browse: false, filter: newFilterUi() };
 }
 
 /**
