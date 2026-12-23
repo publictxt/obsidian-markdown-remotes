@@ -28,8 +28,8 @@ export class CheckView extends ItemView {
 	private readonly plugin: MarkdownRemotesPlugin;
 	/** What the user opened, closed and ticked, per source key. Kept across checks, gone with the view. */
 	private readonly ui = new Map<string, SourceUi>();
-	/** The keys of the sources showing what their check found. */
-	private open: ReadonlySet<string> = new Set();
+	/** The keys of the sources showing what their check found. Not `open`: Obsidian's View has a method of that name, untyped. */
+	private openSources: ReadonlySet<string> = new Set();
 	/** Which groups of sources are open. */
 	private readonly groups = newGroupsOpen();
 
@@ -107,7 +107,7 @@ export class CheckView extends ItemView {
 		const { data, checking } = this.plugin;
 		const { url, name } = row.follow;
 		const ui = this.uiOf(url);
-		const open = row.result !== null && this.open.has(url);
+		const open = row.result !== null && this.openSources.has(url);
 		const check = row.result?.check;
 		// The tag filter is in use: the first time, and after a check that found another head.
 		if (check && needsTags(ui.filter) && open) this.plugin.tags.read(check);
@@ -232,17 +232,17 @@ export class CheckView extends ItemView {
 
 	/** Opens a source and closes the others, unless `keep`; or closes it. */
 	private toggleSource(url: string, keep: boolean): void {
-		this.open = toggleOpen(this.open, url, keep);
+		this.openSources = toggleOpen(this.openSources, url, keep);
 		this.render();
 		// The one closed may have been above, and long: keep the row selected in sight.
-		if (this.open.has(url)) this.contentEl.querySelector(`[data-source="${CSS.escape(url)}"]`)?.scrollIntoView({ block: 'nearest' });
+		if (this.openSources.has(url)) this.contentEl.querySelector(`[data-source="${CSS.escape(url)}"]`)?.scrollIntoView({ block: 'nearest' });
 	}
 
 	/** After a check of `url` that found nothing: its row went into a closed group, so say so, or open the group if the source is open. */
 	private tellQuiet(url: string): void {
 		const r = this.result(url);
 		if (r?.group !== 'quiet' || this.groupOpen('quiet')) return;
-		if (this.open.has(url)) {
+		if (this.openSources.has(url)) {
 			this.groups.quiet = true;
 			this.render();
 		} else new Notice(`${r.follow.name}: nothing new.`);
