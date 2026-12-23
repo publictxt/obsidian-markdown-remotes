@@ -25,7 +25,8 @@ export function renderGroup(parent: HTMLElement, { group, rows }: InboxGroup<Fol
 	const item = treeItem(parent, open);
 	item.self.addClass('markdown-remotes-group');
 	setAction(item.self, 'toggle-group', group);
-	item.inner.setText(`${TITLES[group]} (${rows.length})`);
+	item.inner.setText(TITLES[group]);
+	item.self.createSpan({ cls: 'markdown-remotes-count', text: String(rows.length) });
 	if (group === 'moved') {
 		item.self.createEl('button', { text: 'Check these', attr: { ...actionAttrs('check-group', group), 'aria-label': 'Check the sources with new commits', ...(busy ? { disabled: 'true' } : {}) } });
 	}

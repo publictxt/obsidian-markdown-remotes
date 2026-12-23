@@ -34,7 +34,11 @@ export function sourceRow(source: HTMLElement, { follow, result }: InboxRow<Foll
 	item.self.addClass('markdown-remotes-source-head');
 	if (result) setAction(item.self, 'toggle-source');
 	item.inner.createEl('a', { text: follow.name, attr: { 'data-open': follow.path, 'aria-label': local ? 'Local source' : follow.url } });
-	if (result?.check) item.inner.createSpan({ cls: 'markdown-remotes-branch', text: ` · ${result.check.head.branch}` });
+	if (result?.check) {
+		const branch = item.inner.createSpan({ cls: 'markdown-remotes-branch' });
+		setIcon(branch, 'git-branch');
+		branch.appendText(result.check.head.branch);
+	}
 	const when = offers.checkedAt === null ? 'Never checked' : `Checked ${ago(offers.checkedAt, new Date())}`;
 	treeFlair(item, offers.now ? 'Checking…' : flair(result, offers.peek, when), offers.peek?.error ?? undefined);
 	checkButton(item.self, follow.name, when, offers.busy);

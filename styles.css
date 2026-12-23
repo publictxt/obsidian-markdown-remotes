@@ -33,17 +33,34 @@
 	width: 100%;
 }
 
-/* A group of sources: a quiet label over them, which takes no width from them. */
+/* Group labels and counts stay distinct from the remote names below them. */
 .markdown-remotes-check .markdown-remotes-group {
 	align-items: center;
-	margin-top: var(--size-4-3);
+	margin: var(--size-4-4) 0 var(--size-4-1);
+	padding-block: var(--size-4-2);
+	border-radius: var(--radius-s);
+	background-color: var(--background-secondary-alt);
+	color: var(--text-normal);
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-bold);
+}
+
+.markdown-remotes-check .markdown-remotes-count {
+	margin-inline-start: auto;
+	padding: 0 var(--size-4-2);
+	border-radius: var(--radius-s);
+	background: var(--background-primary);
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
-	font-weight: var(--font-semibold);
+	font-variant-numeric: tabular-nums;
+}
+
+.markdown-remotes-check .markdown-remotes-group[data-path='needs'] .markdown-remotes-count {
+	color: var(--color-orange);
 }
 
 .markdown-remotes-check .markdown-remotes-group button {
-	margin-inline-start: auto;
+	margin-inline-start: var(--size-4-2);
 	height: auto;
 	padding: var(--size-2-1) var(--size-4-2);
 	font-size: var(--font-ui-smaller);
@@ -55,22 +72,59 @@
 	border-inline-start: none;
 }
 
-.markdown-remotes-check .markdown-remotes-section > .tree-item-inner {
-	color: var(--h2-color, var(--text-normal));
-}
-
-.markdown-remotes-check .markdown-remotes-section,
-.markdown-remotes-check .markdown-remotes-source-head {
-	font-weight: var(--font-semibold);
+.markdown-remotes-check .markdown-remotes-section {
 	align-items: center;
+	margin-top: var(--size-4-2);
+	padding-block: var(--size-4-1);
+	color: var(--text-normal);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
 }
 
-.markdown-remotes-check .markdown-remotes-source-head .markdown-remotes-branch {
-	font-weight: var(--font-normal);
+.markdown-remotes-check .markdown-remotes-source-head {
+	align-items: center;
+	padding-block: var(--size-4-1);
+}
+
+.markdown-remotes-check .markdown-remotes-source-head .tree-item-inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-2-1) var(--size-4-2);
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.markdown-remotes-check .markdown-remotes-source-head a {
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+	color: var(--text-accent);
+	text-decoration: none;
+}
+
+.markdown-remotes-check .markdown-remotes-source-head a:hover {
+	color: var(--text-accent-hover);
+	text-decoration: underline;
+}
+
+.markdown-remotes-check .markdown-remotes-branch {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-1);
+	font-size: var(--font-ui-smaller);
+	--icon-size: var(--icon-xs);
+}
+
+.markdown-remotes-check .markdown-remotes-source-head .tree-item-flair-outer {
+	max-width: 45%;
+	margin-inline-start: auto;
+	white-space: normal;
 }
 
 .markdown-remotes-check .markdown-remotes-source-head button {
-	margin-left: var(--size-4-2);
+	flex-shrink: 0;
+	margin-inline-start: var(--size-4-1);
 }
 
 /* Local / Remote: one control, its two buttons joined. */
