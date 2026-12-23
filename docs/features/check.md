@@ -31,21 +31,68 @@ A file back after `fork_seen: gone` is listed again if its blob differs from `fo
 
 ## Check view
 
-**Check sources** (command, ribbon) opens the view in the right sidebar and checks every source
-in turn; **Open check view** opens it without checking. The last run is in memory only;
-`checkedAt` is saved per source. State is saved from what it is when the run ends, so a source
-acknowledged mid-run stays acknowledged. A check at startup waits for the workspace to be ready,
-so a half-loaded metadata cache can't make sources look unfollowed.
+**Open check view** (command, ribbon) opens it in the right sidebar, checking nothing.
 
-Per source, a header: remote name (opens the follow note), branch, summary (`New 4 · Mirrors 1 ·
-Forks 2`, with `Other 3` for a source with followed tags; "Nothing new" or "Error"). It starts open when there's an error or anything new;
-once the user opens or closes it, it stays that way until the view closes. In the header too:
+### Sources
+
+Every followed source is listed, checked or not, a line each. The check button on a source's row
+checks that source. Over the list, for every source, whatever **Find a source** leaves:
+
+- **Peek all**: which have new commits ([Peek](#peek)).
+- **Check all**: checks each in turn; each result shows as it comes.
+- **Expand all** opens every group and every source checked this session. **Collapse all** closes
+  the sources, and puts the groups back as they start.
+
+One check or peek runs at a time; its progress is beside the buttons.
+
+What a check found is in memory only; `checkedAt` is saved per source. State is saved from what
+it is when the check ends, so a source acknowledged meanwhile stays acknowledged. It is also when
+the state of sources no longer followed is dropped, unless a follow note can't be read.
+
+Groups (`inbox()`), each in the order of the follow notes' paths, empty ones left out:
+
+| Group | Sources with |
+|---|---|
+| **Needs you** | An error, or mirrors or forks changed upstream |
+| **New to read** | Only pages in **What's new** that aren't up to date |
+| **New commits** | None of the above, and new commits at the last peek. **Check these** checks them |
+| **Nothing new** | Neither; closed until opened. **Other changes** alone don't count as new |
+| **Not checked this session** | No check since the plugin loaded |
+
+A source keeps its group until its next check or peek, so it stays put while it is dealt with. One
+that lands in a closed **Nothing new** gets a notice, or, if the source is open,
+opens the group.
+
+**Find a source**, from six sources on, leaves those whose name has every word typed, and opens
+every group.
+
+A source's row: remote name (opens the follow note), branch, summary (`New 4 · Mirrors 1 ·
+Forks 2`, with `Other 3` for a source with followed tags; "Nothing new" or "Error"), or when it
+was last checked. Sources start closed; one not checked this session can't be opened. Opening
+one closes the others; Ctrl/Cmd keeps them open. What is open stays so across checks until the
+view closes.
+
+### Peek
+
+A peek asks where a source's branch is upstream (`RemoteHost.peek()`, `ls-remote`), four sources
+at a time. It makes no clone, fetches nothing and saves nothing; it is kept in memory until the
+source's next check. The commit is compared with the head of the last check this session, else
+with `seenCommit` (`peekNews()`):
+
+- **New commits**: another one, or none was seen yet. They may not touch `include`: only a check
+  can tell.
+- **No new commits**: the same. Mirrors and forks may still be behind it.
+- **Can't be reached**: the error is on hover.
+
+### An open source
+
+First, for a source with a folder on this computer:
 
 - **Local** / **Remote**: hosted sources with a local copy; the one in use marked. Selecting
-  one saves `checkFrom` and rechecks that source alone (`checkOne()`). Disabled during a check.
+  one saves `checkFrom` and checks that source alone. Disabled during a check.
 - **Snapshot**: local sources, and local copies while **Local** is chosen ([local.md](local.md)).
 
-Under an open header, the error or "nothing new", then actions:
+Then the error or "nothing new", then actions:
 
 - **Mark as seen**, when there is something to acknowledge.
 - **Browse all files** / **Hide all files**, always.
@@ -117,6 +164,20 @@ lists, persist like open folders, and don't count files a later check doesn't li
 
 ## Code
 
-Pure: `src/core/check/check.ts`, `file-tree.ts`, `selection.ts`, `filter.ts`. Vault: `src/vault/check/check.ts`. UI:
-`src/ui/check-view.ts`, `check-source.ts`, `file-rows.ts`, `source-ui.ts`, `check-actions.ts`,
-`fork-change.ts`, `tree.ts`, `filter-panel.ts`. Preview: [preview.md](preview.md).
+Pure: `src/core/check/check.ts`, `inbox.ts` (the list of sources), `peek.ts`, `file-tree.ts`, `selection.ts`,
+`filter.ts`. Vault: `src/vault/check/check.ts`, `peek.ts`. Preview: [preview.md](preview.md). UI, in
+`src/ui/check/`:
+
+| File | Holds |
+|---|---|
+| `view.ts` | The view: draws the list, routes clicks and typing |
+| `top-bar.ts` | The buttons for every source |
+| `group.ts`, `source.ts` | A group's heading; one source, from the parts below |
+| `source-row.ts`, `toolbar.ts` | A source's row; the buttons over its lists |
+| `file-lists.ts`, `copy-lists.ts` | What's new, other changes, all files; mirrors and forks changed upstream |
+| `section.ts`, `file-rows.ts`, `tree.ts` | A list's heading; folders and files; a row in Obsidian's tree style |
+| `filter-panel.ts` | The filter, drawn |
+| `source-ui.ts`, `filter-ui.ts` | What the user opened, ticked and set, and what the filter leaves |
+| `actions.ts` | What a click can do: the `data-action` names |
+| `list-actions.ts`, `copy-actions.ts`, `fork-change.ts` | Doing it: to how the source is shown; to mirrors and forks |
+| `keep-focus.ts` | Keeping the keyboard's place when the view is drawn again |

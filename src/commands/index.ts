@@ -11,7 +11,6 @@ import { fixAllLinks } from '../vault/links/all.ts';
 
 export function registerCommands(plugin: MarkdownRemotesPlugin): void {
 	const { app } = plugin;
-	plugin.addCommand({ id: 'check-sources', name: 'Check sources', callback: () => void plugin.showAndCheck() });
 	plugin.addCommand({ id: 'open-check-view', name: 'Open check view', callback: () => void plugin.showCheckView() });
 	plugin.addCommand({ id: 'mirror-file', name: 'Mirror a file from a source', callback: () => mirrorFromSource(plugin) });
 	plugin.addCommand({ id: 'stop-mirroring', name: 'Stop mirroring this note', callback: () => stopMirroringActive(plugin) });

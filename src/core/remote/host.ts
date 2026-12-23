@@ -43,6 +43,8 @@ export class RemoteError extends Error {
 export interface RemoteHost {
 	/** Reads the tracked branch's head as it is upstream now, fetching what is new. */
 	head(repo: string, branch: string | null): Promise<Head>;
+	/** The tracked branch's commit upstream now, asked without a clone and fetching nothing. */
+	peek(repo: string, branch: string | null): Promise<string>;
 	/** The files of a tree, or of a commit's tree. Throws if the clone doesn't have it. */
 	tree(repo: string, tree: string): Promise<Tree>;
 	/** Files changed from `base` to `head`; `null` when `base` isn't an ancestor of `head` (unknown, or history rewritten). */

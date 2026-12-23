@@ -24,7 +24,7 @@ no backslash, so nothing goes outside the vault. One that isn't takes the defaul
 ### State
 
 A cache per source key; safe to delete (at worst everything shows as new). Dropped for
-sources no longer followed at the next check.
+sources no longer followed at the next check of any source.
 
 | Field | Meaning |
 |---|---|

@@ -2,12 +2,12 @@
 // (docs/features/fork-update.md).
 
 import { Notice } from 'obsidian';
-import type MarkdownRemotesPlugin from '../main.ts';
-import type { ForkChange, SourceCheck } from '../core/check/check.ts';
-import { compareChange } from '../vault/compare/compare.ts';
-import { detach, keepGone } from '../vault/fork/update.ts';
-import { errorText } from '../vault/remote/vault-host.ts';
-import { ConfirmModal } from './confirm-modal.ts';
+import type MarkdownRemotesPlugin from '../../main.ts';
+import type { ForkChange, SourceCheck } from '../../core/check/check.ts';
+import { compareChange } from '../../vault/compare/compare.ts';
+import { detach, keepGone } from '../../vault/fork/update.ts';
+import { errorText } from '../../vault/remote/vault-host.ts';
+import { ConfirmModal } from '../confirm-modal.ts';
 
 /** Compares it with its fork; or, gone, detaches or keeps the fork. */
 export function actOnForkChange(plugin: MarkdownRemotesPlugin, action: 'compare' | 'detach' | 'keep-gone', c: SourceCheck, change: ForkChange): void {

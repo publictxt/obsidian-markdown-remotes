@@ -383,3 +383,19 @@ test('bytes: a binary blob as it is; has: the blobs the clone holds, never fetch
 	assert.deepEqual(await h.has(key, [p, other, 'f'.repeat(40)]), new Set([p]));
 	assert.deepEqual(await h.has(key, []), new Set());
 });
+
+test('peek: the branch\'s commit upstream, without a clone; a longer ref ending the same isn\'t it', async () => {
+	const url = 'https://example.com/a/peeked';
+	write('peek.md', 'one');
+	const first = commit('peek');
+	const branch = g('rev-parse', '--abbrev-ref', 'HEAD');
+	assert.equal(await host().peek(url, null), first);
+	assert.equal(await host().peek(url, branch), first);
+	write('peek.md', 'two');
+	const second = commit('peek again');
+	assert.equal(await host().peek(url, null), second);
+	g('update-ref', 'refs/other/refs/heads/only-longer', second);
+	await assert.rejects(host().peek(url, 'only-longer'), (e: unknown) => e instanceof RemoteError && e.kind === 'not-found');
+	g('update-ref', '-d', 'refs/other/refs/heads/only-longer');
+	assert.equal(await pathExists(join(root, 'remotes', ...cachePath(url))), false);
+});

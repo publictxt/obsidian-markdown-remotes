@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { acknowledged, checkSource, checked, checkedAll, hasNews, inInclude, isSettled, isUpToDate, latestFirst, theFork, withMirrors } from '../src/core/check/check.ts';
+import { acknowledged, checkSource, checked, hasNews, inInclude, isSettled, isUpToDate, latestFirst, onlyFollowed, theFork, withMirrors } from '../src/core/check/check.ts';
 import type { Fork, Mirror } from '../src/core/sources/fork-meta.ts';
 import type { Change, Head, RemoteHost } from '../src/core/remote/host.ts';
 import type { Source, SourceState } from '../src/settings.ts';
@@ -15,6 +15,7 @@ function fakeHost(files: Record<string, string>, changes: Change[] | null = []):
 	return {
 		calls,
 		head: async () => (calls.push('head'), HEAD),
+		peek: async () => HEAD.commit,
 		tree: async () => (calls.push('tree'), { files: new Map(Object.entries(files)) }),
 		changes: async () => (calls.push('changes'), changes),
 		blob: async () => '',
@@ -206,13 +207,7 @@ test('checked moves checkedAt only; acknowledged moves seenCommit', async () => 
 	assert.deepEqual(acknowledged(c, 'T'), { seenCommit: HEAD.commit, checkedAt: 'T' });
 });
 
-test('checkedAll: from the state now; failed sources keep theirs, unfollowed are dropped', () => {
-	const at = '2026-11-11T10:00:00+02:00';
-	// Acknowledged while the run was going: seenCommit already at the new head.
-	const now = { [URL_]: state({ seenCommit: sha('c') }), 'https://github.com/x/failed': state(), 'https://github.com/x/gone': state() };
-	const next = checkedAll(now, [{ url: URL_, ok: true }, { url: 'https://github.com/x/failed', ok: false }, { url: 'https://github.com/x/new', ok: true }, { url: 'https://github.com/x/new-failed', ok: false }], at);
-	assert.deepEqual(next[URL_], state({ seenCommit: sha('c'), checkedAt: at }));
-	assert.deepEqual(next['https://github.com/x/failed'], state());
-	assert.deepEqual(next['https://github.com/x/new'], { seenCommit: null, checkedAt: at });
-	assert.deepEqual(Object.keys(next).sort(), [URL_, 'https://github.com/x/failed', 'https://github.com/x/new']);
+test('onlyFollowed: drops the state of sources no longer followed, keeps the rest as it is', () => {
+	const now = { [URL_]: state({ seenCommit: sha('c') }), 'https://github.com/x/gone': state() };
+	assert.deepEqual(onlyFollowed(now, [URL_, 'https://github.com/x/new']), { [URL_]: state({ seenCommit: sha('c') }) });
 });

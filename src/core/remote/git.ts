@@ -252,6 +252,17 @@ export class GitHost implements RemoteHost {
 		});
 	}
 
+	/** Not queued: it leaves the clone alone, so it needn't wait for one being fetched. */
+	async peek(repo: string, branch: string | null): Promise<string> {
+		const ref = branch === null ? 'HEAD' : `refs/heads/${branch}`;
+		const out = await this.git(['ls-remote', '--quiet', '--', this.o.remote ? this.o.remote(repo) : repo, ref], null);
+		// A name also matches the end of a longer ref: only the ref itself counts.
+		const line = out.stdout.split('\n').find((l) => l.endsWith(`\t${ref}`));
+		const commit = line?.split('\t')[0];
+		if (!commit || !isSha(commit)) throw new RemoteError('not-found', branch === null ? `No default branch: ${repo}` : `No branch ${branch}: ${repo}`);
+		return commit;
+	}
+
 	tree(repo: string, tree: string): Promise<Tree> {
 		return this.serial(repo, async () => {
 			// The clone has every tree it was given: one it lacks is gone, so the remote isn't asked.

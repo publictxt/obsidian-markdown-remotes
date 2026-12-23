@@ -73,6 +73,8 @@ make some my own; see when those change upstream.
 
 ## Later
 
+- **Check in context**: a command, **Check this note's source**, from an open mirror, fork or
+  follow note, without going through the check view
 - Merge a fork (`git merge-file` on `fork_blob`)
 - propose changes upstream (converting links back)
 - offer to fork or mirror the notes dangling links name

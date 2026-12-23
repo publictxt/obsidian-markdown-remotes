@@ -30,18 +30,16 @@ export function byTag(pages: PageTags | null, f: TagFilter): Keep {
 	};
 }
 
-/**
- * Files whose name, extension included, has every word of `typed`, in any order and whatever the
- * case; folders don't count. `null` when nothing is typed.
- */
-export function byName(typed: string): Keep | null {
+/** Whether `name` has every word of `typed`, in any order and whatever the case; nothing typed: it does. */
+export function hasWords(name: string, typed: string): boolean {
 	const plain = (s: string) => s.normalize('NFC').toLowerCase();
-	const words = plain(typed).split(/\s+/).filter(Boolean);
-	if (!words.length) return null;
-	return (path) => {
-		const name = plain(baseName(path));
-		return words.every((w) => name.includes(w));
-	};
+	const text = plain(name);
+	return plain(typed).split(/\s+/).every((w) => text.includes(w));
+}
+
+/** Files whose name, extension included, has the words of `typed` (`hasWords`); folders don't count. `null` when nothing is typed. */
+export function byName(typed: string): Keep | null {
+	return typed.trim() ? (path) => hasWords(baseName(path), typed) : null;
 }
 
 /** Which files to show by the copies the user has of them. */
