@@ -21,6 +21,10 @@
 	color: var(--text-muted);
 }
 
+.markdown-remotes-check .markdown-remotes-find-source input {
+	width: 100%;
+}
+
 /* A group of sources: a quiet label over them, which takes no width from them. */
 .markdown-remotes-check .markdown-remotes-group {
 	align-items: center;

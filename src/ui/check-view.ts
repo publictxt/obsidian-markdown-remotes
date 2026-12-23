@@ -28,6 +28,9 @@ import { filterAction, narrowed, needsTags, redrawChips } from './filter-panel.t
 import { errorText } from '../vault/remote/vault-host.ts';
 import { filterCombos } from '../core/tags/follow.ts';
 
+/** From how many sources on they can be found by name: fewer are seen at once. */
+const FIND_FROM = 6;
+
 export const VIEW_TYPE_CHECK = 'markdown-remotes-check';
 
 export class CheckView extends ItemView {
@@ -39,6 +42,8 @@ export class CheckView extends ItemView {
 	/** Which groups of sources are open. */
 	private readonly groups = newGroupsOpen();
 
+	/** Typed to find a source by name. */
+	private find = '';
 	/** Draws what a typed name leaves: soon, since a source can have thousands of files. */
 	private readonly nameTyped = debounce(() => this.render(), 150, true);
 
@@ -92,12 +97,22 @@ export class CheckView extends ItemView {
 		if (ignored) {
 			el.createEl('p', { cls: 'markdown-remotes-warning', text: `${ignored} follow ${ignored === 1 ? 'note' : 'notes'} ignored: see settings.` });
 		}
-		for (const g of inbox(follows, results)) {
-			const list = renderGroup(el, g, this.groups[g.group], checking !== null);
+		if (follows.length >= FIND_FROM || this.find) {
+			el.createDiv({ cls: 'markdown-remotes-find-source' }).createEl('input', { type: 'search', placeholder: 'Find a source', value: this.find, attr: { 'data-find': 'source', 'aria-label': 'Find a source by name' } });
+		}
+		const groups = inbox(follows, results, this.find);
+		if (follows.length && !groups.length) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'No source matches.' });
+		for (const g of groups) {
+			const list = renderGroup(el, g, this.groupOpen(g.group), checking !== null);
 			if (list) for (const row of g.rows) this.renderRow(list, row);
 		}
 		el.scrollTop = scrolled;
 		refocus();
+	}
+
+	/** Whether a group shows its sources: as the user left it, and always while finding one. */
+	private groupOpen(group: SourceGroup): boolean {
+		return this.groups[group] || this.find.trim() !== '';
 	}
 
 	/** Draws one source of the list. */
@@ -146,20 +161,29 @@ export class CheckView extends ItemView {
 	}
 
 	/**
-	 * Typing in a filter. A name: the lists are drawn again, but not while an input method is
+	 * Typing in a filter, or to find a source. A name: the lists are drawn again, but not while an input method is
 	 * composing, which drawing would cut off. A tag: only the chips, so the field stays as it is.
 	 */
 	private onInput(e: Event): void {
 		// An input event's target is always a node.
 		const node = e.target as Node | null;
 		const input = node?.instanceOf(HTMLInputElement) && node.dataset.find ? node : null;
-		const url = input?.closest<HTMLElement>('[data-source]')?.dataset.source;
-		if (!input || url === undefined) return;
+		if (!input) return;
+		const redraw = () => {
+			if ((e as InputEvent).isComposing) this.nameTyped.cancel();
+			else this.nameTyped();
+		};
+		if (input.dataset.find === 'source') {
+			this.find = input.value;
+			redraw();
+			return;
+		}
+		const url = input.closest<HTMLElement>('[data-source]')?.dataset.source;
+		if (url === undefined) return;
 		const ui = this.uiOf(url).filter;
 		if (input.dataset.find === 'name') {
 			ui.name = input.value;
-			if ((e as InputEvent).isComposing) this.nameTyped.cancel();
-			else this.nameTyped();
+			redraw();
 			return;
 		}
 		const c = this.result(url)?.check;
@@ -296,7 +320,7 @@ export class CheckView extends ItemView {
 	/** After a check of `url` alone that found nothing: its row went into a closed group, so say so, or open the group if the source is open. */
 	private tellQuiet(url: string): void {
 		const r = this.result(url);
-		if (r?.group !== 'quiet' || this.groups.quiet) return;
+		if (r?.group !== 'quiet' || this.groupOpen('quiet')) return;
 		if (this.open.has(url)) {
 			this.groups.quiet = true;
 			this.render();
@@ -306,11 +330,13 @@ export class CheckView extends ItemView {
 	/** Opens or closes a group of sources, or checks those it lists. */
 	private actOnGroup(action: 'toggle-group' | 'check-group', group: SourceGroup): void {
 		if (action === 'toggle-group') {
+			// Finding a source keeps every group open.
+			if (this.find.trim()) return;
 			this.groups[group] = !this.groups[group];
 			this.render();
 			return;
 		}
-		const rows = inbox(this.plugin.follows().follows, this.plugin.results).find((g) => g.group === group)?.rows ?? [];
+		const rows = inbox(this.plugin.follows().follows, this.plugin.results, this.find).find((g) => g.group === group)?.rows ?? [];
 		if (rows.length) void this.plugin.check(rows.map((r) => r.follow.url));
 	}
 
