@@ -94,14 +94,19 @@ When both comparisons are available on a row, the links read **Compare mirror** 
 ## Filter
 
 **Filter** shows the filter above **What's new** and **All files**, and narrows both. Mirrors and
-forks changed upstream aren't filtered. Two parts, both applied:
+forks changed upstream aren't filtered. Three parts, all applied:
 
 - **By copies**: **All**, **Mirrored**, **Forked** or **Neither** (files you have no copy of).
   Shown when the source has mirrors or forks, or while set.
-- **By tag**: the chips ([tags.md](tags.md#filter)). Opening the filter reads the source's tags.
+- **By name**: a button that shows a field. A file passes when its name, extension included, has
+  every word typed, in any order and case. Its folders don't count.
+- **By tag**: a button that shows the chips ([tags.md](tags.md#filter)). Showing them reads the
+  source's tags; until then nothing is read.
+
+**By name** and **By tag** start hidden. Hidden again, a part keeps what is set and stops applying it.
 
 Each part is a test a file passes or not (`Keep`). Lists show "n of m" once the filter has an
-answer; copies need none, tags wait for theirs. **Mark as seen** acknowledges hidden changes too,
+answer; copies and names need no reading, tags wait for theirs. **Mark as seen** acknowledges hidden changes too,
 and says so; files ticked earlier stay ticked, and the buttons count them. Per source, kept
 across checks as ticks are, and gone with the view. **Hide filter** keeps what is set and stops
 applying it.
