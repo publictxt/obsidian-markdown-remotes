@@ -50,6 +50,8 @@ hidden folders (`.github/`).
   checked like a new copy, whatever the old one held: simple, at the cost of a question at every
   update of a source of Dataview pages. A file left out isn't updated and stays listed. No
   **Preview** link: the page is copied already.
+- **Mirror with links** and **Fork with links** in the Preview view: asked, as only the page itself
+  was on screen.
 - **Not asked**: **Mirror** and **Fork** in the Preview view, **Overwrite** and **Write
   alongside** in the Upstream view. Its alert was on screen; asking
   again would loop preview → question → preview.

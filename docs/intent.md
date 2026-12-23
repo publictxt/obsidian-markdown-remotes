@@ -77,7 +77,8 @@ make some my own; see when those change upstream.
   follow note, without going through the check view
 - Merge a fork (`git merge-file` on `fork_blob`)
 - propose changes upstream (converting links back)
-- offer to fork or mirror the notes dangling links name
+- offer to fork or mirror the notes dangling links name, from a note (the Preview view does, for
+  the page it shows)
 - warn when a local copy is ahead of its origin
 - a fork's attachments not beside its note (rewriting their links); update mirrors at each check if wanted
 - remote pages in Facets or Pages, from the tag indexes

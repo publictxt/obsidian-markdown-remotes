@@ -3,6 +3,8 @@
 
 import { App, Notice, normalizePath } from 'obsidian';
 import type { CopySource } from '../../core/copy/copy.ts';
+import { linkedPages } from '../../core/copy/linked.ts';
+import { SCAN_LIMIT } from '../../core/copy/safe.ts';
 import { mirrorFolderOf, mirrorPath } from '../../core/mirror/mirror.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
 import type { Follow } from '../../core/sources/follow-note.ts';
@@ -21,6 +23,8 @@ export interface PreviewInfo {
 	mirror: string;
 	/** Where it is read from, for mirroring or forking it. */
 	from: CopySource;
+	/** The upstream pages it links to, for copying them with it. */
+	linked: string[];
 }
 
 /**
@@ -50,7 +54,14 @@ export async function openPreview(app: App, data: MarkdownRemotesData, from: Cop
 export async function loadPreview(app: App, data: MarkdownRemotesData, p: Preview): Promise<PreviewInfo> {
 	const follow = scanFollows(app).follows.find((f) => f.url === p.source);
 	if (!follow) throw new Error(`The source of ${p.path} is not followed.`);
-	const text = await vaultHost(app, data).blob(p.source, p.blob);
+	const host = vaultHost(app, data);
+	const text = await host.blob(p.source, p.blob);
+	let linked: string[] = [];
+	try {
+		linked = linkedPages(p.path, text.slice(0, SCAN_LIMIT), (await host.tree(p.source, p.tree)).files);
+	} catch {
+		// The page can be read without its tree: only copying it with its links isn't offered.
+	}
 	const mirror = normalizePath(mirrorPath(mirrorFolderOf(data.communityFolder, follow.folder, follow.name), p.path));
-	return { follow, text, mirror, from: { url: follow.url, name: follow.name, head: headOf(p), folder: follow.folder } };
+	return { follow, text, mirror, from: { url: follow.url, name: follow.name, head: headOf(p), folder: follow.folder }, linked };
 }

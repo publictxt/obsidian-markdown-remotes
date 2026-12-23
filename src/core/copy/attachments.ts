@@ -19,7 +19,8 @@ const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 export function linkRefs(text: string): LinkRef[] {
 	const plain = text.replace(CODE, (m) => m.replace(/[^\n]/g, ' '));
 	const refs: LinkRef[] = [];
-	for (const m of plain.matchAll(WIKI)) refs.push({ target: (m[1] ?? '').trim(), wiki: true });
+	// In a table the pipe after a wikilink's target is escaped: `[[b\|alias]]`.
+	for (const m of plain.matchAll(WIKI)) refs.push({ target: (m[1] ?? '').replace(/\\$/, '').trim(), wiki: true });
 	for (const m of plain.matchAll(MARKDOWN)) refs.push({ target: hrefPath((m[1] ?? '').replace(/^<|>$/g, '')), wiki: false });
 	for (const m of plain.matchAll(HTML_SRC)) refs.push({ target: hrefPath(m[1] ?? m[2] ?? ''), wiki: false });
 	return refs.filter((r) => r.target !== '' && !EXTERNAL.test(r.target));
@@ -57,35 +58,60 @@ function normalize(path: string): string | null {
 const folderOf = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf('/')));
 const depth = (path: string) => path.split('/').length;
 
+type Files = ReadonlySet<string> | ReadonlyMap<string, unknown>;
+
+/** The upstream file a link in the note at `notePath` is to; `null`: none. */
+export type FindFile = (notePath: string, ref: LinkRef) => string | null;
+
 /**
- * The upstream file a link in the note at `notePath` is to, of `files` (the tree's paths), as
- * Obsidian would find it: by its path from the note or from the root, else by the end of its path
- * (a wikilink's name, say). Of several, the one in the note's folder, else the shortest path, else
- * the first in byte order. `null`: none, or not an attachment.
+ * Finds the file of `files` (the tree's paths) a link is to, as Obsidian would: by its path from
+ * the note or from the root, else by the end of its path (a wikilink's name, say). Of several, the
+ * one in the note's folder, else the shortest path, else the first in byte order. The target must
+ * have its extension. Made once for many links: the files are indexed by name.
  */
-export function resolveRef(notePath: string, ref: LinkRef, files: ReadonlySet<string> | ReadonlyMap<string, unknown>): string | null {
-	if (!isAttachment(ref.target)) return null;
-	const here = folderOf(notePath);
-	const fromRoot = ref.target.startsWith('/');
-	const tries = fromRoot ? [ref.target] : ref.wiki ? [ref.target, `${here}/${ref.target}`] : [`${here}/${ref.target}`, ref.target];
-	for (const t of tries) {
-		const p = normalize(t);
-		if (p !== null && files.has(p)) return p;
-	}
-	const tail = normalize(ref.target);
-	if (tail === null || tail === '' || /(^|\/)\.\.(\/|$)/.test(ref.target)) return null;
-	const end = `/${tail.toLowerCase()}`;
-	const found = [...files.keys()].filter((p) => `/${p.toLowerCase()}`.endsWith(end));
-	found.sort((a, b) => Number(folderOf(b) === here) - Number(folderOf(a) === here) || depth(a) - depth(b) || (a < b ? -1 : a > b ? 1 : 0));
-	return found[0] ?? null;
+export function fileFinder(files: Files): FindFile {
+	let named: Map<string, string[]> | null = null;
+	const withName = (name: string): string[] => {
+		if (!named) {
+			named = new Map();
+			for (const p of files.keys()) {
+				const key = p.slice(p.lastIndexOf('/') + 1).toLowerCase();
+				const same = named.get(key);
+				if (same) same.push(p);
+				else named.set(key, [p]);
+			}
+		}
+		return named.get(name) ?? [];
+	};
+	return (notePath, ref) => {
+		const here = folderOf(notePath);
+		const fromRoot = ref.target.startsWith('/');
+		const tries = fromRoot ? [ref.target] : ref.wiki ? [ref.target, `${here}/${ref.target}`] : [`${here}/${ref.target}`, ref.target];
+		for (const t of tries) {
+			const p = normalize(t);
+			if (p !== null && files.has(p)) return p;
+		}
+		const tail = normalize(ref.target);
+		if (tail === null || tail === '' || /(^|\/)\.\.(\/|$)/.test(ref.target)) return null;
+		const end = `/${tail.toLowerCase()}`;
+		const found = withName(end.slice(end.lastIndexOf('/') + 1)).filter((p) => `/${p.toLowerCase()}`.endsWith(end));
+		found.sort((a, b) => Number(folderOf(b) === here) - Number(folderOf(a) === here) || depth(a) - depth(b) || (a < b ? -1 : a > b ? 1 : 0));
+		return found[0] ?? null;
+	};
+}
+
+/** The attachment a link in the note at `notePath` is to, of `files`. `null`: none, or not an attachment. */
+export function resolveRef(notePath: string, ref: LinkRef, files: Files, find: FindFile = fileFinder(files)): string | null {
+	return isAttachment(ref.target) ? find(notePath, ref) : null;
 }
 
 /** The attachments of notes, each given by its upstream path and text: upstream path → blob, in the order found. */
 export function attachmentsOf(notes: readonly { path: string; text: string }[], files: ReadonlyMap<string, string>): Map<string, string> {
 	const out = new Map<string, string>();
+	const find = fileFinder(files);
 	for (const note of notes) {
 		for (const ref of linkRefs(note.text)) {
-			const path = resolveRef(note.path, ref, files);
+			const path = resolveRef(note.path, ref, files, find);
 			const blob = path === null ? undefined : files.get(path);
 			if (path !== null && blob !== undefined) out.set(path, blob);
 		}

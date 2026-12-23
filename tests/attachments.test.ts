@@ -26,6 +26,13 @@ test('linkRefs: wikilinks, Markdown links and HTML sources, not in code; web lin
 	]);
 });
 
+test('linkRefs: a wikilink in a table, its pipe escaped', () => {
+	assert.deepEqual(linkRefs('| [[b\\|alias]] | ![[a.png\\|100]] |'), [
+		{ target: 'b', wiki: true },
+		{ target: 'a.png', wiki: true },
+	]);
+});
+
 test('isAttachment: an extension, not .md', () => {
 	assert.ok(isAttachment('a/b.png'));
 	assert.ok(isAttachment('x.PDF'));

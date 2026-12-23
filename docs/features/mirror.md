@@ -23,7 +23,8 @@ one.
 
 From the check view (**Mirror** on a file, or **Mirror selected**, which clears ticks) at the
 head the check saw, or **Mirror a file from a source** (pick source, skipped if one; fetch head;
-pick file). Markdown only; its attachments come with it ([Attachments](#attachments)). Per file
+pick file), or **Mirror with links** in the Preview view
+([preview.md](preview.md#with-links)). Markdown only; its attachments come with it ([Attachments](#attachments)). Per file
 (`planMirrors()`):
 
 - Already mirrored anywhere: left alone, but gets any attachments it lacks, from the version it
