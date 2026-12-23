@@ -4,9 +4,13 @@
 // the view's. An element says what a click on it does with `data-open` (a note to open) or
 // `data-action`; the source it belongs to is the nearest `data-source` (the source's key).
 
+import { setIcon } from 'obsidian';
 import { hasNews, isUpToDate, staleMirrors, type NewReason, type SourceCheck } from '../core/check/check.ts';
 import type { Change } from '../core/remote/host.ts';
 import type { SourceResult } from '../vault/check/check.ts';
+import type { InboxRow } from '../core/check/inbox.ts';
+import type { Follow } from '../core/sources/follow-note.ts';
+import { ago } from '../core/time.ts';
 import { changesIn, selectedForks, selectedMirrors, selectedPaths, ticked, updatablePaths } from '../core/check/selection.ts';
 import { isLocalRepo } from '../core/sources/repo-url.ts';
 import type { CheckFrom } from '../settings.ts';
@@ -38,14 +42,19 @@ function reasonText(reason: NewReason | null, copy: boolean): string | null {
 export interface HeaderOffers {
 	/** Where it is checked from, for a hosted source with a local copy; `null`: no choice. */
 	from: CheckFrom | null;
-	/** A check is running: the choice waits. */
+	/** A check is running: the choice, and another check, wait. */
 	busy: boolean;
+	/** This source is the one being checked. */
+	now: boolean;
+	/** ISO datetime of its last check, in this session or before; `null`: never. */
+	checkedAt: string | null;
 }
 
-export function renderSource(parent: HTMLElement, r: SourceResult, ui: SourceUi, offers: HeaderOffers, tags: TagsState): void {
-	const source = parent.createDiv({ cls: 'markdown-remotes-source', attr: { 'data-source': r.follow.url } });
-	const el = header(source, r, sourceOpen(r, ui), offers);
-	if (!el) return;
+export function renderSource(parent: HTMLElement, row: InboxRow<Follow, SourceResult>, ui: SourceUi, offers: HeaderOffers, tags: TagsState): void {
+	const source = parent.createDiv({ cls: 'markdown-remotes-source', attr: { 'data-source': row.follow.url } });
+	const r = row.result;
+	const el = header(source, row, r !== null && sourceOpen(r, ui), offers);
+	if (!r || !el) return;
 
 	if (r.error !== null) {
 		el.createEl('p', { cls: 'markdown-remotes-error', text: r.error });
@@ -94,15 +103,17 @@ function actions(el: HTMLElement, c: SourceCheck, ui: SourceUi, shown: SourceChe
 	if (forks) row.createEl('button', { text: `Update selected forks (${forks})`, attr: { ...actionAttrs('update-forks'), 'aria-label': 'Overwrite each ticked fork that changed upstream with what is upstream now. Edited ones are left.' } });
 }
 
-/** The row that opens and closes the source. Returns where its details go, or `null` when closed. */
-function header(source: HTMLElement, r: SourceResult, open: boolean, offers: HeaderOffers): HTMLElement | null {
-	const local = isLocalRepo(r.follow.url);
-	const item = treeItem(source, open);
+/** The source's row, which opens and closes it once checked. Returns where its details go, or `null` when closed. */
+function header(source: HTMLElement, { follow, result }: InboxRow<Follow, SourceResult>, open: boolean, offers: HeaderOffers): HTMLElement | null {
+	const local = isLocalRepo(follow.url);
+	const item = treeItem(source, result ? open : undefined);
 	item.self.addClass('markdown-remotes-source-head');
-	setAction(item.self, 'toggle-source');
-	item.inner.createEl('a', { text: r.follow.name, attr: { 'data-open': r.follow.path, 'aria-label': local ? 'Local source' : r.follow.url } });
-	if (r.check) item.inner.createSpan({ cls: 'markdown-remotes-branch', text: ` · ${r.check.head.branch}` });
-	treeFlair(item, summary(r));
+	if (result) setAction(item.self, 'toggle-source');
+	item.inner.createEl('a', { text: follow.name, attr: { 'data-open': follow.path, 'aria-label': local ? 'Local source' : follow.url } });
+	if (result?.check) item.inner.createSpan({ cls: 'markdown-remotes-branch', text: ` · ${result.check.head.branch}` });
+	const when = offers.checkedAt === null ? 'Never checked' : `Checked ${ago(offers.checkedAt, new Date())}`;
+	treeFlair(item, offers.now ? 'Checking…' : result ? summary(result) : when);
+	checkButton(item.self, follow.name, when, offers.busy);
 	if (offers.from !== null) {
 		// Local or remote: chosen here, never for the user. Selecting one checks this source from there.
 		const pick = item.self.createSpan({ cls: 'markdown-remotes-from' });
@@ -113,7 +124,7 @@ function header(source: HTMLElement, r: SourceResult, open: boolean, offers: Hea
 				attr: { ...actionAttrs(from === 'local' ? 'from-local' : 'from-remote'), 'aria-label': label, 'aria-pressed': String(offers.from === from), ...(offers.busy ? { disabled: 'true' } : {}) },
 			});
 		choice('local', 'Local', 'Check from the local copy on this computer');
-		choice('remote', 'Remote', `Check from ${r.follow.url}`);
+		choice('remote', 'Remote', `Check from ${follow.url}`);
 	}
 	// For the folder being checked: a local source's, or a local copy while it is what is checked.
 	// A copy checked from the remote would commit, and the check after show nothing of it.
@@ -121,6 +132,12 @@ function header(source: HTMLElement, r: SourceResult, open: boolean, offers: Hea
 		item.self.createEl('button', { text: 'Snapshot', attr: { ...actionAttrs('snapshot'), 'aria-label': local ? 'Commit what changed in this folder, then check again' : 'Commit what changed in the local copy, then check again' } });
 	}
 	return item.children;
+}
+
+/** Checks this source alone. */
+function checkButton(row: HTMLElement, name: string, when: string, busy: boolean): void {
+	const button = row.createEl('button', { cls: 'clickable-icon', attr: { ...actionAttrs('check-source'), 'aria-label': `Check ${name}. ${when}.`, ...(busy ? { disabled: 'true' } : {}) } });
+	setIcon(button, 'refresh-cw');
 }
 
 /** What a closed source still says: `New 4 · Other 3 · Mirrors 2 · Forks 1`; other changes only with followed tags, and only those not up to date. */

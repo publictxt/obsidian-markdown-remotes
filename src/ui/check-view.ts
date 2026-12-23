@@ -1,4 +1,4 @@
-// The check view: the last check, source by source (docs/features/check.md). It owns the
+// The check view: the followed sources, with what the last check of each found (docs/features/check.md). It owns the
 // clicks; check-source.ts draws each source.
 
 import { debounce, ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
@@ -65,33 +65,36 @@ export class CheckView extends ItemView {
 		this.nameTyped.cancel();
 	}
 
-	/** Draws the last run, or the prompt to run one. */
+	/** Draws every followed source, with what its last check found. */
 	render(): void {
 		const el = this.contentEl;
 		// Drawing again (a row opened, a check's progress) must not jump back to the top.
 		const scrolled = el.scrollTop;
 		const refocus = keepFocus(el);
 		el.empty();
-		const { lastRun, checking } = this.plugin;
+		const { data, results, checking } = this.plugin;
+		const { follows, duplicates, invalid } = this.plugin.follows();
 
 		const bar = el.createDiv({ cls: 'markdown-remotes-check-bar' });
-		bar.createEl('button', { text: checking ? 'Checking…' : 'Check now', cls: 'mod-cta', attr: { ...actionAttrs('check'), ...(checking ? { disabled: 'true' } : {}) } });
-		bar.createSpan({ cls: 'markdown-remotes-status', text: checking ?? (lastRun ? `Checked ${new Date(lastRun.at).toLocaleString()}` : 'Not checked yet') });
+		bar.createEl('button', { text: checking ? 'Checking…' : 'Check all', cls: 'mod-cta', attr: { ...actionAttrs('check'), ...(checking ? { disabled: 'true' } : {}) } });
+		bar.createSpan({ cls: 'markdown-remotes-status', text: checking?.text ?? '' });
 
-		if (!lastRun) return;
-		if (lastRun.results.length === 0) {
+		if (!follows.length) {
 			el.createEl('p', { text: `No sources. Add one in settings, or a note in ${FOLLOWS_FOLDER}/.` });
 		}
-		if (lastRun.ignored) {
-			el.createEl('p', { cls: 'markdown-remotes-warning', text: `${lastRun.ignored} follow notes ignored: see settings.` });
+		const ignored = duplicates.length + invalid.length;
+		if (ignored) {
+			el.createEl('p', { cls: 'markdown-remotes-warning', text: `${ignored} follow ${ignored === 1 ? 'note' : 'notes'} ignored: see settings.` });
 		}
-		const { data } = this.plugin;
-		for (const r of lastRun.results) {
-			const ui = this.uiOf(r.follow.url);
+		for (const follow of follows) {
+			const { url } = follow;
+			const ui = this.uiOf(url);
+			const result = results.get(url) ?? null;
+			const check = result?.check;
 			// The tag filter is in use: the first time, and after a check that found another head.
-			if (r.check && needsTags(ui.filter) && sourceOpen(r, ui)) this.plugin.tags.read(r.check);
-			const tags = r.check ? this.plugin.tags.state(r.check) : UNREAD;
-			renderSource(el, r, ui, { from: checkFromOf(data, r.follow.name, r.follow.url), busy: checking !== null }, tags);
+			if (check && needsTags(ui.filter) && sourceOpen(result, ui)) this.plugin.tags.read(check);
+			const tags = check ? this.plugin.tags.state(check) : UNREAD;
+			renderSource(el, { follow, result }, ui, { from: checkFromOf(data, follow.name, url), busy: checking !== null, now: checking?.url === url, checkedAt: data.state[url]?.checkedAt ?? null }, tags);
 		}
 		el.scrollTop = scrolled;
 		refocus();
@@ -147,6 +150,9 @@ export class CheckView extends ItemView {
 	/** Runs `action` on the source `url`; `path` is the file, folder or tag it is about, if any. */
 	private act(action: Exclude<CheckAction, 'check'>, url: string, path: string | undefined): void {
 		switch (action) {
+			case 'check-source':
+				void this.plugin.check([url]);
+				break;
 			case 'from-local':
 			case 'from-remote':
 				void this.plugin.checkFrom(url, action === 'from-local' ? 'local' : 'remote');
@@ -285,7 +291,7 @@ export class CheckView extends ItemView {
 
 	/** The last check's result for the source `url`. */
 	private result(url: string): SourceResult | undefined {
-		return this.plugin.lastRun?.results.find((r) => r.follow.url === url);
+		return this.plugin.results.get(url);
 	}
 
 	/** The check the lists show: what the filter leaves of it. */
