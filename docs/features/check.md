@@ -121,6 +121,7 @@ close the view.
   **Update**. Gone: **Remove**, **Fork**.
 - **Forks changed upstream**: a row per `fork_path`, then its fork. Changed: a tick box, the name
   previews the file at head, **Compare**. Gone: **Detach**, **Keep**.
+- Rows in both show a letter as in **What's new**: M for changed, D for gone upstream.
 - Both headings have a tick box for every changed row in the list (`updatablePaths()`): ticked,
   half or clear, as a folder's is.
 - **All files (n)**, while browsing: every file at head within `include`, seen or not: the way

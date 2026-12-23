@@ -105,21 +105,28 @@ export function mirrorActions(inner: HTMLElement, path: string, both = false): v
 
 const STATUS: Record<ChangeStatus, string> = { added: 'A', modified: 'M', removed: 'D', renamed: 'R' };
 
+/** Lays out a file's row: its name first, then, at the end, its status and what can be done with it. */
+export function fileParts({ inner }: TreeItem): { name: HTMLElement; actions: HTMLElement } {
+	inner.addClass('markdown-remotes-file');
+	return { name: inner.createSpan({ cls: 'markdown-remotes-filename' }), actions: inner.createSpan({ cls: 'markdown-remotes-file-actions' }) };
+}
+
+/** A file's status as a letter; `label` says it in words. */
+export function statusMark(actions: HTMLElement, status: ChangeStatus, label: string = status): void {
+	actions.createSpan({ cls: `markdown-remotes-status-${status}`, text: STATUS[status], attr: { 'aria-label': label } });
+}
+
 /** A file at head can be previewed and, for Markdown, selected and copied. */
 function fileRow(parent: HTMLElement, label: string, file: RemoteFile, d: Drawing): void {
 	const { c, ui } = d;
 	const item = treeItem(parent);
-	item.inner.addClass('markdown-remotes-file');
-	const name = item.inner.createSpan({ cls: 'markdown-remotes-filename' });
+	const { name, actions: inner } = fileParts(item);
 	const copyable = canFork({ path: file.path, status: file.status ?? '' });
 	// A file that can be copied is previewed first: its name opens it read-only.
 	if (copyable) previewLink(name, label, file.path);
 	else name.appendText(label);
 	if (file.from) name.appendText(` (from ${file.from})`);
-	const inner = item.inner.createSpan({ cls: 'markdown-remotes-file-actions' });
-	if (file.status !== null) {
-		inner.createSpan({ cls: `markdown-remotes-status-${file.status}`, text: STATUS[file.status], attr: { 'aria-label': file.status } });
-	}
+	if (file.status !== null) statusMark(inner, file.status);
 	// A change you hold a copy of at head: dealt with, though not marked as seen.
 	if (file.status !== null && isUpToDate(c, file)) {
 		item.self.addClass('markdown-remotes-up-to-date');
