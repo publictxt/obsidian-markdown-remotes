@@ -15,6 +15,7 @@ function fakeHost(files: Record<string, string>, changes: Change[] | null = []):
 	return {
 		calls,
 		head: async () => (calls.push('head'), HEAD),
+		peek: async () => HEAD.commit,
 		tree: async () => (calls.push('tree'), { files: new Map(Object.entries(files)) }),
 		changes: async () => (calls.push('changes'), changes),
 		blob: async () => '',
