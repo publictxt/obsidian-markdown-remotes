@@ -247,13 +247,15 @@ export abstract class FileView<S extends object, I> extends ItemView {
 		this.render();
 	}
 
-	/** Runs an action. Done, the view has served and its pane closes; failed, it stays and says why. */
-	protected async run(job: () => Promise<void>): Promise<void> {
+	/**
+	 * Runs an action. Done, the view has served and its pane closes; failed, it stays and says why.
+	 * It stays too when `job` gives `false`: nothing was done.
+	 */
+	protected async run(job: () => Promise<void | false>): Promise<void> {
 		if (this.busy) return;
 		this.busy = true;
 		try {
-			await job();
-			this.leaf.detach();
+			if ((await job()) !== false) this.leaf.detach();
 		} catch (e) {
 			new Notice(errorText(e));
 		} finally {
