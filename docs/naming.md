@@ -33,7 +33,7 @@
 | compare | A fork, or a mirror, beside the Upstream view |
 | preview | An upstream page shown read-only in the Preview view, before it is copied |
 | community folder | Holds each source's **mirror folder** (`communityFolder`; the source's `folder`, else its remote name) |
-| fork folder | Default fork destination (`forkFolder`) |
+| fork folder | Per-source fork destination (`Source.forkFolder`, `fork_folder` in the follow note) |
 | mirror list / fork list | The "Mirrored pages" / "Forked pages" sections in a follow note |
 | convert links | Write a note's links in the vault's form: Markdown by a relative path, wikilinks by the shortest |
 | match links | Point broken links at the one note of that name |

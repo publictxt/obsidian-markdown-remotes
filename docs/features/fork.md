@@ -64,8 +64,10 @@ One modal for one file or several.
   dropped; `.`/`..` parts or a file path are errors.
 
 Opens on **Same folder as in the source** when `matchFolders` is on and any file has a folder;
-else **Into the folder**. **Folder** starts as `forkFolder`. The modal says so until edited. The
-typed folder survives switching choices. A fork can't go in `follows/`, the clones folder, or a
+else **Into the folder**. **Folder** starts with the source’s **Fork folder** (`fork_folder` in
+its follow note). Set it when adding or editing a source. Leave it empty for the vault root.
+The old vault-wide value is ignored. Changing the default leaves existing forks in place.
+The typed folder survives switching choices. A fork can't go in `follows/`, the clones folder, or a
 source's mirror folder ([copy-safety.md](copy-safety.md#where-a-copy-may-go)): the modal says so.
 The community folder around the mirror folders is fine.
 
