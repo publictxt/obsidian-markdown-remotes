@@ -4,7 +4,8 @@
 
 import { debounce, ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
 import type MarkdownRemotesPlugin from '../../main.ts';
-import { GROUPS, inbox, toggleOpen, type InboxRow, type SourceGroup } from '../../core/check/inbox.ts';
+import { GROUPS, inbox, toggleOpen, type InboxGroup, type InboxRow, type SourceGroup } from '../../core/check/inbox.ts';
+import { peekNews, type PeekNews } from '../../core/check/peek.ts';
 import { checkFromOf } from '../../core/remote/fetch-from.ts';
 import { FOLLOWS_FOLDER, type Follow } from '../../core/sources/follow-note.ts';
 import type { SourceResult } from '../../vault/check/check.ts';
@@ -18,6 +19,7 @@ import { keepFocus } from './keep-focus.ts';
 import { actOnLists } from './list-actions.ts';
 import { renderSource } from './source.ts';
 import { newSourceUi, type SourceUi } from './source-ui.ts';
+import { topBar, type AllAction } from './top-bar.ts';
 
 /** From how many sources on they can be found by name: fewer are seen at once. */
 const FIND_FROM = 6;
@@ -31,7 +33,7 @@ export class CheckView extends ItemView {
 	/** The keys of the sources showing what their check found. Not `open`: Obsidian's View has a method of that name, untyped. */
 	private openSources: ReadonlySet<string> = new Set();
 	/** Which groups of sources are open. */
-	private readonly groups = newGroupsOpen();
+	private groups = newGroupsOpen();
 
 	/** Typed to find a source by name. */
 	private find = '';
@@ -74,10 +76,11 @@ export class CheckView extends ItemView {
 		const scrolled = el.scrollTop;
 		const refocus = keepFocus(el);
 		el.empty();
-		const { results } = this.plugin;
+		const { busy } = this.plugin;
 		const { follows, duplicates, invalid } = this.plugin.follows();
 
-		if (!follows.length) {
+		if (follows.length) topBar(el, busy?.text ?? null);
+		else {
 			el.createEl('p', { text: `No sources. Add one in settings, or a note in ${FOLLOWS_FOLDER}/.` });
 		}
 		const ignored = duplicates.length + invalid.length;
@@ -87,14 +90,25 @@ export class CheckView extends ItemView {
 		if (follows.length >= FIND_FROM || this.find) {
 			el.createDiv({ cls: 'markdown-remotes-find-source' }).createEl('input', { type: 'search', placeholder: 'Find a source', value: this.find, attr: { 'data-find': 'source', 'aria-label': 'Find a source by name' } });
 		}
-		const groups = inbox(follows, results, this.find);
+		const groups = this.listed(follows);
 		if (follows.length && !groups.length) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'No source matches.' });
 		for (const g of groups) {
-			const list = renderGroup(el, g, this.groupOpen(g.group));
+			const list = renderGroup(el, g, this.groupOpen(g.group), busy !== null);
 			if (list) for (const row of g.rows) this.renderRow(list, row);
 		}
 		el.scrollTop = scrolled;
 		refocus();
+	}
+
+	/** The sources listed, by group: those found, when finding some. */
+	private listed(follows: readonly Follow[]): InboxGroup<Follow, SourceResult>[] {
+		return inbox(follows, this.plugin.results, (f) => this.news(f.url) === 'moved', this.find);
+	}
+
+	/** What the last peek at the source `url` says, against its last check, else what was last seen. */
+	private news(url: string): PeekNews | null {
+		const { data, peeks } = this.plugin;
+		return peekNews(peeks.get(url), this.result(url)?.check?.head.commit ?? data.state[url]?.seenCommit ?? null);
 	}
 
 	/** Whether a group shows its sources: as the user left it, and always while finding one. */
@@ -104,7 +118,7 @@ export class CheckView extends ItemView {
 
 	/** Draws one source of the list. */
 	private renderRow(el: HTMLElement, row: InboxRow<Follow, SourceResult>): void {
-		const { data, checking } = this.plugin;
+		const { data, busy, peeks } = this.plugin;
 		const { url, name } = row.follow;
 		const ui = this.uiOf(url);
 		const open = row.result !== null && this.openSources.has(url);
@@ -112,7 +126,14 @@ export class CheckView extends ItemView {
 		// The tag filter is in use: the first time, and after a check that found another head.
 		if (check && needsTags(ui.filter) && open) this.plugin.tags.read(check);
 		const tags = check ? this.plugin.tags.state(check) : UNREAD;
-		renderSource(el, row, open, ui, { from: checkFromOf(data, name, url), busy: checking !== null, now: checking === url, checkedAt: data.state[url]?.checkedAt ?? null }, tags);
+		const news = this.news(url);
+		renderSource(el, row, open, ui, {
+			from: checkFromOf(data, name, url),
+			busy: busy !== null,
+			now: busy?.url === url,
+			checkedAt: data.state[url]?.checkedAt ?? null,
+			peek: news && { news, error: peeks.get(url)?.error ?? null },
+		}, tags);
 	}
 
 	/** The one click handler: `data-open` opens a note, `data-action` runs one. */
@@ -130,10 +151,20 @@ export class CheckView extends ItemView {
 		const action = checkAction(el.dataset.action);
 		const { path } = el.dataset;
 		if (!action) return;
-		if (action === 'toggle-group') {
-			const group = GROUPS.find((g) => g === path);
-			if (group) this.toggleGroup(group);
-			return;
+		switch (action) {
+			case 'peek-all':
+			case 'check-all':
+			case 'expand-all':
+			case 'collapse-all':
+				this.actOnAll(action);
+				return;
+			case 'toggle-group':
+			case 'check-group': {
+				const group = GROUPS.find((g) => g === path);
+				if (group && action === 'toggle-group') this.toggleGroup(group);
+				else if (group) this.checkGroup(group);
+				return;
+			}
 		}
 		const url = el.closest<HTMLElement>('[data-source]')?.dataset.source;
 		if (action === 'toggle-source') {
@@ -177,11 +208,11 @@ export class CheckView extends ItemView {
 	}
 
 	/** Runs `action` on the source `url`; `path` is the file, folder, list or tag it is about, if any. */
-	private act(action: Exclude<CheckAction, 'toggle-source' | 'toggle-group'>, url: string, path: string | undefined): void {
+	private act(action: Exclude<CheckAction, AllAction | 'toggle-source' | 'toggle-group' | 'check-group'>, url: string, path: string | undefined): void {
 		const { plugin } = this;
 		switch (action) {
 			case 'check-source':
-				void plugin.check(url).then(() => this.tellQuiet(url));
+				void plugin.check([url]).then(() => this.tellQuiet(url));
 				return;
 			case 'from-local':
 			case 'from-remote':
@@ -246,6 +277,36 @@ export class CheckView extends ItemView {
 			this.groups.quiet = true;
 			this.render();
 		} else new Notice(`${r.follow.name}: nothing new.`);
+	}
+
+	/** Runs `action` on every source, whatever is being found. */
+	private actOnAll(action: AllAction): void {
+		switch (action) {
+			case 'peek-all':
+				void this.plugin.peek();
+				return;
+			case 'check-all':
+				void this.plugin.check(this.plugin.follows().follows.map((f) => f.url));
+				return;
+			case 'expand-all':
+				for (const group of GROUPS) this.groups[group] = true;
+				// One not checked has nothing to show, and stays a line.
+				this.openSources = new Set(this.plugin.results.keys());
+				break;
+			case 'collapse-all':
+				this.groups = newGroupsOpen();
+				this.openSources = new Set();
+				break;
+			default:
+				action satisfies never;
+		}
+		this.render();
+	}
+
+	/** Checks the sources a group lists. */
+	private checkGroup(group: SourceGroup): void {
+		const rows = this.listed(this.plugin.follows().follows).find((g) => g.group === group)?.rows ?? [];
+		void this.plugin.check(rows.map((r) => r.follow.url));
 	}
 
 	/** Opens or closes a group of sources; finding a source keeps every group open. */

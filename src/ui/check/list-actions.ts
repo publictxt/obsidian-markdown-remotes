@@ -7,11 +7,12 @@ import { filterCombos } from '../../core/tags/follow.ts';
 import { errorText } from '../../vault/remote/vault-host.ts';
 import type { CheckAction } from './actions.ts';
 import type { Clicked, FileAction, FilesAction } from './copy-actions.ts';
+import type { AllAction } from './top-bar.ts';
 import { folderList } from './file-rows.ts';
 import { filterAction, narrowed } from './filter-ui.ts';
 import { folderOpen, type SourceUi } from './source-ui.ts';
 
-export type ListAction = Exclude<CheckAction, FileAction | FilesAction | 'toggle-source' | 'toggle-group' | 'check-source' | 'from-local' | 'from-remote' | 'snapshot' | 'ack'>;
+export type ListAction = Exclude<CheckAction, FileAction | FilesAction | AllAction | 'toggle-source' | 'toggle-group' | 'check-group' | 'check-source' | 'from-local' | 'from-remote' | 'snapshot' | 'ack'>;
 
 /** Runs `action`, then draws the view again; `path` is the file, folder, list or tag it is about, if any. */
 export function actOnLists(on: Clicked, action: ListAction, path: string | undefined): void {

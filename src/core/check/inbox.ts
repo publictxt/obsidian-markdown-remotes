@@ -11,8 +11,8 @@ import { changesIn } from './selection.ts';
  */
 export type FoundGroup = 'needs' | 'new' | 'quiet';
 
-/** The groups, in the order they are listed; `unchecked`: no check since the plugin loaded. */
-export const GROUPS = ['needs', 'new', 'quiet', 'unchecked'] as const satisfies readonly (FoundGroup | 'unchecked')[];
+/** The groups, in the order they are listed; `moved`: a peek found new commits; `unchecked`: no check since the plugin loaded. */
+export const GROUPS = ['needs', 'new', 'moved', 'quiet', 'unchecked'] as const satisfies readonly (FoundGroup | 'moved' | 'unchecked')[];
 
 export type SourceGroup = (typeof GROUPS)[number];
 
@@ -40,11 +40,16 @@ export interface InboxGroup<F, R> {
 /**
  * The sources by group, each group in the order of `follows`, those with no source left out. A
  * result keeps the group its check gave it, so a source stays put while it is dealt with.
- * `find`: only sources whose name has every word of it.
+ * `moved`: whether a peek found new commits: that lifts a source out of the groups with nothing
+ * to do. `find`: only sources whose name has every word of it.
  */
-export function inbox<F extends { url: string; name: string }, R extends { group: FoundGroup }>(follows: readonly F[], results: ReadonlyMap<string, R>, find = ''): InboxGroup<F, R>[] {
+export function inbox<F extends { url: string; name: string }, R extends { group: FoundGroup }>(follows: readonly F[], results: ReadonlyMap<string, R>, moved: (follow: F) => boolean, find = ''): InboxGroup<F, R>[] {
 	const rows = follows.filter((f) => hasWords(f.name, find)).map((follow) => ({ follow, result: results.get(follow.url) ?? null }));
-	return GROUPS.map((group) => ({ group, rows: rows.filter((r) => (r.result?.group ?? 'unchecked') === group) })).filter((g) => g.rows.length > 0);
+	const groupIn = ({ follow, result }: InboxRow<F, R>): SourceGroup => {
+		const found = result?.group ?? 'unchecked';
+		return (found === 'quiet' || found === 'unchecked') && moved(follow) ? 'moved' : found;
+	};
+	return GROUPS.map((group) => ({ group, rows: rows.filter((r) => groupIn(r) === group) })).filter((g) => g.rows.length > 0);
 }
 
 /** The open sources after a click on `url`'s row: it closes, or opens and closes the others, unless `keep`. */

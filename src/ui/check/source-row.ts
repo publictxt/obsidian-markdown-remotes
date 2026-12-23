@@ -2,6 +2,7 @@
 
 import { setIcon } from 'obsidian';
 import { isUpToDate, type SourceCheck } from '../../core/check/check.ts';
+import type { Peek, PeekNews } from '../../core/check/peek.ts';
 import type { InboxRow } from '../../core/check/inbox.ts';
 import { changesIn } from '../../core/check/selection.ts';
 import type { Follow } from '../../core/sources/follow-note.ts';
@@ -22,6 +23,8 @@ export interface SourceOffers {
 	now: boolean;
 	/** ISO datetime of its last check, in this session or before; `null`: never. */
 	checkedAt: string | null;
+	/** What the peek since then says; `null`: none. */
+	peek: { news: PeekNews; error: Peek['error'] } | null;
 }
 
 /** The source's row, which opens and closes it once checked. Returns where its details go, or `null` when closed. */
@@ -33,9 +36,20 @@ export function sourceRow(source: HTMLElement, { follow, result }: InboxRow<Foll
 	item.inner.createEl('a', { text: follow.name, attr: { 'data-open': follow.path, 'aria-label': local ? 'Local source' : follow.url } });
 	if (result?.check) item.inner.createSpan({ cls: 'markdown-remotes-branch', text: ` · ${result.check.head.branch}` });
 	const when = offers.checkedAt === null ? 'Never checked' : `Checked ${ago(offers.checkedAt, new Date())}`;
-	treeFlair(item, offers.now ? 'Checking…' : result ? summary(result) : when);
+	treeFlair(item, offers.now ? 'Checking…' : flair(result, offers.peek, when), offers.peek?.error ?? undefined);
 	checkButton(item.self, follow.name, when, offers.busy);
 	return item.children;
+}
+
+const PEEK_TEXT: Record<PeekNews, string> = { moved: 'New commits', same: 'No new commits', failed: 'Can\'t be reached' };
+
+/** What a row says: what the check found and the peek adds to it; not checked, the peek, or when it last was (`when`). */
+function flair(result: SourceResult | null, peek: SourceOffers['peek'], when: string): string {
+	if (!result) return peek ? PEEK_TEXT[peek.news] : when;
+	if (!peek || peek.news === 'same') return summary(result);
+	// Nothing found, then new commits: only the last still holds.
+	if (peek.news === 'moved' && result.group === 'quiet') return PEEK_TEXT.moved;
+	return `${summary(result)} · ${PEEK_TEXT[peek.news]}`;
 }
 
 /** Checks this source alone. */

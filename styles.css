@@ -12,6 +12,23 @@
 	color: var(--text-muted);
 }
 
+.markdown-remotes-check .markdown-remotes-top-bar {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-2);
+}
+
+/* Takes the room between the buttons and the icons, so nothing moves while it counts. */
+.markdown-remotes-check .markdown-remotes-progress {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--font-ui-smaller);
+}
+
 .markdown-remotes-check .markdown-remotes-find-source input {
 	width: 100%;
 }
@@ -26,6 +43,7 @@
 }
 
 .markdown-remotes-check .markdown-remotes-group button {
+	margin-inline-start: auto;
 	height: auto;
 	padding: var(--size-2-1) var(--size-4-2);
 	font-size: var(--font-ui-smaller);

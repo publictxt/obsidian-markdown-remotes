@@ -31,7 +31,7 @@ export function treeItem(parent: HTMLElement, open?: boolean): TreeItem {
 	return { self, inner, children };
 }
 
-/** A small note at the end of a row: a count, a summary. */
-export function treeFlair(item: TreeItem, text: string): void {
-	item.self.createDiv({ cls: 'tree-item-flair-outer' }).createSpan({ cls: 'tree-item-flair', text });
+/** A small note at the end of a row: a count, a summary; `label` says more on hover. */
+export function treeFlair(item: TreeItem, text: string, label?: string): void {
+	item.self.createDiv({ cls: 'tree-item-flair-outer' }).createSpan({ cls: 'tree-item-flair', text, attr: label === undefined ? {} : { 'aria-label': label } });
 }

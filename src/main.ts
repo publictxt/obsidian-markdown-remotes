@@ -3,6 +3,8 @@ import { normalizeData, type CheckFrom, type MarkdownRemotesData } from './setti
 import { isFollowPath, type Follow, type FollowScan } from './core/sources/follow-note.ts';
 import { acknowledged, checked, onlyFollowed, withMirrors, type MirrorsNow, type SourceCheck } from './core/check/check.ts';
 import { checkFollow, type SourceResult } from './vault/check/check.ts';
+import type { Peek } from './core/check/peek.ts';
+import { peekAt } from './vault/check/peek.ts';
 import { errorText } from './vault/remote/vault-host.ts';
 import { MarkdownRemotesSettingTab } from './ui/settings-tab.ts';
 import { CheckView, VIEW_TYPE_CHECK } from './ui/check/view.ts';
@@ -25,8 +27,10 @@ export default class MarkdownRemotesPlugin extends Plugin {
 	data!: MarkdownRemotesData;
 	/** What the last check of each source found, by its key; in memory only. */
 	results: ReadonlyMap<string, SourceResult> = new Map();
-	/** The key of the source being checked; `null`: none. */
-	checking: string | null = null;
+	/** What the peeks since each source's last check found, by its key; in memory only. */
+	peeks: ReadonlyMap<string, Peek> = new Map();
+	/** While a check or a peek runs: its progress text, and the source being checked, if one is; `null` otherwise. */
+	busy: { text: string; url: string | null } | null = null;
 	/** Keeps follow notes' mirror and fork lists current. */
 	forkLists!: ForkLists;
 	/** The tags of checked sources, once they are used. */
@@ -92,24 +96,54 @@ export default class MarkdownRemotesPlugin extends Plugin {
 		return scanFollows(this.app);
 	}
 
-	/** Checks the source `url`: keeps the result for the view, and saves `checkedAt`. One at a time. */
-	async check(url: string): Promise<void> {
-		if (this.checking !== null) return;
-		this.checking = url;
+	/**
+	 * Checks the sources `urls`, one after the other. Each result is kept for the view, and its
+	 * `checkedAt` saved, as it comes; the other sources keep theirs.
+	 */
+	async check(urls: readonly string[]): Promise<void> {
+		await this.whileBusy('Checking…', async () => {
+			for (const [i, url] of urls.entries()) {
+				// As it is now: its note may have changed, or gone, since the first was checked.
+				const follow = this.followOf(url);
+				if (!follow) continue;
+				this.busy = { text: urls.length === 1 ? 'Checking…' : `Checking ${i + 1} of ${urls.length}…`, url };
+				this.renderViews();
+				const result = await checkFollow(this.app, this.data, this.tags, follow);
+				this.results = new Map(this.results).set(url, result);
+				// Older than the check now.
+				this.peeks = new Map([...this.peeks].filter(([key]) => key !== url));
+				// From the state as it is now: a source acknowledged meanwhile keeps that.
+				if (result.check) await this.save({ ...this.data, state: this.pruned({ ...this.data.state, [url]: checked(this.data.state[url], new Date().toISOString()) }) });
+			}
+		});
+	}
+
+	/** Asks where every source is upstream, fetching nothing: which have new commits. */
+	async peek(): Promise<void> {
+		await this.whileBusy('Peeking…', async () => {
+			const { follows } = this.follows();
+			let done = 0;
+			await peekAt(this.app, this.data, follows, (url, peek) => {
+				this.peeks = new Map(this.peeks).set(url, peek);
+				this.busy = { text: `Peeked at ${++done} of ${follows.length}…`, url: null };
+				this.renderViews();
+			});
+		});
+	}
+
+	/** Runs `job` unless a check or a peek is running, with `text` as the view's progress; an error is a notice. */
+	private async whileBusy(text: string, job: () => Promise<void>): Promise<void> {
+		if (this.busy !== null) return;
+		this.busy = { text, url: null };
 		this.renderViews();
 		try {
 			// Not as Obsidian starts: with the metadata cache half loaded, follow notes read as invalid.
 			await new Promise<void>((ready) => this.app.workspace.onLayoutReady(ready));
-			const follow = this.followOf(url);
-			if (!follow) return;
-			const result = await checkFollow(this.app, this.data, this.tags, follow);
-			this.results = new Map(this.results).set(url, result);
-			// From the state as it is now: a source acknowledged meanwhile keeps that.
-			if (result.check) await this.save({ ...this.data, state: this.pruned({ ...this.data.state, [url]: checked(this.data.state[url], new Date().toISOString()) }) });
+			await job();
 		} catch (e) {
 			new Notice(errorText(e));
 		} finally {
-			this.checking = null;
+			this.busy = null;
 			this.renderViews();
 		}
 	}
@@ -123,9 +157,9 @@ export default class MarkdownRemotesPlugin extends Plugin {
 	/** Chooses where the hosted source `url` is checked from, its local copy or the network, and checks it from there. */
 	async checkFrom(url: string, from: CheckFrom): Promise<void> {
 		const follow = this.followOf(url);
-		if (!follow || this.checking !== null) return;
+		if (!follow || this.busy !== null) return;
 		await this.save({ ...this.data, checkFrom: { ...this.data.checkFrom, [follow.name]: from } });
-		await this.check(url);
+		await this.check([url]);
 	}
 
 	private followOf(url: string): Follow | undefined {
@@ -193,7 +227,7 @@ export default class MarkdownRemotesPlugin extends Plugin {
 	async snapshot(url: string): Promise<void> {
 		const follow = this.followOf(url);
 		if (!follow) return;
-		await snapshotAndTell(this.app, this.dialogs, this.data, follow, () => this.check(url));
+		await snapshotAndTell(this.app, this.dialogs, this.data, follow, () => this.check([url]));
 	}
 
 	/** Opens the check view in the right sidebar, or reveals it. */
