@@ -13,6 +13,7 @@ import { writeWithProvenance } from '../copy/copy.ts';
 import { openPreview } from '../preview/preview.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
 import { readMirrorMeta, writeMirrorMeta, type Mirror, type MirrorMeta } from '../../core/sources/fork-meta.ts';
+import type { Follow } from '../../core/sources/follow-note.ts';
 import { scanFollows } from '../sources/follows.ts';
 import { scanMirrors } from '../sources/forks.ts';
 import { attachmentsGoing, copyAttachments } from './attachments.ts';
@@ -138,7 +139,7 @@ export function stopMirroring(plugin: MarkdownRemotesPlugin, remote: MirrorSourc
 }
 
 /** The active note as a mirror and the source it is from, or a notice saying why not. */
-export function activeMirror(app: App): { file: TFile; meta: MirrorMeta; follow: MirrorSource } | null {
+export function activeMirror(app: App): { file: TFile; meta: MirrorMeta; follow: Follow } | null {
 	const file = app.workspace.getActiveFile();
 	const meta = file ? readMirrorMeta(app.metadataCache.getFileCache(file)?.frontmatter) : null;
 	if (!file || !meta) {

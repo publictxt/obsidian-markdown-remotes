@@ -87,6 +87,14 @@ export class SourceModal extends Modal {
 			});
 
 		new Setting(contentEl)
+			.setName('Fork folder')
+			.setDesc('Where forks go when you don’t match source folders. Leave empty for the vault root.')
+			.addText((t) => {
+				suggestFolders(this.app, t.inputEl);
+				t.setValue(this.form.forkFolder).onChange((v) => (this.form.forkFolder = v));
+			});
+
+		new Setting(contentEl)
 			.setName('Mirror list')
 			.setDesc('Whether this follow note ends with a list of the pages mirrored from it. Default: the plugin setting decides.')
 			.addDropdown((d) =>

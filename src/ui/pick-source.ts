@@ -35,7 +35,7 @@ export function forkActiveMirror(plugin: MarkdownRemotesPlugin): void {
 	if (!active) return;
 	const { file, follow, meta } = active;
 	// Nothing is read from the source: the mirror is in the vault.
-	void startFork(plugin, { url: follow.url, name: follow.name, head: null, folder: follow.folder }, [meta.path], { chosen: { path: file.path, meta } });
+	void startFork(plugin, { url: follow.url, name: follow.name, head: null, folder: follow.folder, forkFolder: follow.forkFolder }, [meta.path], { chosen: { path: file.path, meta } });
 }
 
 function pickSource(plugin: MarkdownRemotesPlugin, verb: Verb, then: (from: CopySource, path: string) => void): void {
@@ -61,7 +61,7 @@ async function pickFile(plugin: MarkdownRemotesPlugin, verb: Verb, follow: Follo
 			new Notice(`No Markdown files in ${follow.name} at ${head.branch}.`);
 			return;
 		}
-		const from: CopySource = { url: follow.url, name: follow.name, head, folder: follow.folder };
+		const from: CopySource = { url: follow.url, name: follow.name, head, folder: follow.folder, forkFolder: follow.forkFolder };
 		new PickModal(app, `${verb} which file from ${head.branch}?`, paths, (p) => p, (path) => then(from, path)).open();
 	} catch (e) {
 		fetching.hide();

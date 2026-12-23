@@ -63,5 +63,5 @@ export async function loadPreview(app: App, data: MarkdownRemotesData, p: Previe
 		// The page can be read without its tree: only copying it with its links isn't offered.
 	}
 	const mirror = normalizePath(mirrorPath(mirrorFolderOf(data.communityFolder, follow.folder, follow.name), p.path));
-	return { follow, text, mirror, from: { url: follow.url, name: follow.name, head: headOf(p), folder: follow.folder }, linked };
+	return { follow, text, mirror, from: { url: follow.url, name: follow.name, head: headOf(p), folder: follow.folder, forkFolder: follow.forkFolder }, linked };
 }
