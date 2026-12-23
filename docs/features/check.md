@@ -40,8 +40,8 @@ checks that source. Over the list, for every source, whatever **Find a source** 
 
 - **Peek all**: which have new commits ([Peek](#peek)).
 - **Check all**: checks each in turn; each result shows as it comes.
-- **Expand all** opens every group and every source checked this session. **Collapse all** closes
-  the sources, and puts the groups back as they start.
+- **Expand all** opens every group. **Collapse all** closes the open source, and puts the groups
+  back as they start.
 
 One check or peek runs at a time; its progress is beside the buttons.
 
@@ -67,14 +67,12 @@ opens the group.
 every group.
 
 A source's row: remote name (opens the follow note), branch, summary (`New 4 · Mirrors 1 ·
-Forks 2`, with `Other 3` for a source with followed tags; a check mark for "Nothing new" or "Error"), or when it
-was last checked. Sources start closed; one not checked this session can't be opened. Opening
-one closes the others; Ctrl/Cmd keeps them open. What is open stays so across checks until the
-view closes.
+Forks 2`, with `Other 3` for a source with followed tags; a check mark for "Nothing new"; or "Error"), or when it
+was last checked. Sources start closed; one not checked this session can't be opened. One is
+open at a time: opening another closes it. It stays open across checks until the view closes.
 
-Only the current open source gets the accent border and tinted header. Selecting another
-open source moves the highlight. As you scroll, each open source's header stays at the top
-until the end of its list. Its toolbar scrolls with the files.
+The open source has an accent border and a tinted header, which stays at the top until the end
+of its list as you scroll. Its toolbar scrolls with the files.
 
 ### Peek
 
@@ -96,7 +94,7 @@ First, for a source with a folder on this computer:
   one saves `checkFrom` and checks that source alone. Disabled during a check.
 - **Snapshot**: local sources, and local copies while **Local** is chosen ([local.md](local.md)).
 
-The toolbar wraps to fit the sidebar. Errors or "nothing new" appear below it. Actions include
+The toolbar wraps to fit the sidebar. Errors or "nothing new" appear below it. Its actions:
 
 - **Mark as seen**, when there is something to acknowledge.
 - **Browse all files** / **Hide all files**, always.
@@ -123,6 +121,7 @@ close the view.
   **Update**. Gone: **Remove**, **Fork**.
 - **Forks changed upstream**: a row per `fork_path`, then its fork. Changed: a tick box, the name
   previews the file at head, **Compare**. Gone: **Detach**, **Keep**.
+- Rows in both show a letter as in **What's new**: M for changed, D for gone upstream.
 - Both headings have a tick box for every changed row in the list (`updatablePaths()`): ticked,
   half or clear, as a folder's is.
 - **All files (n)**, while browsing: every file at head within `include`, seen or not: the way
@@ -185,5 +184,4 @@ Pure: `src/core/check/check.ts`, `inbox.ts` (the list of sources), `peek.ts`, `f
 | `source-ui.ts`, `filter-ui.ts` | What the user opened, ticked and set, and what the filter leaves |
 | `actions.ts` | What a click can do: the `data-action` names |
 | `list-actions.ts`, `copy-actions.ts`, `fork-change.ts` | Doing it: to how the source is shown; to mirrors and forks |
-| `spotlight.ts` | Which open source is highlighted as you select and scroll |
 | `keep-focus.ts` | Keeping the keyboard's place when the view is drawn again |

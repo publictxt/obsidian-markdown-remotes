@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { SourceCheck } from '../src/core/check/check.ts';
-import { groupOf, inbox, toggleOpen, type FoundGroup } from '../src/core/check/inbox.ts';
+import { groupOf, inbox, type FoundGroup } from '../src/core/check/inbox.ts';
 
 const check = (over: Partial<SourceCheck> = {}): SourceCheck => ({
 	url: 'https://example.com/a/b',
@@ -51,10 +51,4 @@ test('inbox: finds sources by the words in their name', () => {
 	assert.deepEqual(names('  notes MY '), [['unchecked', ['My Notes']]]);
 	assert.deepEqual(names('nothing'), []);
 	assert.equal(names('  ').length, 3);
-});
-
-test('toggleOpen: one source at a time, unless the others are kept', () => {
-	assert.deepEqual([...toggleOpen(new Set(['a']), 'b', false)], ['b']);
-	assert.deepEqual([...toggleOpen(new Set(['a']), 'b', true)], ['a', 'b']);
-	assert.deepEqual([...toggleOpen(new Set(['a', 'b']), 'b', false)], ['a']);
 });

@@ -142,26 +142,18 @@
 
 .markdown-remotes-check .markdown-remotes-source.is-expanded {
 	margin-block: var(--size-4-2);
-	border: 1px solid transparent;
+	border: 1px solid color-mix(in srgb, var(--interactive-accent) 45%, var(--background-modifier-border));
 	border-radius: var(--radius-m);
-}
-
-.markdown-remotes-check .markdown-remotes-source.is-current {
-	border-color: color-mix(in srgb, var(--interactive-accent) 45%, var(--background-modifier-border));
 }
 
 .markdown-remotes-check .markdown-remotes-source-head[aria-expanded='true'] {
 	position: sticky;
 	top: 0;
 	z-index: 2;
-	background-color: var(--background-primary);
+	background-color: color-mix(in srgb, var(--interactive-accent) 14%, var(--background-primary));
 	border-radius: var(--radius-m) var(--radius-m) 0 0;
 	padding-block: var(--size-4-2);
 	box-shadow: var(--shadow-s);
-}
-
-.markdown-remotes-check .is-current .markdown-remotes-source-head {
-	background-color: color-mix(in srgb, var(--interactive-accent) 14%, var(--background-primary));
 }
 
 .markdown-remotes-check .markdown-remotes-source-head[aria-expanded='true'] .tree-item-inner {

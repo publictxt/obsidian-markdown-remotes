@@ -2,7 +2,7 @@
 
 import type { SourceCheck } from '../../core/check/check.ts';
 import { updatablePaths } from '../../core/check/selection.ts';
-import { mirrorActions, previewLink, rowAction, tickBox } from './file-rows.ts';
+import { fileParts, mirrorActions, previewLink, rowAction, statusMark, tickBox } from './file-rows.ts';
 import { section } from './section.ts';
 import type { SourceUi } from './source-ui.ts';
 import { treeItem } from './tree.ts';
@@ -40,18 +40,17 @@ export function forks(parent: HTMLElement, c: SourceCheck, ui: SourceUi): void {
 }
 
 /**
- * A changed file's row, for its actions: what happened, then its name, which previews it at head
- * while it is upstream. Changed, it can be ticked, to update with the others ticked.
+ * A changed file's row, for its actions: its name, which previews it at head while it is upstream,
+ * then what happened. Changed, it can be ticked, to update with the others ticked.
  */
 function changedRow(el: HTMLElement, path: string, status: 'modified' | 'removed', ui: SourceUi): HTMLElement {
 	const item = treeItem(el);
-	const { inner } = item;
+	const { name, actions } = fileParts(item);
 	if (status === 'modified') tickBox(item, 'select', path, ui.selected.has(path) ? 'all' : 'none');
-	inner.createSpan({ cls: `markdown-remotes-status-${status}`, text: status === 'removed' ? 'gone upstream' : 'changed upstream' });
-	inner.appendText(' ');
-	if (status === 'modified') previewLink(inner, path, path);
-	else inner.appendText(path);
-	return inner;
+	if (status === 'modified') previewLink(name, path, path);
+	else name.appendText(path);
+	statusMark(actions, status, status === 'removed' ? 'gone upstream' : 'changed upstream');
+	return actions;
 }
 
 /** A row under a changed file for one of its copies, which opens it. */
