@@ -127,6 +127,52 @@
 	margin-inline-start: var(--size-4-1);
 }
 
+/* Keep the view as the scroll container, even in themes that clip tree rows. */
+.markdown-remotes-check > .tree-item,
+.markdown-remotes-check .markdown-remotes-group-sources,
+.markdown-remotes-check .markdown-remotes-source > .tree-item {
+	overflow: visible;
+}
+
+.markdown-remotes-check .markdown-remotes-source.is-expanded {
+	margin-block: var(--size-4-2);
+	border: 1px solid transparent;
+	border-radius: var(--radius-m);
+}
+
+.markdown-remotes-check .markdown-remotes-source.is-current {
+	border-color: color-mix(in srgb, var(--interactive-accent) 45%, var(--background-modifier-border));
+}
+
+.markdown-remotes-check .markdown-remotes-source-head[aria-expanded='true'] {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background-color: var(--background-primary);
+	border-radius: var(--radius-m) var(--radius-m) 0 0;
+	padding-block: var(--size-4-2);
+	box-shadow: var(--shadow-s);
+}
+
+.markdown-remotes-check .is-current .markdown-remotes-source-head {
+	background-color: color-mix(in srgb, var(--interactive-accent) 14%, var(--background-primary));
+}
+
+.markdown-remotes-check .markdown-remotes-source-head[aria-expanded='true'] .tree-item-inner {
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+.markdown-remotes-check .markdown-remotes-source-head[aria-expanded='true'] a {
+	font-weight: var(--font-bold);
+}
+
+.markdown-remotes-check .markdown-remotes-source > .tree-item > .tree-item-children {
+	margin-inline-start: 0;
+	padding: var(--size-4-1) var(--size-4-2) var(--size-4-2);
+	border-inline-start: none;
+}
+
 /* Local / Remote: one control, its two buttons joined. */
 .markdown-remotes-check .markdown-remotes-from {
 	display: inline-flex;

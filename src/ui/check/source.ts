@@ -37,6 +37,7 @@ function reasonText(reason: NewReason | null, copy: boolean): string | null {
 /** Draws one source: its row, and what its check found when `open`. */
 export function renderSource(parent: HTMLElement, row: InboxRow<Follow, SourceResult>, open: boolean, ui: SourceUi, offers: SourceOffers, tags: TagsState): void {
 	const source = parent.createDiv({ cls: 'markdown-remotes-source', attr: { 'data-source': row.follow.url } });
+	source.toggleClass('is-expanded', open);
 	const r = row.result;
 	const el = sourceRow(source, row, open, offers);
 	if (!r || !el) return;

@@ -72,6 +72,10 @@ was last checked. Sources start closed; one not checked this session can't be op
 one closes the others; Ctrl/Cmd keeps them open. What is open stays so across checks until the
 view closes.
 
+Only the current open source gets the accent border and tinted header. Selecting another
+open source moves the highlight. As you scroll, each open source's header stays at the top
+until the end of its list. Its toolbar scrolls with the files.
+
 ### Peek
 
 A peek asks where a source's branch is upstream (`RemoteHost.peek()`, `ls-remote`), four sources
@@ -180,4 +184,5 @@ Pure: `src/core/check/check.ts`, `inbox.ts` (the list of sources), `peek.ts`, `f
 | `source-ui.ts`, `filter-ui.ts` | What the user opened, ticked and set, and what the filter leaves |
 | `actions.ts` | What a click can do: the `data-action` names |
 | `list-actions.ts`, `copy-actions.ts`, `fork-change.ts` | Doing it: to how the source is shown; to mirrors and forks |
+| `spotlight.ts` | Which open source is highlighted as you select and scroll |
 | `keep-focus.ts` | Keeping the keyboard's place when the view is drawn again |
