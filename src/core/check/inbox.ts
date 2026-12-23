@@ -51,11 +51,3 @@ export function inbox<F extends { url: string; name: string }, R extends { group
 	};
 	return GROUPS.map((group) => ({ group, rows: rows.filter((r) => groupIn(r) === group) })).filter((g) => g.rows.length > 0);
 }
-
-/** The open sources after a click on `url`'s row: it closes, or opens and closes the others, unless `keep`. */
-export function toggleOpen(open: ReadonlySet<string>, url: string, keep: boolean): Set<string> {
-	const next = new Set(keep || open.has(url) ? open : []);
-	if (open.has(url)) next.delete(url);
-	else next.add(url);
-	return next;
-}

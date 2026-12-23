@@ -4,7 +4,7 @@
 
 import { debounce, ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
 import type MarkdownRemotesPlugin from '../../main.ts';
-import { GROUPS, inbox, toggleOpen, type InboxGroup, type InboxRow, type SourceGroup } from '../../core/check/inbox.ts';
+import { GROUPS, inbox, type InboxGroup, type InboxRow, type SourceGroup } from '../../core/check/inbox.ts';
 import { peekNews, type PeekNews } from '../../core/check/peek.ts';
 import { checkFromOf } from '../../core/remote/fetch-from.ts';
 import { FOLLOWS_FOLDER, type Follow } from '../../core/sources/follow-note.ts';
@@ -19,7 +19,6 @@ import { keepFocus } from './keep-focus.ts';
 import { actOnLists } from './list-actions.ts';
 import { renderSource } from './source.ts';
 import { newSourceUi, type SourceUi } from './source-ui.ts';
-import { Spotlight } from './spotlight.ts';
 import { topBar, type AllAction } from './top-bar.ts';
 
 /** From how many sources on they can be found by name: fewer are seen at once. */
@@ -31,11 +30,10 @@ export class CheckView extends ItemView {
 	private readonly plugin: MarkdownRemotesPlugin;
 	/** What the user opened, closed and ticked, per source key. Kept across checks, gone with the view. */
 	private readonly ui = new Map<string, SourceUi>();
-	/** The keys of the sources showing what their check found. Not `open`: Obsidian's View has a method of that name, untyped. */
-	private openSources: ReadonlySet<string> = new Set();
+	/** The key of the one source showing what its check found. Not `open`: Obsidian's View has a method of that name, untyped. */
+	private openSource: string | null = null;
 	/** Which groups of sources are open. */
 	private groups = newGroupsOpen();
-	private readonly spotlight = new Spotlight();
 
 	/** Typed to find a source by name. */
 	private find = '';
@@ -61,7 +59,6 @@ export class CheckView extends ItemView {
 
 	async onOpen(): Promise<void> {
 		this.contentEl.addClass('markdown-remotes-check');
-		this.registerDomEvent(this.contentEl, 'scroll', () => this.spotlight.scroll(this.contentEl));
 		this.registerDomEvent(this.contentEl, 'click', (e) => this.onClick(e));
 		this.registerDomEvent(this.contentEl, 'input', (e) => this.onInput(e));
 		this.registerDomEvent(this.contentEl, 'compositionend', (e) => this.onInput(e));
@@ -100,7 +97,6 @@ export class CheckView extends ItemView {
 			if (list) for (const row of g.rows) this.renderRow(list, row);
 		}
 		el.scrollTop = scrolled;
-		this.spotlight.draw(el);
 		refocus();
 	}
 
@@ -125,7 +121,7 @@ export class CheckView extends ItemView {
 		const { data, busy, peeks } = this.plugin;
 		const { url, name } = row.follow;
 		const ui = this.uiOf(url);
-		const open = row.result !== null && this.openSources.has(url);
+		const open = row.result !== null && this.openSource === url;
 		const check = row.result?.check;
 		// The tag filter is in use: the first time, and after a check that found another head.
 		if (check && needsTags(ui.filter) && open) this.plugin.tags.read(check);
@@ -145,8 +141,6 @@ export class CheckView extends ItemView {
 		// An icon is an SVG element, not an HTML one.
 		const node = e.targetNode;
 		const target = node?.instanceOf(Element) ? node : null;
-		const url = target?.closest<HTMLElement>('[data-source]')?.dataset.source;
-		if (url) this.spotlight.choose(url);
 		const open = target?.closest<HTMLElement>('[data-open]')?.dataset.open;
 		if (open) {
 			void this.app.workspace.openLinkText(open, '', e.ctrlKey || e.metaKey);
@@ -172,8 +166,9 @@ export class CheckView extends ItemView {
 				return;
 			}
 		}
+		const url = el.closest<HTMLElement>('[data-source]')?.dataset.source;
 		if (action === 'toggle-source') {
-			if (url) this.toggleSource(url, e.ctrlKey || e.metaKey);
+			if (url) this.toggleSource(url);
 			return;
 		}
 		if (url) this.act(action, url, path);
@@ -266,21 +261,19 @@ export class CheckView extends ItemView {
 		return ui;
 	}
 
-	/** Opens a source and closes the others, unless `keep`; or closes it. */
-	private toggleSource(url: string, keep: boolean): void {
-		this.openSources = toggleOpen(this.openSources, url, keep);
+	/** Opens a source, closing the one that was open; or closes it. */
+	private toggleSource(url: string): void {
+		this.openSource = this.openSource === url ? null : url;
 		this.render();
 		// The row may have moved a long way up, including when closing a pinned header.
-		const row = this.contentEl.querySelector(`[data-source="${CSS.escape(url)}"]`);
-		row?.scrollIntoView({ block: 'nearest' });
-		this.spotlight.choose(url);
+		this.contentEl.querySelector(`[data-source="${CSS.escape(url)}"]`)?.scrollIntoView({ block: 'nearest' });
 	}
 
 	/** After a check of `url` that found nothing: its row went into a closed group, so say so, or open the group if the source is open. */
 	private tellQuiet(url: string): void {
 		const r = this.result(url);
 		if (r?.group !== 'quiet' || this.groupOpen('quiet')) return;
-		if (this.openSources.has(url)) {
+		if (this.openSource === url) {
 			this.groups.quiet = true;
 			this.render();
 		} else new Notice(`${r.follow.name}: nothing new.`);
@@ -296,13 +289,12 @@ export class CheckView extends ItemView {
 				void this.plugin.check(this.plugin.follows().follows.map((f) => f.url));
 				return;
 			case 'expand-all':
+				// The groups only: one source is open at a time.
 				for (const group of GROUPS) this.groups[group] = true;
-				// One not checked has nothing to show, and stays a line.
-				this.openSources = new Set(this.plugin.results.keys());
 				break;
 			case 'collapse-all':
 				this.groups = newGroupsOpen();
-				this.openSources = new Set();
+				this.openSource = null;
 				break;
 			default:
 				action satisfies never;
