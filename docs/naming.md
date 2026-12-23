@@ -60,6 +60,7 @@ has the same subfolder in `core/` and `vault/`; a file in `vault/` is named afte
 | `src/settings.ts` | `data.json`: its schema, defaults, `normalizeData()` |
 | `src/commands/index.ts` | `registerCommands()`: every palette command |
 | `src/ui/` | Views, modals, settings tab, the parts they draw; `dialogs.ts` makes the vault side's `Dialogs`; `pick-source.ts`, picking a source and a file for the commands |
+| `src/ui/check/` | The check view, a file per part ([check.md](features/check.md#code)) |
 | `src/vault/` | The Obsidian side, drawing nothing. `dialogs.ts`: what it asks the user, through the UI; `folder.ts`: vault paths and folders |
 | `src/vault/remote/` | `git-process.ts`, the only Node imports; `vault-host.ts`, the vault's `RemoteHost` and error text |
 | `src/core/` | Pure logic, unit-tested; `validate.ts`, `time.ts` |

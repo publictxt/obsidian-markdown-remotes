@@ -145,5 +145,19 @@ lists, persist like open folders, and don't count files a later check doesn't li
 
 ## Code
 
-Pure: `src/core/check/check.ts`, `inbox.ts` (the list of sources), `file-tree.ts`, `selection.ts`, `filter.ts`. Vault: `src/vault/check/check.ts`. UI:
-`src/ui/check/`. Preview: [preview.md](preview.md).
+Pure: `src/core/check/check.ts`, `inbox.ts` (the list of sources), `file-tree.ts`, `selection.ts`,
+`filter.ts`. Vault: `src/vault/check/check.ts`. Preview: [preview.md](preview.md). UI, in
+`src/ui/check/`:
+
+| File | Holds |
+|---|---|
+| `view.ts` | The view: draws the list, routes clicks and typing |
+| `group.ts`, `source.ts` | A group's heading; one source, from the parts below |
+| `source-row.ts`, `toolbar.ts` | A source's row; the buttons over its lists |
+| `file-lists.ts`, `copy-lists.ts` | What's new, other changes, all files; mirrors and forks changed upstream |
+| `section.ts`, `file-rows.ts`, `tree.ts` | A list's heading; folders and files; a row in Obsidian's tree style |
+| `filter-panel.ts` | The filter, drawn |
+| `source-ui.ts`, `filter-ui.ts` | What the user opened, ticked and set, and what the filter leaves |
+| `actions.ts` | What a click can do: the `data-action` names |
+| `list-actions.ts`, `copy-actions.ts`, `fork-change.ts` | Doing it: to how the source is shown; to mirrors and forks |
+| `keep-focus.ts` | Keeping the keyboard's place when the view is drawn again |
