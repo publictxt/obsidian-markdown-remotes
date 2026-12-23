@@ -1,14 +1,96 @@
 # Markdown Remotes
 
-Follow other people's Markdown repos from your Obsidian vault. See what changed since you last looked, mirror the pages you want at hand, and fork the ones you want to make your own. Each mirror and fork records where it came from in its front matter, so you can tell when its source changes.
+Follow a Markdown repo from Obsidian. See what changed, preview a page, then decide whether to keep a copy in your vault. You can follow a team wiki, another vault or any Markdown repo you can read through git, including one on your computer.
 
-Any git repo of Markdown works: another person's vault, a team wiki, a docs folder, or a repo on your own computer. You need read access through git, nothing more.
+[Install from git](#install-from-git) · [Preview your first page](#preview-your-first-page) · [Review changes](#review-changes) · [Privacy](#privacy) · [Feature guide](docs/README.md)
 
 ![A fork note, the Upstream view comparing a mirror with its new upstream version, and the check view](docs/images/overview-1.png)
 
+## Install from git
+
+Markdown Remotes requires **Obsidian desktop 1.14.4 or later** and [Git](https://git-scm.com/). Mobile isn't supported.
+
+The plugin isn't in the community plugin list yet. Building from source also requires Node.js 22.18 or later and npm.
+
+Replace `<vault>` with the path to your vault.
+
+```bash
+cd "<vault>/.obsidian/plugins"
+git clone https://github.com/publictxt/obsidian-markdown-remotes.git markdown-remotes
+cd markdown-remotes
+npm install
+npm run build
+```
+
+In **Settings → Community plugins**, turn off **Restricted mode**, reload plugins and enable **Markdown Remotes**.
+
+<details>
+<summary>Git setup, build files and updates</summary>
+
+If Obsidian can't find git on your `PATH` (common on macOS when started from Finder), set **Git executable** in **Settings → Markdown Remotes**.
+
+The build writes `main.js` beside `manifest.json` and `styles.css`, which is all Obsidian loads.
+Add `.obsidian/plugins/markdown-remotes/` to the vault's `.gitignore` if you don't want the plugin's source in your vault's repo.
+
+To update, run `git pull`, `npm install` and `npm run build` in the plugin folder, then reload Obsidian.
+
+</details>
+
+## Preview your first page
+
+1. In **Settings → Markdown Remotes**, select **Add source**. Enter a repo URL or the path to a local git repo, then select **Add**.
+2. Run **Open check view** from the command palette. In the right sidebar, select the refresh icon beside your source.
+3. Once the check finishes, expand the source row. The source name opens its follow note.
+4. Under **What's new**, expand a folder and select a Markdown file name to [preview the page](docs/features/preview.md). This leaves your vault notes unchanged.
+
+![The check view: three sources, with mirrors and forks that changed upstream](docs/images/check-view-1.png)
+
+## Keep a page in your vault
+
+You can stop at the preview or choose a copy to keep. Both kinds record the source in the note's front matter.
+
+| What you want | Select | When the original changes |
+|---|---|---|
+| A reference to read, search and link to | [**Mirror**](docs/features/mirror.md) | **Update** replaces the copy in your community folder. |
+| A note you can edit independently | [**Fork**](docs/features/fork.md) | **Compare** lets you decide which version to keep. |
+
+To copy several pages, tick their boxes and select **Mirror selected** or **Fork selected**.
+
+## Review changes
+
+When you're done reading, select **Mark as seen**. This covers the whole source, including filtered and collapsed changes. Use **Browse all files** to find a page again.
+
+Next time, select **Check all** to see what's changed. For a quicker look, **Peek all** shows which sources have new commits without fetching them. Select **Check these** in **New commits** to check just those sources.
+
+Changes to your copies stay listed separately even after **Mark as seen**. Select [**Compare**](docs/features/compare.md) to see your copy beside the original in the **Upstream** view.
+
+- For a mirror, select **Update** to replace your copy.
+- For a fork, select **Keep mine**, **Write alongside** or **Overwrite**. [Fork updates](docs/features/fork-update.md) never merge edits automatically.
+
+![Comparing a fork with its upstream version, side by side](docs/images/fork-compare-1.png)
+
+## Explore more
+
+- Narrow a long list by name, tag or copy status with [filters](docs/features/check.md#filter). [Follow tags](docs/features/tags.md#followed-tags) to group other changes separately.
+- [Configure a source](docs/features/sources.md) to follow specific folders or [use a local copy](docs/features/local.md) of a hosted repo.
+- [List mirrors and forks](docs/features/lists.md) in a follow note or [match broken links](docs/features/links.md) in a fork.
+
+## Privacy
+
+Markdown Remotes is free, requires no plugin account and collects no telemetry.
+
+**Network access.** The plugin runs git to contact the repository hosts you choose. It checks branches for new commits and downloads repository data to show changes and pages. Private repos may require an account with the host and read access through your existing git credentials. The plugin never pushes changes.
+
+**Inside your vault.** The plugin stores clones in `.clones/` by default and adds a `.gitignore` there. Filtering by tag downloads the source's pages into its clone. Following tags downloads changed pages at each check. Follow notes can contain repository URLs. Local folder paths stay in plugin settings.
+
+**Outside your vault.** If you configure a local source or local copy, the plugin reads that folder to check its git status and access committed files. You can also choose to write to that folder.
+
+- **Snapshot** stages and commits all changes across the repository under your git identity, including new files unless ignored. This can include files outside the folders you follow.
+- **Make repo** initializes a git repository, creates a `.gitignore` if missing and takes an initial snapshot.
+
 ## Built for PublicTxt
 
-Markdown Remotes is the aggregation half of [PublicTxt](https://github.com/publictxt/publictext), plain-text Markdown in git repos, shared and published for free. It follows the PublicTxt conventions, which are also plain Markdown and front matter:
+Markdown Remotes is the aggregation half of [PublicTxt](https://github.com/publictxt/publictext), a way to share and publish Markdown in git repos for free. It uses these conventions.
 
 - **Follow notes** in `follows/` use the spec's `url`, `branch` and `include` keys.
 - **Mirrors** go to `community/`, the folder [PublicTxt Pages](https://github.com/publictxt/publictxt-pages)
@@ -17,72 +99,9 @@ Markdown Remotes is the aggregation half of [PublicTxt](https://github.com/publi
 
 None of this needs a PublicTxt repo on the other end. Outside PublicTxt, the follow notes and provenance keys are ordinary properties, and the community folder is just a folder you can rename.
 
-## Requirements
+## Support
 
-- Obsidian desktop 1.14.4 or later. The plugin uses the git CLI, so it doesn't run on mobile.
-- [git](https://git-scm.com/) installed. If Obsidian can't find it on your `PATH` (common on   macOS when started from Finder), set **Git executable** in the plugin settings.
-
-## What it does
-
-- **Follow** a repo: a note in `follows/` with its `url`, `branch` and optional `include` folders. [Sources](docs/features/sources.md)
-- **Check** what's new, which mirrors are behind, and which forks changed upstream. [Check](docs/features/check.md)
-- **Filter**: narrow a source's news and pages by a combination of tags, before mirroring any, by file name, or by what you've mirrored or forked.
-  **Follow** tags: what's new lists the pages with them, the rest folded. [Tags](docs/features/tags.md)
-- **Preview** a page: read it rendered, before mirroring or forking it. Nothing is written.
-  [Preview](docs/features/preview.md)
-- **Mirror** a page: upstream's copy under the **community folder**, to read, search and link to. Updates overwrite it. [Mirror](docs/features/mirror.md)
-- **Fork** a page: your own note with `fork_*` provenance. [Fork](docs/features/fork.md)
-- **Compare** a fork with its new upstream version, then overwrite, write alongside or keep yours. Nothing is merged. [Fork update](docs/features/fork-update.md)
-- **Links** in a fork are written as your vault writes links, and broken ones can be matched to your notes. [Links](docs/features/links.md)
-- **Local sources**: follow a git repo on your computer, such as another vault, and snapshot it;
-  or give a hosted source a local copy to check from. [Local](docs/features/local.md)
-- Optional **Mirrored pages** / **Forked pages** lists in follow notes.
-  [Lists](docs/features/lists.md)
-
-Commands are in the command palette, and settings are in **Settings → Markdown Remotes**. Each source's clone lives in the hidden `.clones/` folder, which git ignores.
-
-## Install from git
-
-Not in the community plugin list yet. Install from source, which needs git and Node.js 22.18 or later.
-
-```bash
-cd <vault>/.obsidian/plugins
-git clone https://github.com/publictxt/obsidian-markdown-remotes.git markdown-remotes
-cd markdown-remotes
-npm install
-npm run build
-```
-
-Then in Obsidian: **Settings → Community plugins**, turn off **Restricted mode**, reload plugins, and enable **Markdown Remotes**.
-
-To update later: `git pull`, `npm install`, `npm run build`, then reload Obsidian.
-
-The build writes `main.js` beside `manifest.json` and `styles.css`, which is all Obsidian loads.
-Add `.obsidian/plugins/markdown-remotes/` to the vault's `.gitignore` if you don't want the plugin's source in your vault's repo.
-
-## Use it
-
-![The check view: three sources, with mirrors and forks that changed upstream](docs/images/check-view-1.png)
-
-1. In **Settings → Markdown Remotes**, select **Add source**. Enter a repo URL, the local path of a git repo on your computer, or both if you have a clone of that repo.
-2. Run **Open check view** from the command palette (or the ribbon). It opens in the right sidebar and lists your sources.
-   **Peek all** shows which have new commits, without fetching them. Check those, or one with the button next to it, or **Check all**. Then select a source to open it.
-3. Select a file's name to preview it. Select **Mirror** or **Fork** next to a file, or tick several and use **Mirror selected** /
-   **Fork selected**.
-4. Check again later. When a mirror or fork changed upstream, select **Update** or **Compare**.
-   Compare opens the Upstream view: for a fork, choose **Overwrite**, **Write alongside** or
-   **Keep mine**; for a mirror, **Update**.
-
-   ![Comparing a fork with its upstream version, side by side](docs/images/fork-compare-1.png)
-
-5. Select **Mark as seen** to start the next check from here.
-
-## Privacy
-
-The network is used only through git, to fetch the repos you follow, with your own credentials.
-Filtering a source by tag downloads its pages into its clone; following tags downloads the changed pages at each check. No other services, no telemetry.
-
-The plugin writes outside your vault only for local sources and local copies, and only when you choose **Snapshot** or **Make repo**: git commits in that folder, as you, and a `.gitignore` when making a repo. A local folder's path is kept in the plugin's settings, never in a note.
+[Report a problem on GitHub](https://github.com/publictxt/obsidian-markdown-remotes/issues). Include your Obsidian and plugin versions and steps to reproduce it. Remove private repo URLs, local paths and credentials from logs or screenshots.
 
 ## Development
 
@@ -94,7 +113,7 @@ npm test        # unit tests, plus git tests against temporary repos
 npm run lint
 ```
 
-Design docs: [docs/](docs/README.md).
+See the [design and feature reference](docs/README.md).
 
 ## License
 
