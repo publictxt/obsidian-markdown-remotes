@@ -19,6 +19,7 @@ import { keepFocus } from './keep-focus.ts';
 import { actOnLists } from './list-actions.ts';
 import { renderSource } from './source.ts';
 import { newSourceUi, type SourceUi } from './source-ui.ts';
+import { Spotlight } from './spotlight.ts';
 import { topBar, type AllAction } from './top-bar.ts';
 
 /** From how many sources on they can be found by name: fewer are seen at once. */
@@ -34,6 +35,7 @@ export class CheckView extends ItemView {
 	private openSources: ReadonlySet<string> = new Set();
 	/** Which groups of sources are open. */
 	private groups = newGroupsOpen();
+	private readonly spotlight = new Spotlight();
 
 	/** Typed to find a source by name. */
 	private find = '';
@@ -59,6 +61,7 @@ export class CheckView extends ItemView {
 
 	async onOpen(): Promise<void> {
 		this.contentEl.addClass('markdown-remotes-check');
+		this.registerDomEvent(this.contentEl, 'scroll', () => this.spotlight.scroll(this.contentEl));
 		this.registerDomEvent(this.contentEl, 'click', (e) => this.onClick(e));
 		this.registerDomEvent(this.contentEl, 'input', (e) => this.onInput(e));
 		this.registerDomEvent(this.contentEl, 'compositionend', (e) => this.onInput(e));
@@ -97,6 +100,7 @@ export class CheckView extends ItemView {
 			if (list) for (const row of g.rows) this.renderRow(list, row);
 		}
 		el.scrollTop = scrolled;
+		this.spotlight.draw(el);
 		refocus();
 	}
 
@@ -141,6 +145,8 @@ export class CheckView extends ItemView {
 		// An icon is an SVG element, not an HTML one.
 		const node = e.targetNode;
 		const target = node?.instanceOf(Element) ? node : null;
+		const url = target?.closest<HTMLElement>('[data-source]')?.dataset.source;
+		if (url) this.spotlight.choose(url);
 		const open = target?.closest<HTMLElement>('[data-open]')?.dataset.open;
 		if (open) {
 			void this.app.workspace.openLinkText(open, '', e.ctrlKey || e.metaKey);
@@ -166,7 +172,6 @@ export class CheckView extends ItemView {
 				return;
 			}
 		}
-		const url = el.closest<HTMLElement>('[data-source]')?.dataset.source;
 		if (action === 'toggle-source') {
 			if (url) this.toggleSource(url, e.ctrlKey || e.metaKey);
 			return;
@@ -265,8 +270,10 @@ export class CheckView extends ItemView {
 	private toggleSource(url: string, keep: boolean): void {
 		this.openSources = toggleOpen(this.openSources, url, keep);
 		this.render();
-		// The one closed may have been above, and long: keep the row selected in sight.
-		if (this.openSources.has(url)) this.contentEl.querySelector(`[data-source="${CSS.escape(url)}"]`)?.scrollIntoView({ block: 'nearest' });
+		// The row may have moved a long way up, including when closing a pinned header.
+		const row = this.contentEl.querySelector(`[data-source="${CSS.escape(url)}"]`);
+		row?.scrollIntoView({ block: 'nearest' });
+		this.spotlight.choose(url);
 	}
 
 	/** After a check of `url` that found nothing: its row went into a closed group, so say so, or open the group if the source is open. */

@@ -37,10 +37,12 @@ function reasonText(reason: NewReason | null, copy: boolean): string | null {
 /** Draws one source: its row, and what its check found when `open`. */
 export function renderSource(parent: HTMLElement, row: InboxRow<Follow, SourceResult>, open: boolean, ui: SourceUi, offers: SourceOffers, tags: TagsState): void {
 	const source = parent.createDiv({ cls: 'markdown-remotes-source', attr: { 'data-source': row.follow.url } });
+	source.toggleClass('is-expanded', open);
 	const r = row.result;
 	const el = sourceRow(source, row, open, offers);
 	if (!r || !el) return;
-	folderActions(el, row.follow, offers);
+	const toolbar = el.createDiv({ cls: 'markdown-remotes-actions markdown-remotes-source-tools' });
+	folderActions(toolbar, row.follow, offers);
 
 	if (r.error !== null) {
 		el.createEl('p', { cls: 'markdown-remotes-error', text: r.error });
@@ -56,7 +58,7 @@ export function renderSource(parent: HTMLElement, row: InboxRow<Follow, SourceRe
 	if (!hasNews(c)) el.createEl('p', { cls: 'markdown-remotes-quiet', text: 'Nothing new since you last looked.' });
 	const shown = narrowed(c, ui.filter, tags);
 	const found = answered(ui.filter, tags);
-	sourceActions(el, c, ui, shown);
+	sourceActions(toolbar, c, ui, shown);
 	if (c.files.length) renderFilter(el, ui.filter, c, tags, r.follow.followTags);
 	changes(el, { ...d, c: shown }, c, found);
 	otherChanges(el, { ...d, c: shown }, c, found);

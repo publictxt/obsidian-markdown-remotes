@@ -67,10 +67,14 @@ opens the group.
 every group.
 
 A source's row: remote name (opens the follow note), branch, summary (`New 4 · Mirrors 1 ·
-Forks 2`, with `Other 3` for a source with followed tags; "Nothing new" or "Error"), or when it
+Forks 2`, with `Other 3` for a source with followed tags; a check mark for "Nothing new" or "Error"), or when it
 was last checked. Sources start closed; one not checked this session can't be opened. Opening
 one closes the others; Ctrl/Cmd keeps them open. What is open stays so across checks until the
 view closes.
+
+Only the current open source gets the accent border and tinted header. Selecting another
+open source moves the highlight. As you scroll, each open source's header stays at the top
+until the end of its list. Its toolbar scrolls with the files.
 
 ### Peek
 
@@ -92,7 +96,7 @@ First, for a source with a folder on this computer:
   one saves `checkFrom` and checks that source alone. Disabled during a check.
 - **Snapshot**: local sources, and local copies while **Local** is chosen ([local.md](local.md)).
 
-Then the error or "nothing new", then actions:
+The toolbar wraps to fit the sidebar. Errors or "nothing new" appear below it. Actions include
 
 - **Mark as seen**, when there is something to acknowledge.
 - **Browse all files** / **Hide all files**, always.
@@ -107,7 +111,8 @@ Select a list heading to collapse or expand it. Counts stay visible. Each list s
 except **Other changes**. The view remembers each choice per source across checks until you
 close the view.
 
-- **What's new**: a folder tree, folders first with file counts, then files with status. A
+- **What's new**: a folder tree, folders first with file counts, then files with status
+  (A for added, M for modified, D for removed, R for renamed). A
   folder holding only one folder is joined (`wiki/cs/se`). Folders start open, or closed when
   every file is listed; then stay as the user left them. Closed folders aren't drawn.
   With followed tags ([tags.md](tags.md#followed-tags)), only the changes that match; the rest
@@ -180,4 +185,5 @@ Pure: `src/core/check/check.ts`, `inbox.ts` (the list of sources), `peek.ts`, `f
 | `source-ui.ts`, `filter-ui.ts` | What the user opened, ticked and set, and what the filter leaves |
 | `actions.ts` | What a click can do: the `data-action` names |
 | `list-actions.ts`, `copy-actions.ts`, `fork-change.ts` | Doing it: to how the source is shown; to mirrors and forks |
+| `spotlight.ts` | Which open source is highlighted as you select and scroll |
 | `keep-focus.ts` | Keeping the keyboard's place when the view is drawn again |
