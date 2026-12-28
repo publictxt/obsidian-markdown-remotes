@@ -1,5 +1,19 @@
 // A folder tree from a flat list of repo paths, for the check view. Pure.
 
+import { DEFAULT_DATA } from '../../settings.ts';
+import { mirrorFolderOf } from '../mirror/mirror.ts';
+import { defaultRemoteName } from '../sources/repo-url.ts';
+
+/** The conventional folder in another wiki, independent of this vault's own folder settings. */
+export function wikiFolder(origin: string | null): string | null {
+	return origin ? mirrorFolderOf(DEFAULT_DATA.communityFolder, null, defaultRemoteName(origin)) : null;
+}
+
+/** A joined row can span the folder. Mark that row once, never its children. */
+export function showsWikiFolder(parent: string, path: string, target: string | null): boolean {
+	return target !== null && (parent === '' || target.startsWith(parent + '/')) && (path === target || path.startsWith(target + '/'));
+}
+
 export interface TreeFile<T> {
 	/** The file's name: the path's last segment. */
 	name: string;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileTree, type TreeFolder } from '../src/core/check/file-tree.ts';
+import { fileTree, showsWikiFolder, wikiFolder, type TreeFolder } from '../src/core/check/file-tree.ts';
 
 const tree = (...paths: string[]) => fileTree(paths, (p) => p);
 
@@ -47,4 +47,17 @@ test('fileTree: files keep their items', () => {
 	const items = [{ path: 'wiki/a.md', status: 'added' }];
 	const t = fileTree(items, (i) => i.path);
 	assert.deepEqual(t.folders[0]?.files, [{ name: 'a.md', item: items[0] }]);
+});
+
+test('the wiki marker follows the default mirror path, including joined folder rows', () => {
+	const target = wikiFolder('https://github.com/team/wiki');
+	assert.equal(target, 'community/team-wiki');
+	assert.ok(showsWikiFolder('community', 'community/team-wiki', target));
+	assert.ok(showsWikiFolder('', 'community/team-wiki/Guides', target));
+	assert.ok(showsWikiFolder('community', 'community/team-wiki/Guides', target));
+	assert.ok(!showsWikiFolder('community/team-wiki', 'community/team-wiki/Guides', target));
+	assert.ok(!showsWikiFolder('community/team-wiki/Guides', 'community/team-wiki/Guides/A', target));
+	assert.ok(!showsWikiFolder('', 'community/team-wiki-other', target));
+	assert.ok(!showsWikiFolder('', 'other/team-wiki', target));
+	assert.ok(!showsWikiFolder('', 'community/team-wiki', wikiFolder(null)));
 });
