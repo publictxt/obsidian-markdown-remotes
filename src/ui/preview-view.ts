@@ -12,9 +12,9 @@ import { mirrorFiles } from '../vault/mirror/mirror.ts';
 import { updateMirror } from '../vault/mirror/update.ts';
 import { headOf, readPreview, type Preview } from '../core/preview/preview.ts';
 import type { Fork, Mirror } from '../core/sources/fork-meta.ts';
-import { loadPreview, VIEW_TYPE_PREVIEW, type PreviewInfo } from '../vault/preview/preview.ts';
+import { compareLocal, loadPreview, VIEW_TYPE_PREVIEW, type PreviewInfo } from '../vault/preview/preview.ts';
 import { scanForks, scanMirrors } from '../vault/sources/forks.ts';
-import { FileView } from './file-view.ts';
+import { FileView, type Comparison } from './file-view.ts';
 
 /** How a page is copied with the pages it links to. */
 export type WithLinks = 'mirror' | 'fork';
@@ -51,11 +51,21 @@ export class PreviewView extends FileView<Preview, PreviewInfo> {
 		return info.mirror;
 	}
 
+	protected comparisons(_p: Preview, info: PreviewInfo): Comparison[] {
+		const path = info.original?.path;
+		if (!path) return [];
+		return [{ id: 'local', label: 'Compare with local', optional: true, texts: () => compareLocal(this.app, path, info.text) }];
+	}
+
 	protected describe(what: HTMLElement, row: HTMLElement, p: Preview, info: PreviewInfo): void {
 		const { mirror, fork } = this.copies(p, info);
 		const review = fork && !isSettled(fork.meta, p.blob) ? fork : undefined;
 		what.setText([`${info.follow.name} · ${p.branch} · ${p.path}.`, copiesText(p, mirror, fork)].filter(Boolean).join(' '));
-		if (info.fromVault) what.createEl('strong', { cls: 'markdown-remotes-warning', text: ` ${FROM_VAULT}` });
+		if (info.original) {
+			what.createEl('strong', { cls: 'markdown-remotes-warning', text: ` ${FROM_VAULT}` });
+			const path = info.original.path;
+			what.createSpan({ text: path ? ` Local original: ${path}.` : ' No valid local path was recorded for comparison.' });
+		}
 		const stale = mirror !== undefined && mirror.meta.blob !== p.blob;
 		// Both compares on offer: each says which copy it is.
 		const both = stale && review !== undefined;

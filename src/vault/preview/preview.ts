@@ -3,7 +3,9 @@
 
 import { App, Notice, normalizePath } from 'obsidian';
 import type MarkdownRemotesPlugin from '../../main.ts';
-import { copiedFromVault } from '../copy/copy.ts';
+import { localOriginal } from '../../core/copy/origin.ts';
+import { withoutProvenance } from '../../core/compare/compare.ts';
+import { noteParts } from '../copy/copy.ts';
 import type { CopySource } from '../../core/copy/copy.ts';
 import { linkedPages } from '../../core/copy/linked.ts';
 import { SCAN_LIMIT } from '../../core/copy/safe.ts';
@@ -27,7 +29,8 @@ export interface PreviewInfo {
 	from: CopySource;
 	/** The upstream pages it links to, for copying them with it. */
 	linked: string[];
-	fromVault: boolean;
+	/** Returning page, with the recorded local path when safe to use. */
+	original: { path: string | null } | null;
 }
 
 /**
@@ -60,7 +63,8 @@ export async function loadPreview(plugin: MarkdownRemotesPlugin, p: Preview): Pr
 	if (!follow) throw new Error(`The source of ${p.path} is not followed.`);
 	const host = vaultHost(app, data);
 	const text = await host.blob(p.source, p.blob);
-	const fromVault = copiedFromVault(await plugin.currentRepo(), text);
+	const origin = await plugin.currentRepo();
+	const original = origin ? localOriginal(origin, noteParts(text).front, app.vault.configDir) : null;
 	let linked: string[] = [];
 	try {
 		linked = linkedPages(p.path, text.slice(0, SCAN_LIMIT), (await host.tree(p.source, p.tree)).files);
@@ -68,5 +72,12 @@ export async function loadPreview(plugin: MarkdownRemotesPlugin, p: Preview): Pr
 		// The page can be read without its tree: only copying it with its links isn't offered.
 	}
 	const mirror = normalizePath(mirrorPath(mirrorFolderOf(data.communityFolder, follow.folder, follow.name), p.path));
-	return { follow, text, mirror, from: { url: follow.url, name: follow.name, head: headOf(p), folder: follow.folder, forkFolder: follow.forkFolder }, linked, fromVault };
+	return { follow, text, mirror, from: { url: follow.url, name: follow.name, head: headOf(p), folder: follow.folder, forkFolder: follow.forkFolder }, linked, original };
+}
+
+/** Read the original only when a comparison is requested. Never resolve by basename. */
+export async function compareLocal(app: App, path: string, remote: string): Promise<{ old: string; new: string }> {
+	const file = app.vault.getFileByPath(path);
+	if (!file) throw new Error(`Local note not found at ${path}. It may have moved or been renamed.`);
+	return { old: withoutProvenance(await app.vault.read(file)), new: withoutProvenance(remote) };
 }
