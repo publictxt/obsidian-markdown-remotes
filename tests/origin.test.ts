@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fromVault, returningPagesToSkip, vaultOrigin } from '../src/core/copy/origin.ts';
+import { localOriginal, vaultSource, returningPagesToSkip, vaultOrigin } from '../src/core/copy/origin.ts';
 import { checkPages } from '../src/core/copy/risk.ts';
 
 const repo = 'https://github.com/team/wiki';
@@ -26,15 +26,15 @@ test('missing git, no origin or a local URL leaves copying available', async () 
 	for (const result of [{ code: 2, stdout: '' }, { code: 0, stdout: '/local/wiki' }]) {
 		assert.equal(await vaultOrigin(async () => ({ ...result, stderr: '' }), '/vault')(), null);
 	}
-	assert.equal(fromVault(null, { fork_repo: repo }), false);
+	assert.equal(vaultSource(null, { fork_repo: repo }), null);
 });
 
 test('either repository field identifies a returning copy, regardless of folder or remote name', () => {
-	assert.ok(fromVault(repo, { fork_repo: repo + '.git' }));
-	assert.ok(fromVault(repo, { fork_repo: 'other', mirror_repo: 'git@github.com:team/wiki.git' }));
-	assert.equal(fromVault(repo, { mirror_remote: 'wiki', fork_repo: 'https://github.com/other/wiki' }), false);
-	assert.equal(fromVault(repo, { fork_repo: [repo] }), false);
-	assert.equal(fromVault(repo, null), false);
+	assert.ok(vaultSource(repo, { fork_repo: repo + '.git' }));
+	assert.ok(vaultSource(repo, { fork_repo: 'other', mirror_repo: 'git@github.com:team/wiki.git' }));
+	assert.equal(vaultSource(repo, { mirror_remote: 'wiki', fork_repo: 'https://github.com/other/wiki' }), null);
+	assert.equal(vaultSource(repo, { fork_repo: [repo] }), null);
+	assert.equal(vaultSource(repo, null), null);
 });
 
 const pages = [
@@ -66,4 +66,18 @@ test('only the returning pages are offered for inclusion, on every attempt', asy
 		assert.deepEqual(result.risky.map((p) => p.path), answer === 'include' ? ['Moved.md', 'Community/wiki/Other.md'] : ['Community/wiki/Other.md']);
 	}
 	assert.deepEqual(questions, [['Moved.md'], ['Moved.md']]);
+});
+
+test('compare uses the path paired with the matching repository', () => {
+	const front = { fork_repo: 'https://github.com/other/wiki', fork_path: 'Other.md', mirror_repo: repo, mirror_path: 'Notes/Original.md' };
+	assert.deepEqual(localOriginal(repo, front, '.obsidian'), { path: 'Notes/Original.md' });
+	assert.deepEqual(localOriginal(repo, { fork_repo: repo, fork_path: 'A.md' }, '.obsidian'), { path: 'A.md' });
+	assert.equal(localOriginal(null, front, '.obsidian'), null);
+	assert.equal(localOriginal(repo, { fork_repo: front.fork_repo, fork_path: 'A.md' }, '.obsidian'), null);
+});
+
+test('unsafe or absent paths preserve the warning without offering a local file', () => {
+	for (const path of [undefined, 42, '../Private.md', '.hidden/A.md', 'Settings/A.md', '/A.md', 'A.png', 'a\\b.md']) {
+		assert.deepEqual(localOriginal(repo, { mirror_repo: repo, mirror_path: path }, 'Settings'), { path: null });
+	}
 });
