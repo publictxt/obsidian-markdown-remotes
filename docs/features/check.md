@@ -123,6 +123,13 @@ that previews the file ([preview.md](preview.md)), and:
 
 When both comparisons are available on a row, the links read **Compare mirror** and **Compare fork**.
 
+### Mirrors of your wiki
+
+**↩ Your wiki** marks the folder matching `community/owner-repo` for this vault’s Git
+origin, even when the tree joins it with another folder. Hover over the marker for details.
+This is a naming hint. Custom folder names may go unmarked, and selecting or copying
+pages works as usual. [Copy safety](copy-safety.md) checks each page’s actual provenance.
+
 ## Filter
 
 **Filter** shows the filter above **What's new** and **All files**, and narrows both. Mirrors and

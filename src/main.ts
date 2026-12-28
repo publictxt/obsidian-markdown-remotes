@@ -110,7 +110,7 @@ export default class MarkdownRemotesPlugin extends Plugin {
 				if (!follow) continue;
 				this.busy = { text: urls.length === 1 ? 'Checking…' : `Checking ${i + 1} of ${urls.length}…`, url };
 				this.renderViews();
-				const result = await checkFollow(this.app, this.data, this.tags, follow);
+				const result = await checkFollow(this, follow);
 				this.results = new Map(this.results).set(url, result);
 				// Older than the check now.
 				this.peeks = new Map([...this.peeks].filter(([key]) => key !== url));

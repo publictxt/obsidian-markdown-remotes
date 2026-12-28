@@ -3,7 +3,7 @@
 
 import type { ChangeStatus } from '../../core/remote/host.ts';
 import { isUpToDate, type SourceCheck } from '../../core/check/check.ts';
-import { fileTree, type TreeFolder } from '../../core/check/file-tree.ts';
+import { fileTree, showsWikiFolder, type TreeFolder } from '../../core/check/file-tree.ts';
 import { canFork, changesIn, forkableByFolder, ticked, type FileList, type Ticked } from '../../core/check/selection.ts';
 import { actionAttrs, setAction, type CheckAction } from './actions.ts';
 import { folderOpen, type SourceUi } from './source-ui.ts';
@@ -58,6 +58,7 @@ export function folderList(action: ToggleFolder | SelectFolder): FileList {
 export interface Drawing {
 	c: SourceCheck;
 	ui: SourceUi;
+	wikiFolder: string | null;
 	/** Mirrored files changed upstream: `c.mirrors` modified, by path. */
 	staleMirrors: ReadonlySet<string>;
 	/** Upstream files with forks that aren't settled: `c.forks`, by path. */
@@ -76,6 +77,9 @@ export function folderRows(parent: HTMLElement, folder: TreeFolder<RemoteFile>, 
 		setAction(item.self, act.toggle, f.path);
 		item.inner.setText(f.name);
 		treeFlair(item, String(f.count));
+		if (showsWikiFolder(folder.path, f.path, d.wikiFolder)) {
+			treeFlair(item, '↩ Your wiki', 'This folder matches the default name for mirrors of your wiki. Individual pages may come from other sources.');
+		}
 		const forkable = byFolder.get(f.path);
 		if (forkable) tickBox(item, act.select, f.path, ticked(forkable, ui.selected));
 		if (item.children) folderRows(item.children, f, d, list);

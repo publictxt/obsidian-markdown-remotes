@@ -6,7 +6,7 @@ this is for what is written, which nobody may have seen.
 
 ## Pages from this vault
 
-On the first preview or copy, the plugin runs `git remote get-url origin` in the vault.
+On the first successful check, preview or copy, the plugin runs `git remote get-url origin` in the vault.
 It remembers the canonical URL until the plugin reloads. This uses local Git configuration only.
 If the vault has no recognised hosted origin, copying works as usual.
 
