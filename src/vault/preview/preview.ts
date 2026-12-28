@@ -2,6 +2,8 @@
 // the Preview view on a file at a head, and reads what it shows: one blob, nothing written.
 
 import { App, Notice, normalizePath } from 'obsidian';
+import type MarkdownRemotesPlugin from '../../main.ts';
+import { copiedFromVault } from '../copy/copy.ts';
 import type { CopySource } from '../../core/copy/copy.ts';
 import { linkedPages } from '../../core/copy/linked.ts';
 import { SCAN_LIMIT } from '../../core/copy/safe.ts';
@@ -25,6 +27,7 @@ export interface PreviewInfo {
 	from: CopySource;
 	/** The upstream pages it links to, for copying them with it. */
 	linked: string[];
+	fromVault: boolean;
 }
 
 /**
@@ -51,17 +54,19 @@ export async function openPreview(app: App, data: MarkdownRemotesData, from: Cop
 }
 
 /** Reads what a preview shows: fetches its one blob, if the clone lacks it. Throws, in words for the user. */
-export async function loadPreview(app: App, data: MarkdownRemotesData, p: Preview): Promise<PreviewInfo> {
+export async function loadPreview(plugin: MarkdownRemotesPlugin, p: Preview): Promise<PreviewInfo> {
+	const { app, data } = plugin;
 	const follow = scanFollows(app).follows.find((f) => f.url === p.source);
 	if (!follow) throw new Error(`The source of ${p.path} is not followed.`);
 	const host = vaultHost(app, data);
 	const text = await host.blob(p.source, p.blob);
+	const fromVault = copiedFromVault(await plugin.currentRepo(), text);
 	let linked: string[] = [];
 	try {
-		linked = linkedPages(p.path, text.slice(0, SCAN_LIMIT), (await host.tree(p.source, p.tree)).files);
+		if (!fromVault) linked = linkedPages(p.path, text.slice(0, SCAN_LIMIT), (await host.tree(p.source, p.tree)).files);
 	} catch {
 		// The page can be read without its tree: only copying it with its links isn't offered.
 	}
 	const mirror = normalizePath(mirrorPath(mirrorFolderOf(data.communityFolder, follow.folder, follow.name), p.path));
-	return { follow, text, mirror, from: { url: follow.url, name: follow.name, head: headOf(p), folder: follow.folder, forkFolder: follow.forkFolder }, linked };
+	return { follow, text, mirror, from: { url: follow.url, name: follow.name, head: headOf(p), folder: follow.folder, forkFolder: follow.forkFolder }, linked, fromVault };
 }
