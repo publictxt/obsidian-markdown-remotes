@@ -26,7 +26,7 @@ export type MirrorSource = Remote & { folder: string | null };
 export interface MirrorOptions {
 	/** Runs once anything may have been written; not when the user cancels. */
 	done?: () => void;
-	/** The pages were checked already, where their alert was on screen: nothing is asked. */
+	/** Preview already showed the content alert. Origin confirmation still applies. */
 	checked?: boolean;
 }
 
@@ -37,7 +37,7 @@ export interface MirrorOptions {
  * once (`checkBeforeCopy`). One already mirrored is left alone, but gets any attachments it
  * lacks; one whose place is taken isn't written. A notice says how it went.
  */
-export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySource, paths: readonly string[], { done, checked }: MirrorOptions = {}): Promise<void> {
+export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySource, paths: readonly string[], { done, checked }: MirrorOptions = {}): Promise<void | false> {
 	const { app, data } = plugin;
 	const { head } = from;
 	if (!head) return;
@@ -64,7 +64,7 @@ export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySourc
 			else fresh.push({ ...p, blob, text });
 		}
 		const asked = await checkBeforeCopy(plugin, 'Mirror', fresh, { checked, preview: (path) => void openPreview(app, data, from, path) });
-		if (!asked) return;
+		if (!asked) return false;
 
 		const written = new Map<string, string>();
 		// The notes whose attachments come too, by upstream path and the text upstream wrote.

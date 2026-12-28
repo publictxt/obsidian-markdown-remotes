@@ -43,26 +43,20 @@ export interface RiskyPage {
 
 /** What checking a batch found: the pages to ask about, and those with web images or embeds, for the notice. */
 export interface Checked {
-	blocked: Set<string>;
 	risky: RiskyPage[];
 	web: string[];
 }
 
 /** Checks each page once. */
-export function checkPages(pages: readonly PageText[], fromVault?: (text: string) => boolean): Checked {
-	const blocked = new Set<string>();
+export function checkPages(pages: readonly PageText[]): Checked {
 	const risky: RiskyPage[] = [];
 	const web: string[] = [];
 	for (const { path, text } of pages) {
-		if (fromVault?.(text)) {
-			blocked.add(path);
-			continue;
-		}
 		const r = riskOf(text);
 		if (runs(r)) risky.push({ path, lines: runsText(r), templater: r.found.templater > 0 });
 		if (r.found.web) web.push(path);
 	}
-	return { blocked, risky, web };
+	return { risky, web };
 }
 
 /** The notice line naming pages that load from the web once opened; `null`: none. */

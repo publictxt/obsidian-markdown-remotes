@@ -1,5 +1,6 @@
-// The vault's own hosted repository, used to keep copies from coming back to their source.
+// The vault's own hosted repository, used to warn before copying pages back to their source.
 
+import type { PageText } from './risk.ts';
 import type { RunGit } from '../remote/git.ts';
 import { canonicalRepoUrl } from '../sources/repo-url.ts';
 
@@ -24,4 +25,17 @@ export function fromVault(origin: string | null, front: Record<string, unknown> 
 	return [front.fork_repo, front.mirror_repo].some((repo) => typeof repo === 'string' && canonicalRepoUrl(repo) === origin);
 }
 
-export const FROM_VAULT = 'This page was forked or mirrored from this vault’s repository. It can’t be copied back.';
+export const FROM_VAULT = 'This page was forked or mirrored from this vault’s repository. Copying it back can create duplicates or circular updates.';
+
+/** Closing the question cancels the whole operation. Only explicit inclusion clears the skip list. */
+export async function returningPagesToSkip(
+	pages: readonly PageText[],
+	isReturning: (text: string) => boolean,
+	ask: (paths: string[]) => Promise<'include' | 'skip' | 'cancel' | null>,
+): Promise<Set<string> | null> {
+	const paths = pages.filter((p) => isReturning(p.text)).map((p) => p.path);
+	if (!paths.length) return new Set();
+	const answer = await ask(paths);
+	if (answer === 'include') return new Set();
+	return answer === 'skip' ? new Set(paths) : null;
+}

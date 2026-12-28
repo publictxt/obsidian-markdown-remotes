@@ -11,8 +11,7 @@ import { copiesOf, isFrom } from '../../core/copy/copy.ts';
 import { isEdited } from '../../core/copy/edited.ts';
 import { isWrapped, wrap } from '../../core/copy/review.ts';
 import { checkBeforeCopy } from '../copy/risk.ts';
-import { FROM_VAULT } from '../../core/copy/origin.ts';
-import { copiedFromVault, noteParts as parts, overwriteWithProvenance } from '../copy/copy.ts';
+import { noteParts as parts, overwriteWithProvenance } from '../copy/copy.ts';
 import { markReplaced, scanForks } from '../sources/forks.ts';
 import type { Head } from '../../core/remote/host.ts';
 import { errorText, vaultHost } from '../remote/vault-host.ts';
@@ -33,8 +32,8 @@ async function forkOf(app: App, c: Compare): Promise<{ file: TFile; text: string
 }
 
 /** Replaces the copy's text with upstream's and rewrites its provenance. The caller asks first. */
-export async function overwrite(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void> {
-	if (copiedFromVault(await plugin.currentRepo(), info.text)) throw new Error(FROM_VAULT);
+export async function overwrite(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void | false> {
+	if (!(await checkBeforeCopy(plugin, 'Update', [{ path: c.path, text: info.text }], { checked: true }))) return false;
 	const { app } = plugin;
 	const { file, text: before, meta } = await forkOf(app, c);
 	// Wrapped for review, it stays wrapped.
@@ -49,8 +48,8 @@ export async function overwrite(plugin: MarkdownRemotesPlugin, c: Compare, info:
 }
 
 /** Writes upstream beside the copy as a new fork, `name (up-nn).md`, which replaces it, and shows it where the copy was. */
-export async function writeAlongside(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void> {
-	if (copiedFromVault(await plugin.currentRepo(), info.text)) throw new Error(FROM_VAULT);
+export async function writeAlongside(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void | false> {
+	if (!(await checkBeforeCopy(plugin, 'Fork', [{ path: c.path, text: info.text }], { checked: true }))) return false;
 	const { app, data } = plugin;
 	const path = alongsidePath(c.note, (p) => app.vault.getAbstractFileByPath(p) !== null);
 	// Beside a copy wrapped for review, wrapped too.

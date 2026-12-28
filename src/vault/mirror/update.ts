@@ -164,18 +164,14 @@ function settle(plugin: MarkdownRemotesPlugin, source: MirrorSource, results: re
  * version is checked first, and asked about if it holds content that runs, unless `checked`: its
  * alert was on screen. One that was edited, or may have been, is overwritten only after asking.
  */
-export async function updateMirror(plugin: MarkdownRemotesPlugin, source: MirrorSource, head: Head, change: MirrorChange, checked = false): Promise<void> {
+export async function updateMirror(plugin: MarkdownRemotesPlugin, source: MirrorSource, head: Head, change: MirrorChange, checked = false): Promise<void | false> {
 	const { app } = plugin;
 	if (!isNewVersion(change)) return;
 	let texts: Map<string, string>;
 	try {
 		const text = await vaultHost(app, plugin.data).blob(source.url, change.blob);
 		const asked = await checkBeforeCopy(plugin, 'Update', [{ path: change.path, text }], { checked });
-		if (!asked) return;
-		if (asked.skip.has(change.path)) {
-			if (asked.skippedText) new Notice(asked.skippedText);
-			return;
-		}
+		if (!asked) return false;
 		texts = new Map([[change.blob, text]]);
 	} catch (e) {
 		new Notice(errorText(e));

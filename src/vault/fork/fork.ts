@@ -100,7 +100,7 @@ export async function startFork(plugin: MarkdownRemotesPlugin, from: CopySource,
 					return mirrors.has(f.path) || text === undefined ? [] : [{ path: f.path, text }];
 				});
 				const preview = from.head ? (path: string) => ((previewing = true), void openPreview(app, data, from, path)) : undefined;
-				const a = await checkBeforeCopy(plugin, 'Fork', pages, { checked, preview, review: true });
+				const a = await checkBeforeCopy(plugin, 'Fork', pages, { checked, preview, review: true, total: chosenPlan.length });
 				// Previewing, the modal closes: the user forks from the preview.
 				if (!a) return previewing ? null : 'Nothing was forked.';
 				asked = a;
@@ -160,7 +160,7 @@ export interface ForkOptions {
 	done?: () => void;
 	/** The mirror to fork, for a file mirrored more than once; else the first by path. */
 	chosen?: Mirror;
-	/** The pages were checked already, where their alert was on screen: nothing is asked. */
+	/** Preview already showed the content alert. Origin confirmation still applies. */
 	checked?: boolean;
 }
 
