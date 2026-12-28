@@ -11,8 +11,15 @@ It remembers the canonical URL until the plugin reloads. This uses local Git con
 If the vault has no recognised hosted origin, copying works as usual.
 
 A page whose `fork_repo` or `mirror_repo` matches that URL stays visible in **Check** and
-**Preview**. Preview explains why copying is disabled. Forks, mirrors and updates skip it,
-including linked pages and **Write alongside**. The notice names skipped pages.
+**Preview**. Preview shows a persistent warning. Each attempt to copy or update the page
+requires confirmation, including **Write alongside** and copying with links.
+
+- For one returning page or a selection entirely from this vault, **Cancel** has focus.
+  Select **Copy anyway** or **Update anyway** to proceed.
+- For a mixed selection, the default action skips the returning pages. Select **Include anyway**
+  to include them. **Cancel** or closing the dialog stops the whole operation.
+
+The usual checks for content that runs still apply to included pages.
 Moving an existing mirror to a fork uses the local note, so it needs no upstream check.
 Folder names alone never block a page. A detached copy without these fields cannot be identified.
 

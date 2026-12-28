@@ -54,13 +54,14 @@ export class PreviewView extends FileView<Preview, PreviewInfo> {
 	protected describe(what: HTMLElement, row: HTMLElement, p: Preview, info: PreviewInfo): void {
 		const { mirror, fork } = this.copies(p, info);
 		const review = fork && !isSettled(fork.meta, p.blob) ? fork : undefined;
-		what.setText([`${info.follow.name} · ${p.branch} · ${p.path}.`, copiesText(p, mirror, fork), info.fromVault ? FROM_VAULT : null].filter(Boolean).join(' '));
+		what.setText([`${info.follow.name} · ${p.branch} · ${p.path}.`, copiesText(p, mirror, fork)].filter(Boolean).join(' '));
+		if (info.fromVault) what.createEl('strong', { cls: 'markdown-remotes-warning', text: ` ${FROM_VAULT}` });
 		const stale = mirror !== undefined && mirror.meta.blob !== p.blob;
 		// Both compares on offer: each says which copy it is.
 		const both = stale && review !== undefined;
-		if (!mirror) row.createEl('button', { text: 'Mirror', attr: { 'data-action': 'mirror', 'aria-label': `Copy ${p.path} into the community folder, as upstream's` } }).disabled = info.fromVault;
-		else if (stale) row.createEl('button', { text: 'Update', attr: { 'data-action': 'update', 'aria-label': `Overwrite the mirror, ${mirror.path}, with this version` } }).disabled = info.fromVault;
-		row.createEl('button', { text: 'Fork', attr: { 'data-action': 'fork', 'aria-label': `Fork ${p.path} into your notes` } }).disabled = info.fromVault;
+		if (!mirror) row.createEl('button', { text: 'Mirror', attr: { 'data-action': 'mirror', 'aria-label': `Copy ${p.path} into the community folder, as upstream's` } });
+		else if (stale) row.createEl('button', { text: 'Update', attr: { 'data-action': 'update', 'aria-label': `Overwrite the mirror, ${mirror.path}, with this version` } });
+		row.createEl('button', { text: 'Fork', attr: { 'data-action': 'fork', 'aria-label': `Fork ${p.path} into your notes` } });
 		if (stale) row.createEl('button', { text: both ? 'Compare mirror' : 'Compare', attr: { 'data-action': 'compare-mirror', 'aria-label': `Show this version beside the mirror, ${mirror.path}` } });
 		if (review) row.createEl('button', { text: both ? 'Compare fork' : 'Compare', attr: { 'data-action': 'compare', 'aria-label': `Show this version beside your fork, ${review.path}` } });
 		const mirrors = this.withLinks('mirror', p, info).length;

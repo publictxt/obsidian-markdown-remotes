@@ -63,7 +63,7 @@ export async function loadPreview(plugin: MarkdownRemotesPlugin, p: Preview): Pr
 	const fromVault = copiedFromVault(await plugin.currentRepo(), text);
 	let linked: string[] = [];
 	try {
-		if (!fromVault) linked = linkedPages(p.path, text.slice(0, SCAN_LIMIT), (await host.tree(p.source, p.tree)).files);
+		linked = linkedPages(p.path, text.slice(0, SCAN_LIMIT), (await host.tree(p.source, p.tree)).files);
 	} catch {
 		// The page can be read without its tree: only copying it with its links isn't offered.
 	}
