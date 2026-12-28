@@ -1,12 +1,15 @@
 // Checking pages before they are written into the vault, and asking once (docs/features/copy-safety.md):
 // the Obsidian side of risk.ts.
 
-import type { CopyVerb, Dialogs } from '../dialogs.ts';
+import type MarkdownRemotesPlugin from '../../main.ts';
+import { copiedFromVault } from './copy.ts';
+import type { CopyVerb } from '../dialogs.ts';
 import { checkPages, type PageText } from '../../core/copy/risk.ts';
 
 /** What to write of a batch, once checked: pages left out, pages to wrap for review, and those that load from the web. */
 export interface CopyPlan {
 	skip: Set<string>;
+	skippedText: string | null;
 	review: Set<string>;
 	web: string[];
 }
@@ -24,18 +27,25 @@ export interface CheckOptions {
  * Checks `pages` and, when any holds content that runs, asks once what to write. `null`: write
  * nothing, cancelled or previewing instead.
  */
-export async function checkBeforeCopy(dialogs: Dialogs, verb: CopyVerb, pages: readonly PageText[], o: CheckOptions = {}): Promise<CopyPlan | null> {
-	const { risky, web } = checkPages(pages);
-	const plan: CopyPlan = { skip: new Set(), review: new Set(), web };
-	if (o.checked || !risky.length) return plan;
-	const answer = await dialogs.askToCopy({ verb, total: pages.length, risky, review: o.review === true, preview: o.preview !== undefined });
-	if (!answer) return null;
-	if (answer.to === 'preview') {
-		o.preview?.(answer.path);
-		return null;
+export async function checkBeforeCopy(plugin: MarkdownRemotesPlugin, verb: CopyVerb, pages: readonly PageText[], o: CheckOptions = {}): Promise<CopyPlan | null> {
+	const origin = pages.length ? await plugin.currentRepo() : null;
+	const { blocked: skip, risky, web } = checkPages(pages, (text) => copiedFromVault(origin, text));
+	const messages: string[] = [];
+	if (skip.size) messages.push(`Skipped pages forked or mirrored from this vault’s repository: ${[...skip].join(', ')}.`);
+	const review = new Set<string>();
+	if (!o.checked && risky.length) {
+		const answer = await plugin.dialogs.askToCopy({ verb, total: pages.length - skip.size, risky, review: o.review === true, preview: o.preview !== undefined });
+		if (!answer) return null;
+		if (answer.to === 'preview') {
+			o.preview?.(answer.path);
+			return null;
+		}
+		if (answer.to === 'others') {
+			for (const p of risky) skip.add(p.path);
+			messages.push(`Skipped as you chose: ${risky.map((p) => p.path).join(', ')}.`);
+		} else if (answer.to === 'review') {
+			for (const p of risky) review.add(p.path);
+		}
 	}
-	const paths = risky.map((p) => p.path);
-	if (answer.to === 'others') plan.skip = new Set(paths);
-	else if (answer.to === 'review') plan.review = new Set(paths);
-	return plan;
+	return { skip, skippedText: messages.join('\n') || null, review, web };
 }

@@ -63,7 +63,7 @@ export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySourc
 			else if (text === undefined) failed.push(`${p.path}: It can't be read from ${from.name}.`);
 			else fresh.push({ ...p, blob, text });
 		}
-		const asked = await checkBeforeCopy(plugin.dialogs, 'Mirror', fresh, { checked, preview: (path) => void openPreview(app, data, from, path) });
+		const asked = await checkBeforeCopy(plugin, 'Mirror', fresh, { checked, preview: (path) => void openPreview(app, data, from, path) });
 		if (!asked) return;
 
 		const written = new Map<string, string>();
@@ -100,7 +100,7 @@ export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySourc
 		if (plan.length === 1 && only && written.size === 1) told = `Mirrored ${only.path} to ${only.to}.`;
 		else if (plan.length === 1 && only && already.length === 1) told = `${only.path} is already mirrored, at ${only.to}.`;
 		else told = mirroredText(from.name, written.size, already.length, failed);
-		const skipped = asked.skip.size ? `Not mirrored, as you chose: ${[...asked.skip].join(', ')}.` : null;
+		const skipped = asked.skippedText;
 		const web = webText(asked.web.filter((p) => written.has(p)));
 		// With failures it stays until dismissed: it is the only record of what wasn't mirrored.
 		new Notice([told, skipped, web, ...attachmentsText(att)].filter((l) => l !== null).join('\n'), failed.length || troubled(att) ? 0 : undefined);

@@ -170,7 +170,12 @@ export async function updateMirror(plugin: MarkdownRemotesPlugin, source: Mirror
 	let texts: Map<string, string>;
 	try {
 		const text = await vaultHost(app, plugin.data).blob(source.url, change.blob);
-		if (!(await checkBeforeCopy(plugin.dialogs, 'Update', [{ path: change.path, text }], { checked }))) return;
+		const asked = await checkBeforeCopy(plugin, 'Update', [{ path: change.path, text }], { checked });
+		if (!asked) return;
+		if (asked.skip.has(change.path)) {
+			if (asked.skippedText) new Notice(asked.skippedText);
+			return;
+		}
 		texts = new Map([[change.blob, text]]);
 	} catch (e) {
 		new Notice(errorText(e));
@@ -214,7 +219,7 @@ export async function updateMirrors(plugin: MarkdownRemotesPlugin, source: Mirro
 			const text = texts.get(c.blob);
 			return text === undefined ? [] : [{ path: c.path, text }];
 		});
-		const asked = await checkBeforeCopy(plugin.dialogs, 'Update', pages);
+		const asked = await checkBeforeCopy(plugin, 'Update', pages);
 		if (!asked) return [];
 		const todo = versions.filter((c) => !asked.skip.has(c.path));
 		const results = await updateAll(up, todo, texts, new Set(), written);
@@ -223,7 +228,7 @@ export async function updateMirrors(plugin: MarkdownRemotesPlugin, source: Mirro
 		const { gone, settled } = settle(plugin, source, results);
 		const { text, left } = allUpdatedText(source.name, total, gone);
 		const att = await attachmentsOfUpdated(up, written);
-		const skipped = asked.skip.size ? `Not updated, as you chose: ${[...asked.skip].join(', ')}.` : null;
+		const skipped = asked.skippedText;
 		// With anything left over it stays until dismissed: it is the only record of it.
 		new Notice([text, skipped, ...attachmentsText(att)].filter((l) => l !== null).join('\n'), left || skipped || troubled(att) ? 0 : undefined);
 		return [...settled, ...gone];
