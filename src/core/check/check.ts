@@ -56,7 +56,7 @@ export function inInclude(path: string, include: readonly string[]): boolean {
 	return include.length === 0 || include.some((p) => path.startsWith(p));
 }
 
-export async function checkSource(host: RemoteHost, source: Source & Remote, state: SourceState | undefined, forks: readonly Fork[], mirrors: readonly Mirror[] = []): Promise<SourceCheck> {
+export async function checkSource(host: RemoteHost, source: Source & Remote, state: SourceState | undefined, forks: readonly Fork[], mirrors: readonly Mirror[] = []): Promise<SourceCheck & { treeFiles: ReadonlyMap<string, string> }> {
 	const head = await host.head(source.url, source.branch);
 	const { files } = await host.tree(source.url, head.tree);
 	const all = [...files.keys()].filter((p) => inInclude(p, source.include)).sort();
@@ -76,7 +76,7 @@ export async function checkSource(host: RemoteHost, source: Source & Remote, sta
 	const mine = mirrorsByPath(source, mirrors);
 	const mirrored = new Map([...mine].map(([path, notes]) => [path, notes[0]?.path ?? '']));
 	const forked = new Map([...byPath].map(([path, notes]) => [path, theFork(notes)?.path ?? '']));
-	return { url: source.url, head, changes: inScope, reason, followed: null, mirrors: mirrorChanges(mine, files), mirrored, forks: forkChanges(byPath, files), forked, files: all };
+	return { treeFiles: files, url: source.url, head, changes: inScope, reason, followed: null, mirrors: mirrorChanges(mine, files), mirrored, forks: forkChanges(byPath, files), forked, files: all };
 }
 
 /** This source's mirrors by the upstream file they are of, each list by vault path. */

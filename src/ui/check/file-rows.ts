@@ -78,7 +78,7 @@ export function folderRows(parent: HTMLElement, folder: TreeFolder<RemoteFile>, 
 		item.inner.setText(f.name);
 		treeFlair(item, String(f.count));
 		if (showsWikiFolder(folder.path, f.path, d.wikiFolders)) {
-			treeFlair(item, '↩ Your wiki', 'This folder name matches your vault or Git repository. It may contain mirrors of your wiki.');
+			treeFlair(item, '↩ Your wiki', 'A follow note or folder name suggests this folder contains mirrors of your wiki.');
 		}
 		const forkable = byFolder.get(f.path);
 		if (forkable) tickBox(item, act.select, f.path, ticked(forkable, ui.selected));

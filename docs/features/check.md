@@ -125,10 +125,16 @@ When both comparisons are available on a row, the links read **Compare mirror** 
 
 ### Mirrors of your wiki
 
-**↩ Your wiki** marks folders directly under `community/` named after the vault, its Git
-repository or the default `owner-repo`. The marker also appears on joined folder rows.
-The vault needs a recognised Git origin. A matching name is a hint, so unrelated folders
-can match and other custom names can go unmarked. Selection and copying work as usual. [Copy safety](copy-safety.md) checks each page’s actual provenance.
+**↩ Your wiki** marks likely mirrors of this vault in the remote tree, including joined rows.
+The marker uses **Community folder** (default `community/`, empty for the root). When that
+location has subfolders and the vault has a recognised Git origin, Check reads remote
+`follows/` notes in one batch, reusing the result while the tree and setting stay the same.
+A note matching the origin supplies the folder name from its filename or its `folder` override.
+For example, `follows/garden.md` normally points to `community/garden/`.
+
+If no matching note is available, Check looks for the vault name, short repository name
+or `owner-repo` under the same location. This hint affects only the folder row.
+[Copy safety](copy-safety.md) checks each page’s actual provenance.
 
 ## Filter
 

@@ -1,16 +1,5 @@
 // A folder tree from a flat list of repo paths, for the check view. Pure.
 
-import { DEFAULT_DATA } from '../../settings.ts';
-import { mirrorFolderOf } from '../mirror/mirror.ts';
-import { defaultRemoteName } from '../sources/repo-url.ts';
-
-/** Remote folders often use the short repo name or the local vault name instead of owner-repo. */
-export function wikiFolders(origin: string | null, vaultName: string): string[] {
-	if (!origin) return [];
-	const names = new Set([defaultRemoteName(origin), origin.slice(origin.lastIndexOf('/') + 1), vaultName]);
-	return [...names].filter(Boolean).map((name) => mirrorFolderOf(DEFAULT_DATA.communityFolder, null, name));
-}
-
 /** A joined row can span a matching folder. Mark that row once, never its children. */
 export function showsWikiFolder(parent: string, path: string, targets: readonly string[]): boolean {
 	return targets.some((target) =>
