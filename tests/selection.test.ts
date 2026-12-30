@@ -37,6 +37,23 @@ test('selectedPaths: ticks the check no longer lists are left out', () => {
 	assert.deepEqual(selectedPaths(C, new Set(['out/w.md', 'wiki/a.md', 'old.md', 'wiki/gone.md'])), ['wiki/a.md', 'out/w.md']);
 });
 
+test('selecting sibling folders moves their parent from partial to full to clear', () => {
+	const c = check([change('wiki/cs/a.md'), change('wiki/art/b.md')]);
+	const folders = forkableByFolder(c);
+	const selected = new Set<string>();
+	const state = (folder: string) => ticked(folders.get(folder) ?? [], selected);
+
+	toggleAll(selected, forkableUnder(c, 'wiki/cs'));
+	assert.equal(state('wiki/cs'), 'all');
+	assert.equal(state('wiki/art'), 'none');
+	assert.equal(state('wiki'), 'some');
+
+	toggleAll(selected, forkableUnder(c, 'wiki/art'));
+	assert.equal(state('wiki'), 'all');
+	toggleAll(selected, forkableUnder(c, 'wiki'));
+	assert.equal(state('wiki'), 'none');
+});
+
 test('ticked: all, some, none', () => {
 	const sel = new Set(['a', 'b']);
 	assert.equal(ticked(['a', 'b'], sel), 'all');
