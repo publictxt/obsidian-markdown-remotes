@@ -4,14 +4,17 @@ import { DEFAULT_DATA } from '../../settings.ts';
 import { mirrorFolderOf } from '../mirror/mirror.ts';
 import { defaultRemoteName } from '../sources/repo-url.ts';
 
-/** The conventional folder in another wiki, independent of this vault's own folder settings. */
-export function wikiFolder(origin: string | null): string | null {
-	return origin ? mirrorFolderOf(DEFAULT_DATA.communityFolder, null, defaultRemoteName(origin)) : null;
+/** Remote folders often use the short repo name or the local vault name instead of owner-repo. */
+export function wikiFolders(origin: string | null, vaultName: string): string[] {
+	if (!origin) return [];
+	const names = new Set([defaultRemoteName(origin), origin.slice(origin.lastIndexOf('/') + 1), vaultName]);
+	return [...names].filter(Boolean).map((name) => mirrorFolderOf(DEFAULT_DATA.communityFolder, null, name));
 }
 
-/** A joined row can span the folder. Mark that row once, never its children. */
-export function showsWikiFolder(parent: string, path: string, target: string | null): boolean {
-	return target !== null && (parent === '' || target.startsWith(parent + '/')) && (path === target || path.startsWith(target + '/'));
+/** A joined row can span a matching folder. Mark that row once, never its children. */
+export function showsWikiFolder(parent: string, path: string, targets: readonly string[]): boolean {
+	return targets.some((target) =>
+		(parent === '' || target.startsWith(parent + '/')) && (path === target || path.startsWith(target + '/')));
 }
 
 export interface TreeFile<T> {

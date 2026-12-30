@@ -125,10 +125,10 @@ When both comparisons are available on a row, the links read **Compare mirror** 
 
 ### Mirrors of your wiki
 
-**↩ Your wiki** marks the folder matching `community/owner-repo` for this vault’s Git
-origin, even when the tree joins it with another folder. Hover over the marker for details.
-This is a naming hint. Custom folder names may go unmarked, and selecting or copying
-pages works as usual. [Copy safety](copy-safety.md) checks each page’s actual provenance.
+**↩ Your wiki** marks folders directly under `community/` named after the vault, its Git
+repository or the default `owner-repo`. The marker also appears on joined folder rows.
+The vault needs a recognised Git origin. A matching name is a hint, so unrelated folders
+can match and other custom names can go unmarked. Selection and copying work as usual. [Copy safety](copy-safety.md) checks each page’s actual provenance.
 
 ## Filter
 

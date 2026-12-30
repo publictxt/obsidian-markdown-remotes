@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileTree, showsWikiFolder, wikiFolder, type TreeFolder } from '../src/core/check/file-tree.ts';
+import { fileTree, showsWikiFolder, wikiFolders, type TreeFolder } from '../src/core/check/file-tree.ts';
 
 const tree = (...paths: string[]) => fileTree(paths, (p) => p);
 
@@ -50,8 +50,8 @@ test('fileTree: files keep their items', () => {
 });
 
 test('the wiki marker follows the default mirror path, including joined folder rows', () => {
-	const target = wikiFolder('https://github.com/team/wiki');
-	assert.equal(target, 'community/team-wiki');
+	const target = wikiFolders('https://github.com/team/wiki', 'wiki');
+	assert.deepEqual(target, ['community/team-wiki', 'community/wiki']);
 	assert.ok(showsWikiFolder('community', 'community/team-wiki', target));
 	assert.ok(showsWikiFolder('', 'community/team-wiki/Guides', target));
 	assert.ok(showsWikiFolder('community', 'community/team-wiki/Guides', target));
@@ -59,5 +59,14 @@ test('the wiki marker follows the default mirror path, including joined folder r
 	assert.ok(!showsWikiFolder('community/team-wiki/Guides', 'community/team-wiki/Guides/A', target));
 	assert.ok(!showsWikiFolder('', 'community/team-wiki-other', target));
 	assert.ok(!showsWikiFolder('', 'other/team-wiki', target));
-	assert.ok(!showsWikiFolder('', 'community/team-wiki', wikiFolder(null)));
+	assert.ok(!showsWikiFolder('', 'community/team-wiki', wikiFolders(null, 'wiki')));
+});
+
+test('a renamed repo can appear under its vault name or short repo name', () => {
+	const targets = wikiFolders('https://github.com/publictxt/publictxt', 'publictext');
+	assert.ok(showsWikiFolder('community', 'community/publictext', targets));
+	assert.ok(showsWikiFolder('', 'community/publictxt/wiki', targets));
+	assert.ok(showsWikiFolder('', 'community/publictxt-publictxt', targets));
+	assert.ok(!showsWikiFolder('', 'community/publictxt-pages', targets));
+	assert.ok(!showsWikiFolder('community/publictext', 'community/publictext/wiki', targets));
 });

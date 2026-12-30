@@ -58,7 +58,7 @@ export function folderList(action: ToggleFolder | SelectFolder): FileList {
 export interface Drawing {
 	c: SourceCheck;
 	ui: SourceUi;
-	wikiFolder: string | null;
+	wikiFolders: readonly string[];
 	/** Mirrored files changed upstream: `c.mirrors` modified, by path. */
 	staleMirrors: ReadonlySet<string>;
 	/** Upstream files with forks that aren't settled: `c.forks`, by path. */
@@ -77,8 +77,8 @@ export function folderRows(parent: HTMLElement, folder: TreeFolder<RemoteFile>, 
 		setAction(item.self, act.toggle, f.path);
 		item.inner.setText(f.name);
 		treeFlair(item, String(f.count));
-		if (showsWikiFolder(folder.path, f.path, d.wikiFolder)) {
-			treeFlair(item, '↩ Your wiki', 'This folder matches the default name for mirrors of your wiki. Individual pages may come from other sources.');
+		if (showsWikiFolder(folder.path, f.path, d.wikiFolders)) {
+			treeFlair(item, '↩ Your wiki', 'This folder name matches your vault or Git repository. It may contain mirrors of your wiki.');
 		}
 		const forkable = byFolder.get(f.path);
 		if (forkable) tickBox(item, act.select, f.path, ticked(forkable, ui.selected));

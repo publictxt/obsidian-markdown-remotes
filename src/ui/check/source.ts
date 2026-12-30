@@ -50,7 +50,7 @@ export function renderSource(parent: HTMLElement, row: InboxRow<Follow, SourceRe
 	}
 	const c = r.check;
 	const d: Drawing = {
-		c, ui, wikiFolder: r.wikiFolder,
+		c, ui, wikiFolders: r.wikiFolders,
 		staleMirrors: new Set(staleMirrors(c)),
 		unsettled: new Set(c.forks.map((f) => f.path)),
 		reason: reasonText(c.reason, offers.from !== null),
