@@ -76,10 +76,15 @@ export function folderRows(parent: HTMLElement, folder: TreeFolder<RemoteFile>, 
 		const item = treeItem(parent, folderOpen(c, ui, f.path, list));
 		setAction(item.self, act.toggle, f.path);
 		item.inner.setText(f.name);
-		treeFlair(item, String(f.count));
 		if (showsWikiFolder(folder.path, f.path, d.wikiFolders)) {
-			treeFlair(item, '↩ Your wiki', 'A follow note or folder name suggests this folder contains mirrors of your wiki.');
+			item.inner.addClass('markdown-remotes-wiki-folder');
+			item.inner.createSpan({
+				cls: 'markdown-remotes-wiki-hint',
+				text: '↩ Your wiki',
+				attr: { 'aria-label': 'This folder may contain copies of your pages. Preview a page to compare it with your local version.' },
+			});
 		}
+		treeFlair(item, String(f.count));
 		const forkable = byFolder.get(f.path);
 		if (forkable) tickBox(item, act.select, f.path, ticked(forkable, ui.selected));
 		if (item.children) folderRows(item.children, f, d, list);

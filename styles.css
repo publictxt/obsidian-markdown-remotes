@@ -259,6 +259,24 @@
 	align-self: center;
 }
 
+.markdown-remotes-check .tree-item-inner.markdown-remotes-wiki-folder {
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.markdown-remotes-check .markdown-remotes-wiki-hint {
+	display: inline-block;
+	margin-inline-start: var(--size-4-2);
+	padding-inline: var(--size-4-1);
+	border-radius: var(--radius-s);
+	background-color: color-mix(in srgb, var(--text-warning) 12%, transparent);
+	color: var(--text-warning);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-medium);
+	white-space: nowrap;
+}
+
 .markdown-remotes-fork-preview {
 	margin: var(--size-4-3) 0;
 }
