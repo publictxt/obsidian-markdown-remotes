@@ -13,12 +13,12 @@ import { UNREAD } from '../../vault/tags/tags.ts';
 import { checkAction, type CheckAction } from './actions.ts';
 import { actOnFile, actOnFiles, type Clicked } from './copy-actions.ts';
 import { redrawChips } from './filter-panel.ts';
-import { needsTags } from './filter-ui.ts';
+import { narrowed, needsTags } from './filter-ui.ts';
 import { newGroupsOpen, renderGroup } from './group.ts';
 import { keepFocus } from './keep-focus.ts';
 import { actOnLists } from './list-actions.ts';
 import { renderSource } from './source.ts';
-import { newSourceUi, type SourceUi } from './source-ui.ts';
+import { newSourceUi, setListsOpen, type SourceUi } from './source-ui.ts';
 import { topBar, type AllAction } from './top-bar.ts';
 
 /** From how many sources on they can be found by name: fewer are seen at once. */
@@ -289,13 +289,24 @@ export class CheckView extends ItemView {
 				void this.plugin.check(this.plugin.follows().follows.map((f) => f.url));
 				return;
 			case 'expand-all':
-				// The groups only: one source is open at a time.
-				for (const group of GROUPS) this.groups[group] = true;
+			case 'collapse-all': {
+				const expand = action === 'expand-all';
+				const url = this.openSource;
+				if (url !== null) {
+					const check = this.result(url)?.check;
+					if (check) {
+						const ui = this.uiOf(url);
+						setListsOpen(narrowed(check, ui.filter, this.plugin.tags.state(check)), ui, expand);
+					}
+				}
+				if (expand) {
+					for (const group of GROUPS) this.groups[group] = true;
+				} else {
+					this.groups = newGroupsOpen();
+					this.openSource = null;
+				}
 				break;
-			case 'collapse-all':
-				this.groups = newGroupsOpen();
-				this.openSource = null;
-				break;
+			}
 			default:
 				action satisfies never;
 		}
