@@ -26,7 +26,7 @@ export type MirrorSource = Remote & { folder: string | null };
 export interface MirrorOptions {
 	/** Runs once anything may have been written; not when the user cancels. */
 	done?: () => void;
-	/** The pages were checked already, where their alert was on screen: nothing is asked. */
+	/** Preview already showed the content alert. Origin confirmation still applies. */
 	checked?: boolean;
 }
 
@@ -37,7 +37,7 @@ export interface MirrorOptions {
  * once (`checkBeforeCopy`). One already mirrored is left alone, but gets any attachments it
  * lacks; one whose place is taken isn't written. A notice says how it went.
  */
-export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySource, paths: readonly string[], { done, checked }: MirrorOptions = {}): Promise<void> {
+export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySource, paths: readonly string[], { done, checked }: MirrorOptions = {}): Promise<void | false> {
 	const { app, data } = plugin;
 	const { head } = from;
 	if (!head) return;
@@ -63,8 +63,8 @@ export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySourc
 			else if (text === undefined) failed.push(`${p.path}: It can't be read from ${from.name}.`);
 			else fresh.push({ ...p, blob, text });
 		}
-		const asked = await checkBeforeCopy(plugin.dialogs, 'Mirror', fresh, { checked, preview: (path) => void openPreview(app, data, from, path) });
-		if (!asked) return;
+		const asked = await checkBeforeCopy(plugin, 'Mirror', fresh, { checked, preview: (path) => void openPreview(app, data, from, path) });
+		if (!asked) return false;
 
 		const written = new Map<string, string>();
 		// The notes whose attachments come too, by upstream path and the text upstream wrote.
@@ -100,7 +100,7 @@ export async function mirrorFiles(plugin: MarkdownRemotesPlugin, from: CopySourc
 		if (plan.length === 1 && only && written.size === 1) told = `Mirrored ${only.path} to ${only.to}.`;
 		else if (plan.length === 1 && only && already.length === 1) told = `${only.path} is already mirrored, at ${only.to}.`;
 		else told = mirroredText(from.name, written.size, already.length, failed);
-		const skipped = asked.skip.size ? `Not mirrored, as you chose: ${[...asked.skip].join(', ')}.` : null;
+		const skipped = asked.skippedText;
 		const web = webText(asked.web.filter((p) => written.has(p)));
 		// With failures it stays until dismissed: it is the only record of what wasn't mirrored.
 		new Notice([told, skipped, web, ...attachmentsText(att)].filter((l) => l !== null).join('\n'), failed.length || troubled(att) ? 0 : undefined);

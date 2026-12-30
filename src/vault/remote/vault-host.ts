@@ -2,10 +2,16 @@
 
 import { App, FileSystemAdapter } from 'obsidian';
 import type { MarkdownRemotesData } from '../../settings.ts';
-import { gitHost } from './git-process.ts';
+import { vaultOrigin } from '../../core/copy/origin.ts';
+import { gitHost, gitRunner } from './git-process.ts';
 import { scanFollows } from '../sources/follows.ts';
 import { fetchFrom } from '../../core/remote/fetch-from.ts';
 import { RemoteError, type RemoteHost } from '../../core/remote/host.ts';
+
+export function currentRepo(app: App, data: MarkdownRemotesData): () => Promise<string | null> {
+	const adapter = app.vault.adapter;
+	return adapter instanceof FileSystemAdapter ? vaultOrigin(gitRunner(data.gitPath), adapter.getBasePath()) : () => Promise.resolve(null);
+}
 
 /**
  * The git host with clones under the vault's `clonesFolder`; a local source, and a hosted one

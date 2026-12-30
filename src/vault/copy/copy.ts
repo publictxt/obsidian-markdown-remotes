@@ -2,6 +2,7 @@
 // share. The Obsidian side of copy.ts.
 
 import { App, getFrontMatterInfo, parseYaml, type TFile } from 'obsidian';
+import { vaultSource } from '../../core/copy/origin.ts';
 import { isRecord } from '../../core/validate.ts';
 import { ensureFolder } from '../folder.ts';
 import { needCopyPath, type CopyPlace } from './place.ts';
@@ -18,6 +19,10 @@ export function noteParts(text: string): NoteParts {
 		// Not valid YAML: as if it had none.
 	}
 	return { front: isRecord(front) ? front : null, body: text.slice(fm.contentStart) };
+}
+
+export function copiedFromVault(origin: string | null, text: string): boolean {
+	return origin !== null && vaultSource(origin, noteParts(text).front) !== null;
 }
 
 /** Throws if `text` has front matter that isn't valid YAML: the provenance keys couldn't be added to it. */

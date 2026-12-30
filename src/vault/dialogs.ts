@@ -10,6 +10,8 @@ export interface Choice<T extends string> {
 	id: T;
 	text: string;
 	cta?: boolean;
+	destructive?: boolean;
+	focus?: boolean;
 }
 
 export type CopyVerb = 'Mirror' | 'Fork' | 'Update';

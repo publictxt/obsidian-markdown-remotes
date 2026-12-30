@@ -100,7 +100,7 @@ export async function startFork(plugin: MarkdownRemotesPlugin, from: CopySource,
 					return mirrors.has(f.path) || text === undefined ? [] : [{ path: f.path, text }];
 				});
 				const preview = from.head ? (path: string) => ((previewing = true), void openPreview(app, data, from, path)) : undefined;
-				const a = await checkBeforeCopy(plugin.dialogs, 'Fork', pages, { checked, preview, review: true });
+				const a = await checkBeforeCopy(plugin, 'Fork', pages, { checked, preview, review: true, total: chosenPlan.length });
 				// Previewing, the modal closes: the user forks from the preview.
 				if (!a) return previewing ? null : 'Nothing was forked.';
 				asked = a;
@@ -109,7 +109,7 @@ export async function startFork(plugin: MarkdownRemotesPlugin, from: CopySource,
 				return errorText(e);
 			}
 			const plan = chosenPlan.filter((f) => !asked.skip.has(f.path));
-			if (!plan.length) return 'Nothing was forked.';
+			if (!plan.length) return asked.skippedText ?? 'Nothing was forked.';
 			const [single] = plan;
 			let written: TFile[];
 			let told: { text: string; sticky: boolean };
@@ -129,7 +129,7 @@ export async function startFork(plugin: MarkdownRemotesPlugin, from: CopySource,
 			const notReplaced = await replaceEarlier(forked);
 			done?.();
 			const att = await forkAttachments(app, host, from, files, mirrorFolderOf(data.communityFolder, from.folder, from.name), forked, place);
-			const skipped = asked.skip.size ? `Not forked, as you chose: ${[...asked.skip].join(', ')}.` : null;
+			const skipped = asked.skippedText;
 			const web = webText(asked.web.filter((p) => forked.some((f) => f.path === p)));
 			const wrapped = forked.filter((f) => review.has(f.path)).map((f) => f.to);
 			const forReview = wrapped.length ? `Wrapped for review, as plain text: ${wrapped.join(', ')}. To make one a note, use Make this fork for review a note.` : null;
@@ -160,7 +160,7 @@ export interface ForkOptions {
 	done?: () => void;
 	/** The mirror to fork, for a file mirrored more than once; else the first by path. */
 	chosen?: Mirror;
-	/** The pages were checked already, where their alert was on screen: nothing is asked. */
+	/** Preview already showed the content alert. Origin confirmation still applies. */
 	checked?: boolean;
 }
 

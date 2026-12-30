@@ -5,7 +5,7 @@ import { acknowledged, checked, onlyFollowed, withMirrors, type MirrorsNow, type
 import { checkFollow, type SourceResult } from './vault/check/check.ts';
 import type { Peek } from './core/check/peek.ts';
 import { peekAt } from './vault/check/peek.ts';
-import { errorText } from './vault/remote/vault-host.ts';
+import { currentRepo, errorText } from './vault/remote/vault-host.ts';
 import { MarkdownRemotesSettingTab } from './ui/settings-tab.ts';
 import { CheckView, VIEW_TYPE_CHECK } from './ui/check/view.ts';
 import { UpstreamView } from './ui/upstream-view.ts';
@@ -37,10 +37,12 @@ export default class MarkdownRemotesPlugin extends Plugin {
 	tags!: SourceTags;
 	/** What the vault side asks the user through. */
 	dialogs!: Dialogs;
+	currentRepo!: () => Promise<string | null>;
 
 	async onload() {
 		this.dialogs = modalDialogs(this.app);
 		this.data = normalizeData(await this.loadData());
+		this.currentRepo = currentRepo(this.app, this.data);
 		this.tags = new SourceTags(this, () => this.renderViews());
 		const tab = new MarkdownRemotesSettingTab(this.app, this);
 		this.addSettingTab(tab);
@@ -108,7 +110,7 @@ export default class MarkdownRemotesPlugin extends Plugin {
 				if (!follow) continue;
 				this.busy = { text: urls.length === 1 ? 'Checking…' : `Checking ${i + 1} of ${urls.length}…`, url };
 				this.renderViews();
-				const result = await checkFollow(this.app, this.data, this.tags, follow);
+				const result = await checkFollow(this, follow);
 				this.results = new Map(this.results).set(url, result);
 				// Older than the check now.
 				this.peeks = new Map([...this.peeks].filter(([key]) => key !== url));

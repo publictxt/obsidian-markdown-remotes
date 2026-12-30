@@ -32,7 +32,8 @@ async function forkOf(app: App, c: Compare): Promise<{ file: TFile; text: string
 }
 
 /** Replaces the copy's text with upstream's and rewrites its provenance. The caller asks first. */
-export async function overwrite(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void> {
+export async function overwrite(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void | false> {
+	if (!(await checkBeforeCopy(plugin, 'Update', [{ path: c.path, text: info.text }], { checked: true }))) return false;
 	const { app } = plugin;
 	const { file, text: before, meta } = await forkOf(app, c);
 	// Wrapped for review, it stays wrapped.
@@ -47,7 +48,8 @@ export async function overwrite(plugin: MarkdownRemotesPlugin, c: Compare, info:
 }
 
 /** Writes upstream beside the copy as a new fork, `name (up-nn).md`, which replaces it, and shows it where the copy was. */
-export async function writeAlongside(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void> {
+export async function writeAlongside(plugin: MarkdownRemotesPlugin, c: Compare, info: CompareInfo): Promise<void | false> {
+	if (!(await checkBeforeCopy(plugin, 'Fork', [{ path: c.path, text: info.text }], { checked: true }))) return false;
 	const { app, data } = plugin;
 	const path = alongsidePath(c.note, (p) => app.vault.getAbstractFileByPath(p) !== null);
 	// Beside a copy wrapped for review, wrapped too.
@@ -97,7 +99,7 @@ export async function updateForks(plugin: MarkdownRemotesPlugin, source: Follow,
 	const total = noForksUpdated();
 	const settled: string[] = [];
 	const written: TFile[] = [];
-	const skipped: string[] = [];
+	let notUpdated: string | null = null;
 	try {
 		const todo = changes.filter((c): c is ForkChange & { blob: string } => c.blob !== null);
 		// Once for all: the fork now, else the check's, as the metadata cache may lag a write.
@@ -110,9 +112,9 @@ export async function updateForks(plugin: MarkdownRemotesPlugin, source: Follow,
 			const text = texts.get(c.blob);
 			return text === undefined ? [] : [{ path: c.path, text }];
 		});
-		const asked = await checkBeforeCopy(plugin.dialogs, 'Update', pages);
+		const asked = await checkBeforeCopy(plugin, 'Update', pages);
 		if (!asked) return settled;
-		skipped.push(...asked.skip);
+		notUpdated = asked.skippedText;
 		for (const change of todo.filter((c) => !asked.skip.has(c.path))) {
 			const r = await updateFork(app, source, head, change, forkNow(change).path, texts, written, sourceLink(plugin.data, source, change.path));
 			if (forksSettled(r)) {
@@ -128,7 +130,6 @@ export async function updateForks(plugin: MarkdownRemotesPlugin, source: Follow,
 		total.failed.push(errorText(e));
 	}
 	const { text, left } = forksUpdatedText(source.name, total);
-	const notUpdated = skipped.length ? `Not updated, as you chose: ${skipped.join(', ')}.` : null;
 	// With anything left over it stays until dismissed: it is the only record of it.
 	new Notice([text, notUpdated].filter((l) => l !== null).join('\n'), left || notUpdated ? 0 : undefined);
 	if (written.length) void linkNew(app, written, { convert: true, match: false });

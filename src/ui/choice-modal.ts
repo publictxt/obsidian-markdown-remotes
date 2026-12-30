@@ -32,6 +32,8 @@ class ChoiceModal<T extends string> extends Modal {
 					this.close();
 				});
 				if (c.cta) b.setCta();
+				if (c.destructive) b.setDestructive();
+				if (c.focus) b.buttonEl.focus();
 			});
 		}
 	}

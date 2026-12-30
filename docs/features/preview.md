@@ -52,6 +52,17 @@ Rendered, front matter is left out and links resolve from the path its mirror ha
 so links to mirrored pages work. The tab closes once **Mirror** or **Update** has run (its notice
 says how it went) or a fork is written; cancelling the fork modal leaves it open.
 
+## Compare with local
+
+When a remote page was forked or mirrored from this vault, select **Compare with local**
+beside **Rendered** and **Source**. The diff shows the saved local note on the left and
+the remote page on the right in **Side by side**. **Inline** shows removals from the local
+note and additions from the remote page. Both omit the plugin’s provenance fields.
+
+The comparison reads the exact `fork_path` or `mirror_path` recorded for this repository.
+If the path is missing or unsafe, Preview explains why comparison is unavailable. If the
+note has moved, the comparison reports the missing path. No files are written.
+
 ## With links
 
 **Mirror with links** and **Fork with links**, or the commands **Mirror previewed page and the pages

@@ -259,6 +259,32 @@
 	align-self: center;
 }
 
+/* Tint only the marked row, keeping the theme's hover background underneath. */
+.markdown-remotes-check .tree-item-self:has(> .markdown-remotes-wiki-folder) {
+	--wiki-warning: var(--text-warning, var(--color-orange, #b96a09));
+	--wiki-tint: color-mix(in srgb, var(--wiki-warning) 8%, transparent);
+	background-image: linear-gradient(var(--wiki-tint), var(--wiki-tint));
+	box-shadow: inset 3px 0 var(--wiki-warning);
+}
+
+.markdown-remotes-check .tree-item-inner.markdown-remotes-wiki-folder {
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.markdown-remotes-check .markdown-remotes-wiki-hint {
+	display: inline-block;
+	margin-inline-start: var(--size-4-2);
+	padding-inline: var(--size-4-1);
+	border-radius: var(--radius-s);
+	background-color: color-mix(in srgb, var(--wiki-warning) 16%, transparent);
+	color: var(--wiki-warning);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-medium);
+	white-space: nowrap;
+}
+
 .markdown-remotes-fork-preview {
 	margin: var(--size-4-3) 0;
 }

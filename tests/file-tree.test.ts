@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileTree, type TreeFolder } from '../src/core/check/file-tree.ts';
+import { fileTree, showsWikiFolder, type TreeFolder } from '../src/core/check/file-tree.ts';
 
 const tree = (...paths: string[]) => fileTree(paths, (p) => p);
 
@@ -47,4 +47,25 @@ test('fileTree: files keep their items', () => {
 	const items = [{ path: 'wiki/a.md', status: 'added' }];
 	const t = fileTree(items, (i) => i.path);
 	assert.deepEqual(t.folders[0]?.files, [{ name: 'a.md', item: items[0] }]);
+});
+
+test('the wiki marker follows the default mirror path, including joined folder rows', () => {
+	const target = ['community/team-wiki', 'community/wiki'];
+	assert.ok(showsWikiFolder('community', 'community/team-wiki', target));
+	assert.ok(showsWikiFolder('', 'community/team-wiki/Guides', target));
+	assert.ok(showsWikiFolder('community', 'community/team-wiki/Guides', target));
+	assert.ok(!showsWikiFolder('community/team-wiki', 'community/team-wiki/Guides', target));
+	assert.ok(!showsWikiFolder('community/team-wiki/Guides', 'community/team-wiki/Guides/A', target));
+	assert.ok(!showsWikiFolder('', 'community/team-wiki-other', target));
+	assert.ok(!showsWikiFolder('', 'other/team-wiki', target));
+	assert.ok(!showsWikiFolder('', 'community/team-wiki', []));
+});
+
+test('a renamed repo can appear under its vault name or short repo name', () => {
+	const targets = ['community/publictxt-publictxt', 'community/publictxt', 'community/publictext'];
+	assert.ok(showsWikiFolder('community', 'community/publictext', targets));
+	assert.ok(showsWikiFolder('', 'community/publictxt/wiki', targets));
+	assert.ok(showsWikiFolder('', 'community/publictxt-publictxt', targets));
+	assert.ok(!showsWikiFolder('', 'community/publictxt-pages', targets));
+	assert.ok(!showsWikiFolder('community/publictext', 'community/publictext/wiki', targets));
 });

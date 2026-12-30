@@ -4,6 +4,25 @@ Every page is checked for what isn't safe before it is written into the vault, b
 or update, and the user is asked first. The preview defuses a page for rendering ([preview.md](preview.md#safety));
 this is for what is written, which nobody may have seen.
 
+## Pages from this vault
+
+On the first successful check, preview or copy, the plugin runs `git remote get-url origin` in the vault.
+It remembers the canonical URL until the plugin reloads. This uses local Git configuration only.
+If the vault has no recognised hosted origin, copying works as usual.
+
+A page whose `fork_repo` or `mirror_repo` matches that URL stays visible in **Check** and
+**Preview**. Preview shows a persistent warning. Each attempt to copy or update the page
+requires confirmation, including **Write alongside** and copying with links.
+
+- For one returning page or a selection entirely from this vault, **Cancel** has focus.
+  Select **Copy anyway** or **Update anyway** to proceed.
+- For a mixed selection, the default action skips the returning pages. Select **Include anyway**
+  to include them. **Cancel** or closing the dialog stops the whole operation.
+
+The usual checks for content that runs still apply to included pages.
+Moving an existing mirror to a fork uses the local note, so it needs no upstream check.
+Folder names alone never block a page. A detached copy without these fields cannot be identified.
+
 ## Why ask first
 
 - A single fork opens its note as soon as it is written, so a `dataviewjs` block runs at once.

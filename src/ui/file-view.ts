@@ -18,6 +18,8 @@ export interface Comparison {
 	id: string;
 	/** Its name on its button. */
 	label: string;
+	/** Offer this comparison by name in the mode switch, keeping the usual preview on open. */
+	optional?: boolean;
 	texts(): Promise<{ old: string; new: string }>;
 }
 
@@ -132,7 +134,7 @@ export abstract class FileView<S extends object, I> extends ItemView {
 			const first = this.comparisons(s, info)[0];
 			this.comparison = first?.id ?? null;
 			// Anything not safe: as text first, changes or source, so what is there is seen as it is.
-			this.mode = first ? 'changes' : this.page.alert ? 'source' : 'rendered';
+			this.mode = first && !first.optional ? 'changes' : this.page.alert ? 'source' : 'rendered';
 		} catch (e) {
 			if (turn !== this.loads) return;
 			this.problem = errorText(e);
@@ -170,7 +172,7 @@ export abstract class FileView<S extends object, I> extends ItemView {
 		if (page.cut && this.mode === 'source') what.createDiv({ cls: 'markdown-remotes-warning', text: `Too long to render: showing the first ${RENDER_LIMIT.toLocaleString()} characters as source.` });
 		if (page.alert) alert(head, page.alert);
 		const modes: [Mode, string][] = [];
-		if (comparison) modes.push(['changes', 'Changes']);
+		if (comparison) modes.push(['changes', comparison.optional ? comparison.label : 'Changes']);
 		if (!page.cut) modes.push(['rendered', 'Rendered']);
 		modes.push(['source', 'Source']);
 		const bar = el.createDiv({ cls: 'markdown-remotes-toolbar' });

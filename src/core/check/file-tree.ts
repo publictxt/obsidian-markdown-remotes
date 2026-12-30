@@ -1,5 +1,11 @@
 // A folder tree from a flat list of repo paths, for the check view. Pure.
 
+/** A joined row can span a matching folder. Mark that row once, never its children. */
+export function showsWikiFolder(parent: string, path: string, targets: readonly string[]): boolean {
+	return targets.some((target) =>
+		(parent === '' || target.startsWith(parent + '/')) && (path === target || path.startsWith(target + '/')));
+}
+
 export interface TreeFile<T> {
 	/** The file's name: the path's last segment. */
 	name: string;
