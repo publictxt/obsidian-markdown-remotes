@@ -21,8 +21,11 @@ checks that source. Over the list, for every source, whatever **Find a source** 
 
 - **Peek all**: which have new commits ([Peek](#peek)).
 - **Check all**: checks each in turn; each result shows as it comes.
-- **Expand all** opens every group. **Collapse all** closes the open source, and puts the groups
-  back as they start.
+- **Expand all** opens every group. In the open source it also opens each section and every
+  nested folder that matches the current filter.
+- **Collapse all** closes those folders and sections, closes the source and resets the groups.
+
+Both buttons include **All files** only while browsing. They leave your filter and ticks in place.
 
 One check or peek runs at a time; its progress is beside the buttons.
 
@@ -202,6 +205,7 @@ Pure: `src/core/check/check.ts`, `inbox.ts` (the list of sources), `peek.ts`, `f
 | `group.ts`, `source.ts` | A group's heading; one source, from the parts below |
 | `source-row.ts`, `toolbar.ts` | A source's row; the buttons over its lists |
 | `file-lists.ts`, `copy-lists.ts` | What's new, other changes, all files; mirrors and forks changed upstream |
+| `listed-files.ts` | Cached folder trees and the files each folder can select |
 | `section.ts`, `file-rows.ts`, `tree.ts` | A list's heading; folders and files; a row in Obsidian's tree style |
 | `filter-panel.ts` | The filter, drawn |
 | `source-ui.ts`, `filter-ui.ts` | What the user opened, ticked and set, and what the filter leaves |

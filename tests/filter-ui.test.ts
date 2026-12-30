@@ -5,7 +5,7 @@ import type { SourceCheck } from '../src/core/check/check.ts';
 import { forkableByFolder, forkableUnder, selectedPaths } from '../src/core/check/selection.ts';
 import { matchTags } from '../src/core/tags/filter.ts';
 import type { TagsState } from '../src/vault/tags/tags.ts';
-import { folderOpen, newSourceUi } from '../src/ui/check/source-ui.ts';
+import { folderOpen, newSourceUi, setListsOpen } from '../src/ui/check/source-ui.ts';
 import { answered, filterAction, filtering, narrowed, needsTags, newFilterUi } from '../src/ui/check/filter-ui.ts';
 
 const PAGES = { 'w/a.md': ['dev'], 'w/b.md': ['books'], 'n/c.md': ['dev', 'books'], 'n/d.md': [] };
@@ -191,4 +191,40 @@ test('each part is hidden until asked for; hidden again, it is kept but leaves n
 	assert.equal(narrowed(check, both, ready), check);
 	filterAction(both, 'filter-name', undefined);
 	assert.deepEqual(narrowed(check, both, ready).files, ['w/a.md']);
+});
+
+test('expand and collapse reach nested folders in both change lists and leave hidden all files alone', () => {
+	const ui = newSourceUi();
+	const shown: SourceCheck = {
+		...check,
+		changes: [...check.changes, { path: 'w/sub/deep/a.md', status: 'added', from: null }, { path: 'n/c.md', status: 'modified', from: null }],
+		followed: new Set(['w/b.md', 'w/sub/deep/a.md']),
+	};
+	ui.folders.new.set('w', false);
+	ui.selected.add('w/b.md');
+	setListsOpen(shown, ui, true);
+	assert.deepEqual([...ui.folders.new], [['w', true], ['w/sub/deep', true]]);
+	assert.equal(ui.folders.other.get('n'), true);
+	assert.equal(ui.sections.other, true);
+	assert.equal(ui.browse, false);
+	assert.equal(ui.folders.all.size, 0);
+	setListsOpen(shown, ui, false);
+	assert.deepEqual([...ui.folders.new], [['w', false], ['w/sub/deep', false]]);
+	assert.equal(ui.folders.other.get('n'), false);
+	assert.deepEqual(ui.sections, { new: false, other: false, mirrors: false, forks: false, all: true });
+	assert.deepEqual([...ui.selected], ['w/b.md']);
+});
+
+test('bulk expansion in all files respects the filter and subsequent manual toggles', () => {
+	const ui = newSourceUi();
+	ui.browse = true;
+	ui.filter = on('books');
+	const shown = narrowed({ ...check, files: ['w/b.md', 'n/d.md'] }, ui.filter, ready);
+	setListsOpen(shown, ui, false);
+	assert.equal(ui.sections.all, false);
+	setListsOpen(shown, ui, true);
+	assert.equal(ui.sections.all, true);
+	assert.deepEqual([...ui.folders.all], [['w', true]]);
+	ui.folders.all.set('w', false);
+	assert.equal(folderOpen(shown, ui, 'w', 'all'), false);
 });

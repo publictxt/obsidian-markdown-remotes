@@ -4,7 +4,8 @@
 import { isUpToDate, type SourceCheck } from '../../core/check/check.ts';
 import { changesIn } from '../../core/check/selection.ts';
 import type { Change } from '../../core/remote/host.ts';
-import { folderRows, listed, type Drawing } from './file-rows.ts';
+import { folderRows, type Drawing } from './file-rows.ts';
+import { listed } from './listed-files.ts';
 import { section } from './section.ts';
 
 /**

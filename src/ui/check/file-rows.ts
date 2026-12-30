@@ -3,35 +3,12 @@
 
 import type { ChangeStatus } from '../../core/remote/host.ts';
 import { isUpToDate, type SourceCheck } from '../../core/check/check.ts';
-import { fileTree, showsWikiFolder, type TreeFolder } from '../../core/check/file-tree.ts';
-import { canFork, changesIn, forkableByFolder, ticked, type FileList, type Ticked } from '../../core/check/selection.ts';
+import { showsWikiFolder, type TreeFolder } from '../../core/check/file-tree.ts';
+import { canFork, ticked, type FileList, type Ticked } from '../../core/check/selection.ts';
 import { actionAttrs, setAction, type CheckAction } from './actions.ts';
+import { listed, type RemoteFile } from './listed-files.ts';
 import { folderOpen, type SourceUi } from './source-ui.ts';
 import { treeFlair, treeItem, type TreeItem } from './tree.ts';
-
-/** What drawing one of a check's folder trees needs, worked out once per check: the view draws again at every click. */
-export interface ListedFiles {
-	tree: TreeFolder<RemoteFile>;
-	/** Folder → the files under it its tick box stands for (`forkableUnder`). */
-	forkable: Map<string, string[]>;
-}
-
-/**
- * By check, then list: `changes`, `files` and `forked` are never changed in place (acknowledging
- * makes a new check, which keeps `files` and `forked`).
- */
-const listedOf = new WeakMap<SourceCheck, Partial<Record<FileList, ListedFiles>>>();
-
-export function listed(c: SourceCheck, list: FileList): ListedFiles {
-	let byList = listedOf.get(c);
-	if (!byList) listedOf.set(c, (byList = {}));
-	let n = byList[list];
-	if (!n) {
-		const files: readonly RemoteFile[] = list === 'all' ? c.files.map((path) => ({ path, status: null })) : changesIn(c, list);
-		byList[list] = n = { tree: fileTree(files, (f) => f.path), forkable: forkableByFolder(c, list) };
-	}
-	return n;
-}
 
 /** What a mirrored file's row says, where one not mirrored offers "Mirror". Lower case, as "forked" is. */
 const MIRRORED: string = 'mirrored';
@@ -96,14 +73,6 @@ export function folderRows(parent: HTMLElement, folder: TreeFolder<RemoteFile>, 
 export function rowAction(inner: HTMLElement, action: CheckAction, path: string, text: string, label: string): void {
 	inner.appendText(' ');
 	inner.createEl('a', { text, cls: 'markdown-remotes-fork', attr: { ...actionAttrs(action, path), 'aria-label': label } });
-}
-
-/** A remote file, as a change or a file at head (no status). */
-export interface RemoteFile {
-	path: string;
-	status: ChangeStatus | null;
-	/** A renamed file's old path. */
-	from?: string | null;
 }
 
 /** The same actions for a stale mirror in the file trees and the mirror list. */
