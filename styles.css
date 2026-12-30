@@ -259,6 +259,13 @@
 	align-self: center;
 }
 
+/* Obsidian themes can hide the native mixed-state mark. */
+.markdown-remotes-check .tree-item-self input[type='checkbox']:indeterminate {
+	appearance: none;
+	border-color: var(--checkbox-color);
+	background: var(--checkbox-color) linear-gradient(var(--checkbox-marker-color) 0 0) center / 60% 2px no-repeat;
+}
+
 /* Tint only the marked row, keeping the theme's hover background underneath. */
 .markdown-remotes-check .tree-item-self:has(> .markdown-remotes-wiki-folder) {
 	--wiki-warning: var(--text-warning, var(--color-orange, #b96a09));

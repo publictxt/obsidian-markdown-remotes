@@ -159,7 +159,8 @@ and says so; files ticked earlier stay ticked, and the buttons count them. Per s
 across checks as ticks are, and gone with the view. **Hide filter** keeps what is set and stops
 applying it.
 
-**Ticks.** A folder's tick box is ticked, half or clear; selecting it ticks all or clears all. It
+**Ticks.** A dash means some of the eligible files in a folder or its subfolders are selected.
+Selecting the box ticks all eligible files or clears them if all are already ticked. It
 leaves out forked files, so ticking a folder never re-forks. Ticks are per file across the
 lists, persist like open folders, and don't count files a later check doesn't list.
 
